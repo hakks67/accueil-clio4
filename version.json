@@ -1,6 +1,6 @@
 {
-  "version": "1.00",
-  "apk": "https://github.com/hakks67/accueil-clio4/releases/download/v1.00/LanceurHakan_v1.00.apk",
-  "sha256": "4229d9c2818869d5a4b0176835a3a8d98b878f15ef74888b550d6384c77054a1",
-  "notes": "Lanceur Hakan 1.00 : nom et logo Renault choisis par Hakan, adaptation Clio 4 1.5 dCi, compatibilité WebView 74. Mise à jour dans la voiture : Réglages › Système › Mises à jour › bouton « Mise à jour », puis « Installer » quand Android le demande."
+  "version": "1.01",
+  "apk": "https://github.com/hakks67/accueil-clio4/releases/download/v1.01/LanceurHakan_v1.01.apk",
+  "sha256": "ffec5c2f4ad406e0deedb215f3b5e8c567dab7759bbd5765e9d2980d0bd07d01",
+  "notes": "Lanceur Hakan 1.01 : correctif plein écran sur autoradio 1280x720 (WebView 74) et gros bouton Mise à jour en haut des Réglages. Dans la voiture : Réglages › bouton « Mise à jour », puis « Installer » quand Android le demande."
 }
