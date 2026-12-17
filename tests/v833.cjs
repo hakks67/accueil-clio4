@@ -6,6 +6,7 @@
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const { make } = require('./regression.cjs');
+const {assertCurrentVersion}=require('./version.cjs');
 const extra = eval(fs.readFileSync(__dirname + '/v761.cjs', 'utf8').match(/const extra=(\[.*?\]);/)[1]);
 extra.splice(extra.indexOf('games761.js') + 1, 0, 'settings764.js', 'settings765.js', 'decor766.js', 'view3d793.js');
 extra.push('lim795.js', 'speed795.js', 'settings796.js', 'maj797.js', 'ciel799.js', 'resume799.js', 'musique799.js', 'signaux799.js', 'jeux800-data.js', 'jeux800.js', 'phares800.js', 'nouveau805.js', 'voyage805.js', 'distant805.js', 'design806.js', 'forme807.js', 'menage809.js', 'raccourcis811.js', 'barre813.js', 'ameliorations816.js', 'trajets817.js', 'applis818.js', 'stats818.js', 'divers818.js',
@@ -18,7 +19,7 @@ extra.push('lim795.js', 'speed795.js', 'settings796.js', 'maj797.js', 'ciel799.j
  // jsdom n'implémente pas play()/pause() : même bouchon que v825, sinon
  // « Not implemented: HTMLMediaElement's pause() » compte comme erreur JS.
  run("HTMLMediaElement.prototype.play=function(){this.__p=true;Object.defineProperty(this,'paused',{configurable:true,get(){return !this.__p}});return Promise.resolve();};HTMLMediaElement.prototype.pause=function(){this.__p=false;};HTMLMediaElement.prototype.load=function(){};");
- assert.equal(run('APP_VERSION'), '1.00', 'version'); // 8.34 : version courante
+ assertCurrentVersion(assert,run('APP_VERSION'),'version');
  // --- Loisirs : seulement Télé, Radios, Jeux, Dashcam
  run("act('tab:fun')");
  let o = scr();

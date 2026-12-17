@@ -3,12 +3,13 @@
 // rapprochées toujours annoncées, enseigne des stations d'autoroute.
 const assert=require('node:assert/strict');
 const {make}=require('./regression.cjs');
+const {verNum}=require('./version.cjs'); // Number('1.0.1') vaudrait NaN
 const extra=['traffic730.js','decors726.js','driver728.js','near728.js','v728.js','v730.js','v731.js','v732.js','journeys733.js','v734.js','v737.js','lib/qrcode-generator.js','v738.js','transfer738.js','stations738.js','highway738.js','v740.js','diag738.js','settings738.js'];
 const flush=async()=>{for(let i=0;i<6;i++)await new Promise(r=>setImmediate(r));};
 (async()=>{
  const t=make({canvas:true,extraScripts:extra}),{w,run}=t;
  assert.equal(t.errors.length,0,t.errors.join('\n'));
- assert(Number(run('APP_VERSION'))>=1.00,'version 7.42 ou suivante');
+ assert(verNum(run('APP_VERSION'))>=verNum('1.00'),'version 7.42 ou suivante');
 
  // ---------- 1. Décor : rue de Strasbourg à côté de la M351 ----------
  run("store.set('roadScene','auto')");t.pos(48.5905,7.7035);run('loc.spd=15');

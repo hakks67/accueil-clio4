@@ -4,12 +4,13 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const {make}=require('./regression.cjs');
+const {verNum}=require('./version.cjs'); // Number('1.0.1') vaudrait NaN
 const extra=['traffic730.js','decors726.js','driver728.js','near728.js','v728.js','v730.js','v731.js','v732.js','journeys733.js','v734.js','v737.js','lib/qrcode-generator.js','v738.js','transfer738.js','stations738.js','highway738.js','v740.js','diag738.js','settings738.js'];
 const flush=()=>new Promise(r=>setImmediate(r));
 (async()=>{
  const t=make({canvas:true,extraScripts:extra}),{w,run}=t;
  assert.equal(t.errors.length,0,t.errors.join('\n'));
- assert(Number(run('APP_VERSION'))>=1.00,'version 7.41 ou suivante');
+ assert(verNum(run('APP_VERSION'))>=verNum('1.00'),'version 7.41 ou suivante');
  const src=fs.readFileSync(path.join(__dirname,'../sources_assets/decors726.js'),'utf8');
  const gantry=src.slice(src.indexOf('function mgantry(z=90,forced){'),src.indexOf('function mrestArea(){'));
  assert(!/downArrow\(/.test(gantry),'portiques sans flèches');

@@ -4,6 +4,6 @@ function run(command,args){const r=cp.spawnSync(command,args,{stdio:'inherit'});
 try{
  const source=path.join(root,'module_GPS_java/java/fr/gtline/accueil2008/FilePolicy721.java'),test=path.join(__dirname,'FilePolicy721Test.java');
  if(process.env.ECJ_JAR)run('java',['-jar',process.env.ECJ_JAR,'-8','-proc:none','-nowarn','-d',out,source,test]);
- else run('javac',['-d',out,source,test]);
+ else run('javac',['-encoding','UTF-8','-d',out,source,test]); // sources accentuées : ne pas dépendre de la locale
  run('java',['-Djava.io.tmpdir='+out,'-cp',out,'FilePolicy721Test']);
 }finally{fs.rmSync(out,{recursive:true,force:true});}

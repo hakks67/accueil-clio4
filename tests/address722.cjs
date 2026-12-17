@@ -13,7 +13,8 @@ function ok(name,value,expected){assert.deepEqual(value,expected,name);checks++;
  ok('pas de doublon après recréation et actualisation',w.document.querySelector('[data-roadbox]').querySelectorAll('.roadAddress722').length,1);
  const style=Array.from(w.document.querySelectorAll('style')).map(e=>e.textContent).join('\n');
  ok('position au plus bas avec marge de deux pixels',style.includes('bottom:2px;z-index:8'),true);
- ok('pas de cartouche opaque',style.includes('background:transparent;border:0;padding:0;text-align:center;font:600 clamp(9px,1vw,12px)'),true);
+ // clamp() converti en taille logique fixe au balayage WebView 74 (1.0.1).
+ ok('pas de cartouche opaque',style.includes('background:transparent;border:0;padding:0;text-align:center;font:600 12px'),true);
  run("act('place710:every:30')");t.advance(31000);t.pos(48.59,7.74);
  t.setcity({road:'Rue Nouvelle',postcode:'67200',town:'Nouvelle Ville'});
  await run('Place710.refresh()');run('Place710.paintSigns()');

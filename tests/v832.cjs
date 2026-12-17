@@ -7,6 +7,7 @@
 const assert=require('node:assert/strict');
 const fs=require('fs');
 const {make}=require('./regression.cjs');
+const {assertCurrentVersion}=require('./version.cjs');
 const extra=eval(fs.readFileSync(__dirname+'/v761.cjs','utf8').match(/const extra=(\[.*?\]);/)[1]);
 extra.splice(extra.indexOf('games761.js')+1,0,'settings764.js','settings765.js','decor766.js','view3d793.js');
 extra.push('lim795.js','speed795.js','settings796.js','maj797.js','ciel799.js','resume799.js','musique799.js','signaux799.js','jeux800-data.js','jeux800.js','phares800.js','nouveau805.js','voyage805.js','distant805.js','design806.js','forme807.js','menage809.js','raccourcis811.js','barre813.js','ameliorations816.js','trajets817.js','applis818.js','stats818.js','divers818.js',
@@ -16,7 +17,7 @@ extra.push('lim795.js','speed795.js','settings796.js','maj797.js','ciel799.js','
  const ok=m=>assert.equal(t.errors.length,0,(m||'')+'\n'+t.errors.join('\n'));
  const scr=()=>run("document.getElementById('screen').innerHTML");
  ok('chargement');
- assert.equal(run('APP_VERSION'),'1.00','version');
+ assertCurrentVersion(assert,run('APP_VERSION'),'version');
  // --- drapeaux reconnus par les deux premières lettres
  assert.equal(run("Tv822.countryOf('FR | France')"),'FR');
  assert.equal(run("Tv822.countryOf('[TR] Türkiye')"),'TR');
@@ -55,7 +56,9 @@ extra.push('lim795.js','speed795.js','settings796.js','maj797.js','ciel799.js','
  run("act('tv822:cat:DE%20%7C%20Deutschland');act('tv822:open:live:0')");
  await new Promise(r=>setTimeout(r,30)); run('render();TvVolant830.inject()'); ok('lecture');
  o=scr();
- assert.ok(o.includes('min(54vh,540px)'),'lecteur agrandi');
+ // min(54vh,540px) converti en hauteur logique + max-height au balayage
+ // WebView 74 (1.0.1) : 54 % de 720 = 389 px.
+ assert.ok(o.includes('height:389px;max-height:54vh'),'lecteur agrandi');
  assert.ok(o.includes('data-tvctl830'),'rangée de boutons');
  assert.ok(o.includes('rgba(8,12,18,.48)'),'boutons transparents');
  for(const l of ['‹ Chaîne','Chaîne ›','Son','Plein écran']) assert.ok(o.includes(l),'bouton '+l);

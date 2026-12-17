@@ -1,16 +1,20 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {make}=require('./regression.cjs');
+const {make}=require('./regression.cjs'),{appVersion}=require('./version.cjs');
 const t=make({canvas:true,extraScripts:['decors726.js','driver728.js','near728.js','v728.js']}),r=t.run,w=t.w,D=w.Driver728,N=w.RoadNear728;
 let count=0;function check(name,actual){assert(actual,name);count++;console.log('OK '+name);}
 const cv=()=>w.document.querySelector('canvas[data-road]');
 function dims(h=400){Object.defineProperty(cv(),'clientWidth',{value:480,configurable:true});Object.defineProperty(cv(),'clientHeight',{value:h,configurable:true});}
 function seed(){r("loc={lat:48.58,lon:7.74,acc:8,ts:Date.now(),spd:47,brg:0};plPos={lat:48.58,lon:7.74};plAt=Date.now();plList=[{n:'Proche',k:'village',lat:48.59,lon:7.74},{n:'Lointain',k:'town',lat:48.7,lon:7.74},{n:'Proche',k:'village',lat:48.595,lon:7.74}];Road723.at=Date.now();Road723.cache=[];Road723.match={id:99,tags:{highway:'residential'},geometry:[{lat:48.579,lon:7.74},{lat:48.581,lon:7.74},{lat:48.583,lon:7.741}]};Road723.cache=[Road723.match];Road723.pos={...loc};");N.reset();}
 function drive(m){t.advance(5000);r(`loc.lat+=${m/111195};loc.ts=Date.now();`);return N.update();}
-check('version stable 1.00',r('APP_VERSION')==='1.00');
+check('version stable (lue dans v4.js)',r('APP_VERSION')===appVersion());
 check('aucun script bêta dans la version normale',!fs.readFileSync(path.join(__dirname,'../sources_assets/index.html'),'utf8').includes('beta727.js'));
 check('vue conducteur activée et désactivable',D.enabled());D.setEnabled(false);check('interrupteur désactive la vue GPS',D.sample(0).fallback);D.setEnabled(true);
 seed();const initial=r('JSON.stringify(loc)');dims();w.RoadDecor721.draw(cv(),0,0,47);check('courbe réelle disponible dans la vue',D.sample(1).path&&!D.sample(1).band);check('la vue ne modifie ni GPS ni vitesse',r('JSON.stringify(loc)')===initial);
+// Proportion de référence : carrosserie = 56 % de la voie à l'échelle 44
+// (le défaut est passé à 52 avec la parité version test, la voiture 3D
+// elle-même est masquée depuis le 17/12/2026).
+r("store.set('carScale730',44)");
 for(const h of [250,400,650]){dims(h);w.RoadDecor721.draw(cv(),1,0,47);const width=parseFloat(cv().parentNode.querySelector('[data-car360]').style.width),lane=480*cv().roadCar731.laneWidth;check('voiture proportionnée à sa voie, hauteur '+h,width>0&&width<=480*.62+.01&&width*300/503<=h*.6+.01&&Math.abs(width*.51/lane-.56)<.001);}
 let box=cv().parentNode;const limit=box.querySelector('.limit728 [data-show="limit"]');
 check('limitation dans la même ligne que la vitesse',limit.closest('.roadSpeedRow728').contains(box.querySelector('[data-k="speed"]')));

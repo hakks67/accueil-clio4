@@ -2,11 +2,12 @@
 // 7.50 : Nouveautés à tester, mise à jour en roulant installée au prochain arrêt, ménage.
 const assert=require('node:assert/strict');
 const {make}=require('./regression.cjs');
+const {verNum}=require('./version.cjs'); // Number('1.0.1') vaudrait NaN
 const extra=['traffic730.js','decors726.js','driver728.js','near728.js','v728.js','v730.js','v731.js','v732.js','journeys733.js','v734.js','v737.js','lib/qrcode-generator.js','v738.js','transfer738.js','stations738.js','highway738.js','v740.js','diag738.js','display743.js','v750.js','settings738.js'];
 (async()=>{
  const t=make({canvas:true,extraScripts:extra}),{w,run}=t;
  assert.equal(t.errors.length,0,t.errors.join('\n'));
- assert(Number(run('APP_VERSION'))>=1.00);
+ assert(verNum(run('APP_VERSION'))>=verNum('1.00'));
  const screen=()=>run("document.querySelector('#screen').textContent");
  // Nouveautés à tester
  const layout=JSON.parse(run('JSON.stringify(Settings738.layout())'));
@@ -20,7 +21,13 @@ const extra=['traffic730.js','decors726.js','driver728.js','near728.js','v728.js
  // Rapport : partie avancée
  run("openSet('Système','Rapport de diagnostic');render();");assert(screen().includes('Avancé : performances'),'pages techniques rangées');
  // Nouveautés : 3 dernières versions
- run("openSet('Système','Nouveautés');render();");assert(screen().includes('Versions plus anciennes'),'historique plié');
+ run("openSet('Système','Nouveautés');render();");
+ // Journal actuel : 3 entrées (1.0.1, 1.01, 1.00) affichées en entier ;
+ // la section pliée « Versions plus anciennes » n'apparaît qu'au-delà de 3.
+ const nbVersions=run('CHANGELOG.length');
+ assert(screen().includes('Version '+run('APP_VERSION')),'version courante en tête des nouveautés');
+ assert(screen().includes('Versions plus anciennes')===(nbVersions>3),
+  'historique plié seulement au-delà de 3 versions ('+nbVersions+' entrées)');
  // Barre du bas sans doublons, barre de gauche intacte
  run("tab='home';render();");
  run("if(!DOCK.some(d=>d.id==='radio'))DOCK.splice(0,DOCK.length,...DOCK_ALL)");const bottom=run("dockC(Object.assign({},palette(),{noChrome:false}),false)"),rail=run("dockC(Object.assign({},palette(),{noChrome:false}),true)");

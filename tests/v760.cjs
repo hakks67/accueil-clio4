@@ -13,7 +13,9 @@ const extra=['traffic730.js','decors726.js','driver728.js','near728.js','v728.js
  // Premier lancement : bienvenue
  t.timers.filter(x=>x.ms===3500).forEach(x=>x.fn());
  assert(run("!!document.getElementById('tour760')"),'bienvenue au premier lancement');
- assert(run("document.getElementById('tour760').textContent").includes('Bienvenue dans ta Clio 4 1.5 dCi 90'),'« Clio 4 »');
+ // Titre 1.0.1 : « Bienvenue dans Lanceur Hakan », sous-titre Clio conservé.
+ const welcome760=run("document.getElementById('tour760').textContent");
+ assert(welcome760.includes('Bienvenue dans Lanceur Hakan')&&welcome760.includes('Ta Clio 4 1.5 dCi 90'),'« Lanceur Hakan / Clio 4 »');
  // Nouveau conducteur
  run("document.querySelector('#tour760 [data-t=\"new\"]').click();document.getElementById('t760name').value='Léa';document.querySelector('#tour760 [data-t=\"save\"]').click();");
  assert.equal(run('profiles()[profIdx()]'),'Léa','nouveau conducteur créé et choisi');

@@ -3,6 +3,7 @@
 const assert=require('node:assert/strict');
 const fs=require('fs');
 const {make}=require('./regression.cjs');
+const {assertCurrentVersion}=require('./version.cjs');
 const extra=eval(fs.readFileSync(__dirname+'/v761.cjs','utf8').match(/const extra=(\[.*?\]);/)[1]);
 extra.splice(extra.indexOf('games761.js')+1,0,'settings764.js','settings765.js','decor766.js','view3d793.js');
 extra.push('lim795.js','speed795.js','settings796.js','maj797.js','ciel799.js','resume799.js','musique799.js','signaux799.js','jeux800-data.js','jeux800.js','phares800.js','nouveau805.js','voyage805.js','distant805.js','design806.js','forme807.js','menage809.js','raccourcis811.js','barre813.js','ameliorations816.js','trajets817.js','applis818.js','stats818.js','divers818.js',
@@ -11,7 +12,7 @@ extra.push('lim795.js','speed795.js','settings796.js','maj797.js','ciel799.js','
  const t=make({canvas:true,extraScripts:extra}),{run}=t;
  const ok=m=>assert.equal(t.errors.length,0,(m||'')+'\n'+t.errors.join('\n'));
  ok('chargement');
- assert.equal(run('APP_VERSION'),'1.00','version');
+ assertCurrentVersion(assert,run('APP_VERSION'),'version');
  // lecture du titre ICY
  assert.equal(run(`Radio820.icyParse("StreamTitle='Booba - Pitbull';StreamUrl='';")`),'Booba - Pitbull');
  assert.equal(run(`Radio820.icyParse("StreamTitle='L\\'Algérino - Les Menottes';StreamUrl='';")`),"L'Algérino - Les Menottes");

@@ -1,8 +1,10 @@
 'use strict';
-// Parité 1.0.1 : simulation autoradio 853x480 CSS (240 dpi, DPR 1,5).
+// Parité version courante (1.0.1 à sa création) : simulation autoradio 853x480 CSS (240 dpi, DPR 1,5).
+// Le numéro est lu dans v4.js (tests/version.cjs), pas figé ici.
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
 const { make } = require('./regression.cjs');
+const { appVersion } = require('./version.cjs');
 const dir = path.join(__dirname, '../sources_assets');
 const idx = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
 const scripts = [...idx.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
@@ -19,7 +21,7 @@ const logical = run('window.__logical830');
 console.log('logique', logical);
 assert.equal(logical.w, 1280); assert.equal(logical.h, 720);
 assert(Math.abs(logical.s - 0.666) < 0.01, 'échelle 0,666');
-assert.equal(run('APP_VERSION'), '1.0.1');
+assert.equal(run('APP_VERSION'), appVersion());
 assert(run('verNum("1.0.1") < verNum("1.0.2") && verNum("1.0.2") < verNum("1.1")'), 'ordre versions');
 // accueil : micro, étoile, encadré lieu, image YouTube Music
 run("tab='home'; render();");
@@ -39,7 +41,7 @@ const grid = doc.querySelector('[data-ipad798]');
 console.log('settings grid', grid && grid.style.gridTemplateColumns);
 assert(grid, 'réglages settings796 rendus');
 assert(/380px/.test(grid.getAttribute('style')), 'colonne 380px');
-const upd = [...doc.querySelectorAll('#screen button')].find(b => /Mise à jour/.test(b.textContent) && /1\.0\.1/.test(b.textContent));
+const upd = [...doc.querySelectorAll('#screen button')].find(b => /Mise à jour/.test(b.textContent) && b.textContent.includes(appVersion()));
 console.log('bouton maj', !!upd, upd && upd.getAttribute('data-act'));
 assert(upd, 'bouton Mise à jour présent en haut des Réglages');
 assert(['updCheck','updGet'].includes(upd.getAttribute('data-act')));
@@ -51,4 +53,4 @@ assert(tour && tour.parentElement.id === 'stage', 'bienvenue dans la scène #sta
 assert(/Lanceur Hakan/.test(tour.textContent), 'nom Lanceur Hakan bienvenue');
 console.log('erreurs', t.errors);
 assert.equal(t.errors.length, 0, t.errors.join('\n'));
-console.log('Parité 1.0.1 simulation OK');
+console.log('Parité ' + appVersion() + ' simulation OK');

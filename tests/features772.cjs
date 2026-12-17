@@ -33,7 +33,7 @@ extra.splice(extra.indexOf('games761.js')+1,0,'settings764.js','settings765.js',
  const full=await E.aggregate(idx,'all','all',now),week=await E.aggregate(idx,'7','all',now),driver=await E.aggregate(idx,'all','0',now);assert.equal(full.m.size,2);assert.equal([...full.m.values()].find(x=>x.n===2).n,2);assert([...week.m.values()].every(x=>x.n===1));assert.equal(driver.trips,1);assert.equal(reads,2,'cache de chaque trajet réutilisé pour les filtres');assert.equal(E.color(1),'#f6e3a4');assert.equal(E.color(12),'#f04438');assert(E.popup([...full.m.values()][0]).includes('Premier'));
  idx[0].t1++;await E.aggregate(idx,'all','all',now);assert.equal(reads,3,'cache invalidé quand un trajet change');
  // La carte de fréquentation n'ajoute pas de couche TomTom de bouchons.
- let traffic=0;w.V740.addTrafficLayer=()=>traffic++;const source=fs.readFileSync(__dirname+'/../sources_assets/v740.js','utf8');assert(source.includes('options.traffic!==false'));assert(fs.readFileSync(__dirname+'/../sources_assets/heat772.js','utf8').includes('traffic:false'));
+ let traffic=0;w.V740.addTrafficLayer=()=>traffic++;const source=fs.readFileSync(__dirname+'/../sources_assets/v740.js','utf8');assert(/options\.traffic\s*!==\s*false/.test(source));assert(/traffic:\s*false/.test(fs.readFileSync(__dirname+'/../sources_assets/heat772.js','utf8')));
  assert.equal(t.errors.length,0,t.errors.join('\n'));t.dom.window.close();clearTimeout(watchdog);console.log('OK 7.72 : traits de trafic, 43 visites et cache, licences, sorties à 1 km sur nationales, distance routière et fréquentation filtrée à échelle fixe');
 })().catch(e=>{console.error(e);clearTimeout(watchdog);process.exitCode=1;});
 const DAY=86400000;

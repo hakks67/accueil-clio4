@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const assert = require('assert/strict');
+const { appVersion } = require('./version.cjs'); // version lue dans v4.js, jamais figée ici
 const { JSDOM, VirtualConsole } = require(process.env.JSDOM_MODULE || 'jsdom');
 const dir = path.join(__dirname, '../sources_assets');
 let passed=0;
@@ -53,7 +54,7 @@ module.exports={make};
 if(require.main===module)(async()=>{
  const t=make(),{run}=t;
  ok('chargement complet sans erreur',t.errors,[]);
- ok('version',run('APP_VERSION'),'1.00');
+ ok('version (lue dans v4.js)',run('APP_VERSION'),appVersion());
  ok('délai initial 10 secondes',run('Place710.every()'),10000);
  t.setels([{type:'node',lat:48.5805,lon:7.74,tags:{name:'Village proche',place:'village'}},{type:'node',lat:48.59,lon:7.74,tags:{name:'Grande ville',place:'city'}}]);
  await run('Place710.refresh()');

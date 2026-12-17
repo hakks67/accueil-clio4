@@ -1,10 +1,10 @@
 'use strict';
-const assert=require('node:assert/strict'),{make}=require('./regression.cjs');
+const assert=require('node:assert/strict'),{make}=require('./regression.cjs'),{appVersion}=require('./version.cjs');
 const extras=['traffic730.js','decors726.js','driver728.js','near728.js','v728.js','v730.js'];
 const t=make({canvas:true,extraScripts:extras}),r=t.run,w=t.w;let checks=0;
 function check(name,condition){assert.equal(!!condition,true,name);console.log('OK '+name);checks++;}
 check('chargement complet',!t.errors.length);
-check('version',r('APP_VERSION')==='1.00');
+check('version (lue dans v4.js)',r('APP_VERSION')===appVersion());
 check('décor par défaut disponible',r('Driver728.enabled()')===false);
 check('catégorie Widgets',r("SETCATS.some(c=>c[0]==='Widgets'&&c[1].length===4)"));
 r("openSet('Widgets','Vue voiture et route')");

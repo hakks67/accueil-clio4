@@ -65,7 +65,8 @@ async function main(){
   assert.equal(origin.y,P(.6,sg*1.53).y,'bâtiment posé au sol');
  }
  // Comparer le vrai moteur avec ressources chargées et son repli sans ressources.
- move(48.854296,2.294479);run("store.set('driver728On',false);store.set('roadScene','ville');store.set('season730','ete');weather={c:0,day:1,t:22,hours:[]};RoadSky719.now=()=>new Date('2026-06-21T12:00:00+02:00');Road723.cache=[];Road723.match=null;");
+ // Échelle 44 = proportion de référence (56 % de la voie) ; défaut passé à 52.
+ move(48.854296,2.294479);run("store.set('carScale730',44);store.set('driver728On',false);store.set('roadScene','ville');store.set('season730','ete');weather={c:0,day:1,t:22,hours:[]};RoadSky719.now=()=>new Date('2026-06-21T12:00:00+02:00');Road723.cache=[];Road723.match=null;");
  const picture=()=>{w.RoadDecor721.draw(cv,35,800,28);return Buffer.from(cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data);};
  run("store.set('detail768',false)");const before=picture();run("store.set('detail768',true)");const after=picture();assert(!before.equals(after),'images intégrées effectivement utilisées');
  assert(C.state.drawn.some(x=>x.id==='Q243'),'tour Eiffel dessinée dans le moteur');

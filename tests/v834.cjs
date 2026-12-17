@@ -8,6 +8,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const { make } = require('./regression.cjs');
+const { appVersion, versionCode, assertCurrentVersion } = require('./version.cjs');
 const extra = eval(fs.readFileSync(__dirname + '/v761.cjs', 'utf8').match(/const extra=(\[.*?\]);/)[1]);
 extra.splice(extra.indexOf('games761.js') + 1, 0, 'settings764.js', 'settings765.js', 'decor766.js', 'view3d793.js');
 extra.push('lim795.js', 'speed795.js', 'settings796.js', 'maj797.js', 'ciel799.js', 'resume799.js',
@@ -23,7 +24,7 @@ extra.push('lim795.js', 'speed795.js', 'settings796.js', 'maj797.js', 'ciel799.j
  const ok = m => assert.equal(t.errors.length, 0, (m || '') + '\n' + t.errors.join('\n'));
  const scr = () => run("document.getElementById('screen').innerHTML");
  ok('chargement');
- assert.equal(run('APP_VERSION'), '1.00', 'version');
+ assertCurrentVersion(assert, run('APP_VERSION'), 'version');
 
  // --- Loisirs : 4 tuiles, une seule ligne en haut, Dashcam alignée
  run("act('tab:fun')");
@@ -157,7 +158,9 @@ extra.push('lim795.js', 'speed795.js', 'settings796.js', 'maj797.js', 'ciel799.j
  // pont recompilé livré, dépôt neuf (aucun tag historique, clé dédiée).
  const wf = fs.readFileSync(path.join(__dirname, '..', '.github/workflows/publier779.yml'), 'utf8');
  for (const needle of ['APP_VERSION', 'release-notes.txt', 'version.json',
-   'major * 100 + minor', "mode = 'skip'", "mode = 'recover'",
+   // Formule versionCode actuelle (1.0.1 -> 102, 1.1 -> 150) :
+   'major * 100 + minor * 50 + patch + 1', 'major * 100 + minor * 50',
+   "mode = 'skip'", "mode = 'recover'",
    'lanceur-hakan.p12', "application-label:'Lanceur Hakan'",
    'LanceurHakan_v', 'verify --verbose --print-certs'])
   assert.ok(wf.includes(needle), 'workflow générique : ' + needle);
@@ -168,16 +171,42 @@ extra.push('lim795.js', 'speed795.js', 'settings796.js', 'maj797.js', 'ciel799.j
   'workflow dépôt neuf : aucun tag v7.66 ni clé d\'origine exigés');
  assert.ok(!wf.includes('major * 100 + minor - 630'), 'workflow : ancien versionCode retiré');
  const prep = fs.readFileSync(path.join(__dirname, '..', 'outils/preparer_apk728.py'), 'utf8');
- assert.ok(prep.includes('return major * 100 + minor'), 'preparer : versionCode 1.00 -> 100');
+ assert.ok(prep.includes('return major*100+minor*50+patch+1'), 'preparer : versionCode majeur.mineur.correctif');
+ assert.ok(prep.includes('return major*100+minor*50'), 'preparer : versionCode majeur.mineur');
+ // Correspondance vérifiée, pas seulement lue dans les sources :
+ assert.equal(versionCode('1.00'), 100); assert.equal(versionCode('1.01'), 101);
+ assert.equal(versionCode('1.0.1'), 102); assert.equal(versionCode('1.0.2'), 103);
+ assert.equal(versionCode('1.1'), 150);
+ assert.ok(versionCode(appVersion()) > versionCode('1.01'),
+  'versionCode courant supérieur à la 1.01 installée');
  assert.ok(!prep.includes('- 630') && !prep.includes('cert(a.apksigner,base)'),
   'preparer : plus de refus < 7.28 ni de certificat d\'origine exigé');
  assert.ok(!prep.includes("choices=("), 'preparer : plus de liste de versions fermée');
  const rel = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'version.json'), 'utf8'));
- assert.equal(rel.version, '1.00'); assert.equal(rel.apk, '', 'version 1.00 pas encore publiée : aucun APK annoncé');
- assert.ok(rel.notes.includes('Lanceur Hakan'), 'notes 1.00 : première version Lanceur Hakan');
+ // version.json annonce la dernière version PUBLIÉE : il peut donc être en
+ // retard sur APP_VERSION tant que la release n'existe pas (sur GitHub il
+ // annonçait encore la 1.01 publiée pendant que les sources étaient en
+ // 1.0.1), ou déjà annoncer la version courante (export final : 1.0.1,
+ // URL releases/download/v1.0.1/LanceurHakan_v1.0.1.apk, SHA-256 présent).
+ // Comparaison par versionCode, car 1.01 (101) précède 1.0.1 (102).
+ assert.match(rel.version, /^\d+\.\d+(\.\d+)?$/, 'version.json : format de version');
+ assert.ok(versionCode(rel.version) <= versionCode(appVersion()),
+  'version.json : jamais en avance sur APP_VERSION');
+ if (!rel.apk) {
+  assert.equal(rel.version, appVersion(), 'version.json sans APK : version courante pas encore publiée');
+  assert.equal(rel.sha256, '', 'version pas encore publiée : aucune empreinte annoncée');
+ } else {
+  assert.equal(rel.apk,
+   'https://github.com/hakks67/accueil-clio4/releases/download/v' + rel.version +
+   '/LanceurHakan_v' + rel.version + '.apk',
+   'version.json : URL APK de la release annoncée');
+  assert.match(rel.sha256, /^[0-9a-f]{64}$/, 'version.json : SHA-256 de l\'APK annoncé');
+ }
+ assert.ok(rel.notes.includes('Lanceur Hakan'), 'notes version.json : Lanceur Hakan');
  assert.ok(wf.includes('--notes-file'), 'workflow générique : notes déduites, pas recopiées en dur');
  const v4 = fs.readFileSync(path.join(__dirname, '..', 'sources_assets', 'v4.js'), 'utf8');
- assert.ok(v4.includes('Première version Lanceur Hakan'), 'journal 1.00 : première version Lanceur Hakan');
+ assert.ok(v4.includes('Première version Lanceur Hakan'), 'journal : première version Lanceur Hakan conservée');
+ assert.ok(v4.includes("['" + appVersion() + "',"), 'journal : entrée de la version courante en tête');
 
  // --- aucun exemple / simulation / secret dans le code livré
  const barre = fs.readFileSync(path.join(__dirname, '..', 'sources_assets', 'barre834.js'), 'utf8');

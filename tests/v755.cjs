@@ -14,7 +14,7 @@ const extra=['traffic730.js','decors726.js','driver728.js','near728.js','v728.js
  assert.equal(run("getComputedStyle(document.getElementById('wall755')).pointerEvents"),'none','ne capte aucun appui');
  run("act('w755:fixe');tab='home';render();");assert(![...t.activeIntervals.values()].some(x=>x.ms===125),'fixe');
  run("act('w755:lent');tab='trips';render();");assert(![...t.activeIntervals.values()].some(x=>x.ms===125),'pas d’animation hors de l’accueil');
- assert(fs.readFileSync(path.join(__dirname,'../sources_assets/decors726.js'),'utf8').includes('Milky755(c,W,TOP,HZ,t)')&&run("typeof Milky755")==='function','Voie lactée branchée');
+ assert(/Milky755\(c,\s*W,\s*TOP,\s*HZ,\s*t\)/.test(fs.readFileSync(path.join(__dirname,'../sources_assets/decors726.js'),'utf8'))&&run("typeof Milky755")==='function','Voie lactée branchée');
  // Garde-fou : dessin trop lent → Fixe.
  run("tab='home';render();");const it=[...t.activeIntervals.values()].find(x=>x.ms===125);
  let tick=0;const p0=w.performance.now.bind(w.performance);w.performance.now=()=>(tick+=40);
