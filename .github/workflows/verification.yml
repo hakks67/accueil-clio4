@@ -1,0 +1,70 @@
+name: Vérifier les sources
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --prefix tests --ignore-scripts
+      - run: npm test --prefix tests
+        env:
+          WIDGET_QA: ${{ runner.temp }}/widget-qa
+      - name: Contrôler visuellement le widget 7.28
+        run: NODE_PATH="$GITHUB_WORKSPACE/tests/node_modules" WIDGET_QA="$RUNNER_TEMP/widget-qa" node tests/render728.cjs
+      - name: Joindre les captures du rendu réel
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: widget-jour-nuit
+          path: ${{ runner.temp }}/widget-qa
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Contrôler l’APK livré
+        run: sha256sum --check distribution/SHA256SUMS
+      - name: Valider la version préparée
+        run: python3 outils/validate_release.py version.json
+
+      - name: Vérifier la syntaxe de la préparation APK
+        run: python3 -m py_compile outils/preparer_apk728.py outils/axml.py outils/build.py outils/validate_release.py
+
+      - name: Comparer le modèle avec la base
+        if: hashFiles('tests/model725.cjs') != ''
+        run: node tests/model725.cjs
+      - name: Compiler le pont Android modifié
+        if: hashFiles('sources_assets/v725.js') != ''
+        run: |
+          platform="$(find "$ANDROID_HOME/platforms" -name android.jar | sort -V | tail -n 1)"
+          test -n "$platform"
+          mkdir -p "$RUNNER_TEMP/native725"
+          javac -encoding UTF-8 -source 8 -target 8 -cp "$platform" -d "$RUNNER_TEMP/native725" module_GPS_java/java/fr/gtline/accueil2008/*.java
+      - name: Construire l'appli compagnon (sans signature)
+        if: hashFiles('compagnon/AndroidManifest.xml') != ''
+        run: bash outils/construire_masque.sh "$RUNNER_TEMP/masque"
+
+  apercus792:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --prefix tests --ignore-scripts
+      - name: Rendre les nouveaux décors GPS 7.92
+        run: R792_PRINT_IMAGES=1 WIDGET_QA="$RUNNER_TEMP/widget-qa" node tests/render792.cjs
+      - name: Joindre les aperçus 7.92
+        uses: actions/upload-artifact@v4
+        with:
+          name: details-gps-7.92
+          path: ${{ runner.temp }}/widget-qa/details792
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,56 @@
+name: Import initial (une fois)
+on:
+  push:
+    branches: [main]
+    paths: ['.import/GO']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruire les binaires et l'APK, vérifier les empreintes
+        run: |
+          python3 - <<'PY'
+          import base64, glob, hashlib, json, pathlib, tarfile
+          def decode(pattern, out):
+              data = b''.join(pathlib.Path(p).read_bytes() for p in sorted(glob.glob(pattern)))
+              pathlib.Path(out).write_bytes(base64.b64decode(data))
+          decode('.import/binaries.tar.gz-*.part*', '/tmp/binaries.tar.gz')
+          with tarfile.open('/tmp/binaries.tar.gz') as tar:
+              tar.extractall('.', filter='data')
+          for line in pathlib.Path('.import/SHA256SUMS.binaries').read_text().splitlines():
+              sha, path = line.split('  ', 1)
+              got = hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
+              assert got == sha, path
+          decode('.import/apk-*.part*', '/tmp/LanceurHakan_v1.00.apk')
+          apk_sha = hashlib.sha256(pathlib.Path('/tmp/LanceurHakan_v1.00.apk').read_bytes()).hexdigest()
+          assert apk_sha == '4229d9c2818869d5a4b0176835a3a8d98b878f15ef74888b550d6384c77054a1', apk_sha
+          v = json.loads(pathlib.Path('version.json').read_text())
+          v['version'] = '1.00'
+          v['apk'] = 'https://github.com/hakks67/accueil-clio4/releases/download/v1.00/LanceurHakan_v1.00.apk'
+          v['sha256'] = apk_sha
+          v['notes'] = "Lanceur Hakan 1.00 : nom et logo Renault choisis par Hakan, adaptation Clio 4 1.5 dCi, compatibilité WebView 74. Mise à jour dans la voiture : Réglages › Système › Mises à jour › bouton « Mise à jour », puis « Installer » quand Android le demande."
+          pathlib.Path('version.json').write_text(json.dumps(v, ensure_ascii=False, indent=2) + '\n')
+          print('binaires et APK vérifiés')
+          PY
+      - name: Publier la release v1.00 avec l'APK signé localement
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.00 >/dev/null 2>&1; then
+            gh release upload v1.00 /tmp/LanceurHakan_v1.00.apk --clobber
+          else
+            gh release create v1.00 /tmp/LanceurHakan_v1.00.apk --title "Lanceur Hakan 1.00" --notes "Première version de Lanceur Hakan pour la Clio 4 de Hakan. Installation propre : désinstaller l'ancienne application d'abord, autoriser les sources inconnues, puis installer cet APK. Ensuite, les mises à jour se font dans Réglages › Système › Mises à jour."
+          fi
+      - name: Committer les binaires et version.json, retirer l'import
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          while IFS= read -r line; do git add -f -- "${line#*  }"; done < .import/SHA256SUMS.binaries
+          git add version.json
+          git rm -r -q .import .github/workflows/import-once.yml
+          git commit -m "Lanceur Hakan 1.00 : fichiers binaires et version.json de la release"
+          git push
