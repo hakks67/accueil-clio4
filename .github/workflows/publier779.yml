@@ -39,14 +39,28 @@ jobs:
           runner_temp = pathlib.Path(os.environ.get('RUNNER_TEMP', '/tmp'))
 
           def parse_version(text):
-              m = re.fullmatch(r'(\d+)\.(\d{2})', (text or '').strip())
-              if not m:
-                  raise SystemExit(f'Version illisible : {text!r} (format attendu : majeur.mineur sur 2 chiffres)')
-              return int(m.group(1)), int(m.group(2))
+              # Regle Hakan 2026-12-17 : 1.0.1, 1.0.2... (phase test, +1 au
+              # dernier chiffre), puis 1.1, 1.2... une fois tout cloture.
+              # Ancien format 1.00/1.01 accepte pour l'historique.
+              v = (text or '').strip()
+              m = re.fullmatch(r'(\d+)\.(\d+)\.(\d+)', v)
+              if m:
+                  return tuple(int(x) for x in m.groups())
+              m = re.fullmatch(r'(\d+)\.(\d)', v)
+              if m:
+                  return int(m.group(1)), int(m.group(2)), 999
+              m = re.fullmatch(r'(\d+)\.(\d{2})', v)
+              if m:
+                  return int(m.group(1)), 0, int(m.group(2)) - 1
+              raise SystemExit(f'Version illisible : {text!r} (format majeur.mineur.correctif ou majeur.mineur)')
 
-          def version_code(major, minor):
-              # Lanceur Hakan : 1.00 -> 100, 1.01 -> 101, ...
-              return major * 100 + minor
+          def version_code(parts):
+              # 1.0.1 -> 102, 1.0.2 -> 103, 1.1 -> 150, 1.2 -> 200,
+              # superieur a tous les 1.0.x tant que correctif <= 48.
+              major, minor, patch = parts
+              if patch == 999:
+                  return major * 100 + minor * 50
+              return major * 100 + minor * 50 + patch + 1
 
           def load_json(path):
               try:
@@ -112,15 +126,15 @@ jobs:
 
           v4_path = root / 'sources_assets' / 'v4.js'
           v4 = v4_path.read_text(encoding='utf-8')
-          m = re.search(r"^const APP_VERSION = '(\d+\.\d{2})';", v4, re.M)
+          m = re.search(r"^const APP_VERSION = '(\d+\.\d+(?:\.\d+)?)';", v4, re.M)
           if not m:
               raise SystemExit('APP_VERSION introuvable dans sources_assets/v4.js')
           version = m.group(1)
-          major, minor = parse_version(version)
-          code = version_code(major, minor)
+          parts = parse_version(version)
+          code = version_code(parts)
           tag = f'v{version}'
           apk_name = f'LanceurHakan_v{version}.apk'
-          release_file = f'distribution/release{major}{minor:02d}.json'
+          release_file = 'distribution/release' + version.replace('.', '') + '.json'
           apk_url = f'https://github.com/{repo}/releases/download/{tag}/{apk_name}'
 
           mode = 'build'
@@ -134,10 +148,10 @@ jobs:
               for path in sorted(dist.glob('release*.json')):
                   data = load_json(path)
                   other = str(data.get('version', ''))
-                  omaj, omin = parse_version(other)
-                  if path.name != f'release{omaj}{omin:02d}.json':
+                  oparts = parse_version(other)
+                  if path.name != 'release' + other.replace('.', '') + '.json':
                       raise SystemExit(f'{path} incohérent : il annonce la version {other}.')
-                  if (omaj, omin) > (major, minor):
+                  if oparts > parts:
                       mode = 'skip'
                       reason = (f'{path} annonce déjà {other} mais APP_VERSION vaut encore '
                                 f'{version} : sources pas encore poussées, rien à publier pour l\'instant')
@@ -153,7 +167,7 @@ jobs:
           if version_json.is_file():
               announced = load_json(version_json)
               announced_version = str(announced.get('version', ''))
-              if parse_version(announced_version) > (major, minor) and mode != 'skip':
+              if parse_version(announced_version) > parts and mode != 'skip':
                   mode = 'skip'
                   reason = (f'version.json annonce déjà {announced_version}, plus récente que '
                             f'APP_VERSION {version} : rien à republier')

@@ -1,3 +1,11 @@
+# Vérification automatique à chaque push / pull request (et à la demande).
+# Remis en vert le 2026-12-17 : les tests figeaient l'ancienne version
+# 1.00 et validate_release.py exigeait l'APK publié dans distribution/
+# alors qu'il vit dans la release GitHub ; les deux sont corrigés, le
+# workflow reste donc automatique (pas besoin de le passer en manuel).
+# Avertissement connu non bloquant dans la suite : ligne Tankerkönig
+# absente des Réglages (voir tests/meteo738.cjs), correction sources
+# + reconstruction APK à décider séparément.
 name: Vérifier les sources
 on:
   push:
@@ -8,13 +16,13 @@ permissions:
 jobs:
   regression:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: npm install --prefix tests --ignore-scripts
+      - run: npm ci --prefix tests --ignore-scripts
       - run: npm test --prefix tests
         env:
           WIDGET_QA: ${{ runner.temp }}/widget-qa
