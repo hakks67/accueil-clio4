@@ -48,7 +48,7 @@
     if (layer && layer.isConnected) return layer;
     const st = document.getElementById('stage');if (!st) return null;
     layer = document.createElement('div');layer.id = 'o816';
-    layer.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:4000';
+    layer.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:4000';
     st.appendChild(layer);return layer;
   }
   function draw() {
@@ -123,7 +123,7 @@
   function revHtml(p) {
     const rows = revRows(),n = rows.filter((r) => O.rev.on[r.it.id]).length;
     const inp = `height:60px;border-radius:14px;border:1px solid #ffffff22;background:${p.card2};color:${p.txt};font-size:22px;padding:0 14px;width:100%`;
-    return `<div style="pointer-events:auto;position:absolute;inset:0;background:#000000b0;display:flex;align-items:center;justify-content:center">
+    return `<div style="pointer-events:auto;position:absolute;top:0;right:0;bottom:0;left:0;background:#000000b0;display:flex;align-items:center;justify-content:center">
    <div style="width:860px;max-height:690px;display:flex;flex-direction:column;gap:12px;background:${p.card};border-radius:20px;padding:22px 26px;box-shadow:0 20px 50px #000c">
     <div style="display:flex;align-items:center;gap:12px"><div style="font-size:28px;font-weight:800;flex:1">J’ai fait ma révision</div><button data-act="u816:revx" style="width:52px;height:52px;border-radius:50%;background:${p.card2};color:${p.txt};font-size:22px">✕</button></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><label style="font-size:15px;color:${p.mut}">Fait le<input id="rev816d" type="date" value="${escH(O.rev.date)}" style="${inp};margin-top:4px"></label>
@@ -168,7 +168,7 @@
   const toneCol = (t) => t === 'bad' ? '#E0312B' : t === 'warn' ? '#F0A030' : t === 'n' ? '#F0A030' : '#3D8BFF';
   function bellHtml(p) {
     const L = items();
-    return `<div style="pointer-events:auto;position:absolute;inset:0" data-act="u816:bellx"></div><div style="pointer-events:auto;position:absolute;left:22px;top:128px;width:520px;max-height:560px;overflow-y:auto;background:${p.card};border-radius:18px;box-shadow:0 18px 44px #000c;border:1px solid #ffffff14;padding:16px">
+    return `<div style="pointer-events:auto;position:absolute;top:0;right:0;bottom:0;left:0" data-act="u816:bellx"></div><div style="pointer-events:auto;position:absolute;left:22px;top:128px;width:520px;max-height:560px;overflow-y:auto;background:${p.card};border-radius:18px;box-shadow:0 18px 44px #000c;border:1px solid #ffffff14;padding:16px">
    <div style="display:flex;align-items:center;margin-bottom:10px"><div style="font-size:24px;font-weight:800;flex:1">À traiter</div><button data-act="u816:bellx" style="width:48px;height:48px;border-radius:50%;background:${p.card2};color:${p.txt};font-size:20px">✕</button></div>
    ${L.length ? L.map((x) => `<div style="background:${p.card2};border-radius:14px;border-left:7px solid ${toneCol(x.tone)};padding:12px 14px;margin-bottom:10px">
      <div style="font-size:18px;font-weight:700">${escH(x.ic || '')} ${escH(x.t)}</div>${x.s ? `<div style="font-size:15px;color:${p.mut};margin-top:3px">${escH(x.s)}</div>` : ''}
@@ -239,7 +239,7 @@
 <body style="font-family:sans-serif;max-width:780px;margin:auto;padding:16px;color:#123"><h1 style="margin:0">Renault Clio 4 1.5 dCi 90</h1><p style="margin:4px 0 16px;color:#556">1.5 dCi 90 diesel${km ? ' · ' + Number(km).toLocaleString('fr-FR') + ' km' : ''}${reg ? ' · 1re mise en circulation ' + escH(fmtDate(reg)) : ''} · édité le ${escH(fmtDate(Date.now()))}</p>
 <h2>À faire</h2><table style="width:100%;border-collapse:collapse" cellpadding="6" border="1">${due || '<tr><td>Plan indisponible</td></tr>'}</table>
 <h2>Carnet</h2><table style="width:100%;border-collapse:collapse" cellpadding="6" border="1"><tr><th>Date</th><th>Type</th><th>Km</th><th>Détail</th><th>Prix</th></tr>${lines || '<tr><td colspan="5">Carnet vide</td></tr>'}</table>
-<p style="color:#667;font-size:13px">Intervalles d’après les plans publiés pour Clio IV 1.5 dCi 90, à vérifier avec le carnet officiel (lignes « à confirmer »). Envoyé depuis Accueil Clio ${escH(typeof APP_VERSION !== 'undefined' ? APP_VERSION : '')}.</p></body></html>`;
+<p style="color:#667;font-size:13px">Intervalles d’après les plans publiés pour Clio IV 1.5 dCi 90, à vérifier avec le carnet officiel (lignes « à confirmer »). Envoyé depuis Lanceur Hakan ${escH(typeof APP_VERSION !== 'undefined' ? APP_VERSION : '')}.</p></body></html>`;
   }
   function carnetQR() {
     if (!window.Transfer738) {toast('Envoi vers le téléphone indisponible.');return;}

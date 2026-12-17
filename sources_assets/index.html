@@ -36,12 +36,12 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
 /* Compat WebView 74 (autoradio 1280x720, 240 dpi) : inset/clamp/gap flex
    sont ignores par Chrome 74 -> ecrans retrecis a leur contenu, pas plein
    ecran (retour Hakan 2026-12-17). Replis explicites ci-dessous. */
-[style*="inset:0"],[style*="inset: 0"]{top:0!important;right:0!important;bottom:0!important;left:0!important}
-[style*="inset:-60px"]{top:-60px!important;right:-60px!important;bottom:-60px!important;left:-60px!important}
+[style*="top:0;right:0;bottom:0;left:0"],[style*="top:0;right:0;bottom:0;left:0"]{top:0!important;right:0!important;bottom:0!important;left:0!important}
+[style*="top:-60px;right:-60px;bottom:-60px;left:-60px"]{top:-60px!important;right:-60px!important;bottom:-60px!important;left:-60px!important}
 .ov,#map{top:0;right:0;bottom:0;left:0}
 #tour760{top:0!important;left:0!important;width:100%!important;height:100%!important}
-[style*="inset:60px 120px"]{top:60px!important;right:120px!important;bottom:60px!important;left:120px!important}
-[style*="inset:40px 100px"]{top:40px!important;right:100px!important;bottom:40px!important;left:100px!important}
+[style*="top:60px;right:120px;bottom:60px;left:120px"]{top:60px!important;right:120px!important;bottom:60px!important;left:120px!important}
+[style*="top:40px;right:100px;bottom:40px;left:100px"]{top:40px!important;right:100px!important;bottom:40px!important;left:100px!important}
 #ap47lg{top:78px!important;right:26px!important;bottom:22px!important;left:26px!important}
 #drawer[data-all730]{top:0!important;right:0!important;bottom:0!important;left:0!important}
 .am830-drawer,.ent830-drawer,.st830-drawer,.tb830-drawer,.vy830-drawer{width:430px!important;max-width:94%!important}
@@ -68,7 +68,7 @@ input,select,textarea{user-select:text;-webkit-user-select:text;font-family:inhe
 .set label{font-size:13px;color:#9A9BA3;display:flex;flex-direction:column;gap:4px}
 .fld{background:#1E2027;color:#F2F2F4;border:1px solid #2E3038;border-radius:10px;height:44px;padding:0 12px;font-size:15px;width:100%}
 .sbtn{background:#1E2027;border-radius:10px;min-height:44px;padding:0 14px;font-size:14px;font-weight:600;text-align:left;display:flex;align-items:center;justify-content:space-between}
-#toast{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:#000d;color:#fff;border-radius:12px;padding:12px 18px;font-size:15px;z-index:3000;display:none;font-family:Inter,sans-serif}
+#toast{pointer-events:none;position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:#000d;color:#fff;border-radius:12px;padding:12px 18px;font-size:15px;z-index:3000;display:none;font-family:Inter,sans-serif}
 #mapHold{position:absolute;left:-5000px;top:0;width:600px;height:400px}
 #map{position:absolute;top:0;right:0;bottom:0;left:0}
 
@@ -80,11 +80,11 @@ input,select,textarea{user-select:text;-webkit-user-select:text;font-family:inhe
 .fapp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;height:100%;min-width:0;min-height:0}
 .ficw{position:relative;flex:none}
 .fic{position:relative;width:var(--ics,58px);height:var(--ics,58px);border-radius:24%;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#fff;font-size:calc(var(--ics,58px) * .42);font-weight:700;box-shadow:0 2px 8px #0005}
-.fic>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fic>img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover}
 img[data-icon]:not([src]){visibility:hidden}
 .flb{font-size:12.5px;font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 3px #0009;line-height:1.2}
 .ffold{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3px;padding:12%;align-items:stretch;justify-items:stretch}
-.ffold i{position:relative;border-radius:24%;overflow:hidden}.ffold i img{position:absolute;inset:0;width:100%;height:100%}
+.ffold i{position:relative;border-radius:24%;overflow:hidden}.ffold i img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
 .fdel{position:absolute;top:-9px;left:-9px;z-index:760;width:30px;height:30px;border-radius:50%;background:#3A3B40;color:#fff;font-size:22px;line-height:28px;font-weight:700;text-align:center;box-shadow:0 1px 5px #000a;font-style:normal;display:block}
 .fhandle{position:absolute;right:0;bottom:0;z-index:760;width:52px;height:52px;touch-action:none}
 .fhandle::after{content:"";position:absolute;right:7px;bottom:7px;width:22px;height:22px;border-right:5px solid #fff;border-bottom:5px solid #fff;border-radius:0 0 8px 0;filter:drop-shadow(0 0 3px #000)}
@@ -146,8 +146,8 @@ img[data-icon]:not([src]){visibility:hidden}
 /* ===== Route → Stations : plein écran dès l'entrée =====
    Carte + liste + menus remplissent toute la hauteur et la largeur
    disponibles, sur tous les formats. */
-#screen .j733:has(.st738){overflow:hidden!important;display:flex;flex-direction:column;min-height:0}
-#screen .j733:has(.st738)>.st738{flex:1;min-height:0}
+#screen .j733.has74-st738{overflow:hidden!important;display:flex;flex-direction:column;min-height:0}
+#screen .j733.has74-st738>.st738{flex:1;min-height:0}
 .st738-tools{align-items:end!important;gap:8px!important;flex:none}
 .st738-tools>label{flex:1 1 118px;min-width:0;font-size:13px;font-weight:600}
 .st738-tools>label select{width:100%;height:46px;font-size:15px}
@@ -185,13 +185,13 @@ img[data-icon]:not([src]){visibility:hidden}
 .nav830-tiles{flex:none;align-content:start;grid-auto-rows:auto}
 /* Stations sur écran bas : en grand, sans la barre du bas ni le titre
    redondant (Retour + onglets restent) — carte et liste prennent tout. */
-#stage.r830-short:has(.st738) .dock830{display:none!important}
-#stage.r830-short:has(.st738) .nav830-bar{display:none!important}
-#stage.r830-short #screen>div>div:has(.dock830):has(.st738){grid-template-rows:minmax(0,1fr) 0px!important}
-#stage.r830-short #screen div:has(>.nav830-bar):has(.st738){grid-template-rows:0px minmax(0,1fr)!important}
-#stage.r830-short #screen div:has(>.nav830-bar):has(.st738)>div:not(.nav830-bar){grid-row:2;min-height:0}
-#stage.r830-short #screen div:has(>.j733>.st738){height:100%;min-height:0}
-#stage.r830-short .j733:has(.st738){height:100%;max-height:100%}
+#stage.r830-short.has74-st738 .dock830{display:none!important}
+#stage.r830-short.has74-st738 .nav830-bar{display:none!important}
+#stage.r830-short #screen>div>div.has74-dock830.has74-st738{grid-template-rows:minmax(0,1fr) 0px!important}
+#stage.r830-short #screen div.has74-nav830-bar.has74-st738{grid-template-rows:0px minmax(0,1fr)!important}
+#stage.r830-short #screen div.has74-nav830-bar.has74-st738>div:not(.nav830-bar){grid-row:2;min-height:0}
+#stage.r830-short #screen div.has74-st738{height:100%;min-height:0}
+#stage.r830-short .j733.has74-st738{height:100%;max-height:100%}
 #stage.r830-short .st738{height:100%;max-height:100%}
 #stage.r830-short .st738-grid{flex:1 1 auto;min-height:0}
 /* ===== Télé IPTV 8.32 : pays à gauche, panneau qui slide, ligne droite en haut =====
@@ -209,6 +209,12 @@ img[data-icon]:not([src]){visibility:hidden}
 #stage.r830-compact .nav830-bar.tvtop830 .nav830-title{font-size:20px!important}
 #stage.r830-narrow .nav830-bar.tvtop830 button{font-size:17px!important}
 #stage.r830-narrow .nav830-bar.tvtop830 .nav830-title{font-size:18px!important}
+
+/* 1.0.1 parité WebView 74 : gap flex ignoré -> marges équivalentes en-tête/dock/Réglages/cartes */
+.hdr830>*+*{margin-left:10px}.hdr830-tabs>*+*{margin-left:4px}
+.dock830>*+*{margin-left:8px}
+[data-ipad798] [data-setting-row]>*+*{margin-left:12px}
+.ov>*+*{margin-top:14px}
 </style>
 </head>
 <body>
@@ -351,7 +357,7 @@ img[data-icon]:not([src]){visibility:hidden}
 <script src="works791.js"></script>
 <script src="season792.js"></script>
 <script src="network792.js"></script>
-<script src="roadside790.js"></script><script src="mbxkey794.js"></script><script src="view3d793.js"></script><script src="lim795.js"></script><script src="speed795.js"></script><script src="settings796.js"></script><script src="maj797.js"></script><script src="ciel799.js"></script><script src="resume799.js"></script><script src="musique799.js"></script><script src="signaux799.js"></script><script src="jeux800-data.js"></script><script src="jeux800.js"></script><script src="phares800.js"></script><script src="nouveau805.js"></script><script src="voyage805.js"></script><script src="distant805.js"></script><script src="design806.js"></script><script src="forme807.js"></script>
+<script src="roadside790.js"></script><script src="mbxkey794.js"></script><!-- view3d793.js retiré du chargement en 1.0.1 : voiture 3D masquée, aucune fonction visible supprimée, fichier conservé. --><script src="lim795.js"></script><script src="speed795.js"></script><script src="settings796.js"></script><script src="maj797.js"></script><script src="ciel799.js"></script><script src="resume799.js"></script><script src="musique799.js"></script><script src="signaux799.js"></script><script src="jeux800-data.js"></script><script src="jeux800.js"></script><script src="phares800.js"></script><script src="nouveau805.js"></script><script src="voyage805.js"></script><script src="distant805.js"></script><script src="design806.js"></script><script src="forme807.js"></script>
 <script src="menage809.js"></script><script src="raccourcis811.js"></script><script src="barre813.js"></script>
 <script src="ameliorations816.js"></script><script src="trajets817.js"></script>
 <script src="applis818.js"></script><script src="stats818.js"></script><script src="divers818.js"></script>
@@ -677,7 +683,7 @@ img[data-icon]:not([src]){visibility:hidden}
     var panelOpen=false;
     /* Jamais sur l'écran principal de l'Accueil, même en flottant ; et un
        seul bouton à la fois : rangée visible = pas de flottant. */
-    var need=!panelOpen&&!homeMain()&&(!!ovOn()||(!barVisible()&&(screenOverlay()||(scr&&scr.innerHTML.trim().length>200))));
+    var inSettings=(typeof tab!=='undefined'&&tab==='settings')||!!(scr&&scr.querySelector('[data-ipad798]')); var need=!inSettings&&!panelOpen&&!homeMain()&&(!!ovOn()||(!barVisible()&&(screenOverlay()||(scr&&scr.innerHTML.trim().length>200))));
     floatBtn.style.top=dropPx()+'px';
     floatBtn.style.display=need?'flex':'none';
     refreshLabels();
@@ -712,6 +718,26 @@ img[data-icon]:not([src]){visibility:hidden}
   });
   setInterval(function(){safe(place);},1000);
   safe(place);
+})();
+</script>
+
+<script>
+/* 1.0.1 : remplace le selecteur has (ignoré WebView 74) par des classes has74-* sur les ancêtres. */
+(function(){
+ var MARK=['am830','ent830mark','st738','st830','tb830','vy830','nav830-bar','dock830','j733','ent830-head','ent830-body','ent830-other'];
+ function tag(){
+  var scr=document.getElementById('screen'),st=document.getElementById('stage'); if(!scr)return;
+  MARK.forEach(function(m){
+   var els=scr.querySelectorAll('.'+m),on=els.length>0;
+   [scr,st].forEach(function(r){if(r)r.classList.toggle('has74-'+m,on);});
+   els.forEach(function(el){var n=el.parentElement;while(n){n.classList.add('has74-'+m);if(n===scr)break;n=n.parentElement;}});
+  });
+  var rb=document.getElementById('retour830bar');
+  if(rb&&rb.parentElement)rb.parentElement.classList.add('has74-retour830bar');
+ }
+ var scr=document.getElementById('screen');
+ if(scr&&window.MutationObserver)new MutationObserver(function(){tag();}).observe(scr,{childList:true,subtree:true});
+ setInterval(tag,800); tag();
 })();
 </script>
 </body>

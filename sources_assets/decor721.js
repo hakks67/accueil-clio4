@@ -295,7 +295,7 @@ window.RoadDecor721={
  wheels(box,T,speed,enabled){
   const car=box.querySelector('[data-car360]');if(!car)return;let cv=car.querySelector('[data-wheels721]');
   if(!enabled){if(cv)cv.remove();return;}
-  if(!cv){cv=document.createElement('canvas');cv.setAttribute('data-wheels721','');cv.width=503;cv.height=300;cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';car.appendChild(cv);}
+  if(!cv){cv=document.createElement('canvas');cv.setAttribute('data-wheels721','');cv.width=503;cv.height=300;cv.style.cssText='position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none';car.appendChild(cv);}
   const c=cv.getContext('2d');if(!c)return;c.clearRect(0,0,503,300);
   // Vue arrière du sprite original : seule la bande de roulement est visible, pas de jante inventée.
   if(Math.abs(carYaw)>8||speed<1)return;

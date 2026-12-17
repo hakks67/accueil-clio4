@@ -21,7 +21,7 @@
  async function checkPage() {
   if (Date.now() - pageAt < 60000 && pageOK !== null) return pageOK;
   pageAt = Date.now();
-  try { const r = await http(PAGE()); pageOK = !!(r && r.ok && /Accueil Clio/.test(String(r.b))); } catch (e) { pageOK = false; }
+  try { const r = await http(PAGE()); pageOK = !!(r && r.ok && /(Accueil Clio|Lanceur Hakan)/.test(String(r.b))); } catch (e) { pageOK = false; }
   return pageOK;
  }
  function relayStop() { if (relay && relay.timer) clearInterval(relay.timer); relay = null; }
@@ -71,7 +71,7 @@
  }
  function qrSvg(text) {
   const qr = qrcode(0, 'M'); qr.addData(text); qr.make();
-  return qr.createSvgTag({ cellSize: 4, margin: 4, scalable: true }).replace('<svg ', '<svg aria-label="QR de transfert" style="display:block;width:min(300px,40vh);height:min(300px,40vh)" ');
+  return qr.createSvgTag({ cellSize: 4, margin: 4, scalable: true }).replace('<svg ', '<svg aria-label="QR de transfert" style="display:block;width:288px;max-width:40vh;height:288px;max-height:40vh" ');
  }
  function overlayHTML(kind, file) {
   const s = start(), p = curP || palette();

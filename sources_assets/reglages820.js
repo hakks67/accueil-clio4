@@ -91,7 +91,7 @@
   // voile de nuit
   const v = +store.get('voile820', 0) || 0, night = safe(() => isNight(), false);
   let o = document.getElementById('veil820');
-  if (v > 0 && night) { if (!o) { o = document.createElement('div'); o.id = 'veil820'; o.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9000;background:#000;transition:opacity .6s'; document.body.appendChild(o); } o.style.opacity = String(v / 100); }
+  if (v > 0 && night) { if (!o) { o = document.createElement('div'); o.id = 'veil820'; o.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:9000;background:#000;transition:opacity .6s'; document.body.appendChild(o); } o.style.opacity = String(v / 100); }
   else if (o) o.remove();
  }
  function textScale() {
@@ -123,7 +123,7 @@
   const i = profIdx(), m = store.get('profileThemes', {}) || {}, cur = m[i], pa = palette();
   let pb = null; S.log = true; try { const m2 = Object.assign({}, m); m2[i] = id; set0.call(store, 'profileThemes', m2); pb = palette(); } finally { set0.call(store, 'profileThemes', m); S.log = false; }
   const t = safe(() => THEMES.find(x => x.id === id), null), o0 = document.getElementById('prev820'); if (o0) o0.remove();
-  const o = document.createElement('div'); o.id = 'prev820'; o.style.cssText = 'position:absolute;inset:0;z-index:80;background:#05080bf5;display:flex;flex-direction:column;gap:14px;padding:22px';
+  const o = document.createElement('div'); o.id = 'prev820'; o.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;z-index:80;background:#05080bf5;display:flex;flex-direction:column;gap:14px;padding:22px';
   o.innerHTML = `<div style="display:flex;gap:16px;flex:1;min-height:0">${mock(pa, 'Avant · thème actuel')}<div style="width:3px;background:#fff6;border-radius:2px"></div>${mock(pb, 'Après · ' + e(t ? t.id + ' ' + t.name : id))}</div>
    <div style="display:flex;gap:12px;justify-content:flex-end"><button data-act="rg820:prevx" style="height:56px;padding:0 22px;border-radius:14px;background:#ffffff1a;color:#fff;font-size:17px;font-weight:700">Garder l’actuel</button><button data-act="rg820:prevok:${e(id)}" style="height:56px;padding:0 22px;border-radius:14px;background:${pb.acc};color:${pb.onAcc || '#fff'};font-size:17px;font-weight:700">✓ Appliquer ce thème</button></div>`;
   scr().appendChild(o); void cur;
@@ -134,7 +134,7 @@
  function radarClose() { clearInterval(RD.timer); safe(() => RD.map && RD.map.remove()); RD.map = null; RD.layers = []; const o = document.getElementById('radar820'); if (o) o.remove(); }
  async function radarOpen() {
   radarClose(); if (typeof L === 'undefined') { try { await (typeof L !== 'undefined' ? Promise.resolve() : (window.Perf725 ? Perf725.script('lib/leaflet.js') : Promise.reject())); } catch (err) { toast('Carte indisponible.'); return; } }
-  const o = document.createElement('div'); o.id = 'radar820'; o.style.cssText = 'position:absolute;inset:0;z-index:80;background:#05080b;display:flex;flex-direction:column';
+  const o = document.createElement('div'); o.id = 'radar820'; o.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;z-index:80;background:#05080b;display:flex;flex-direction:column';
   o.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px;color:#fff"><b style="font-size:22px">🌧️ Radar de pluie</b><span id="rdt820" style="font-size:17px"></span><button data-act="rg820:radarx" style="height:52px;padding:0 20px;border-radius:14px;background:#ffffff1a;color:#fff;font-size:17px;font-weight:700">✕ Fermer</button></div><div id="rdm820" style="flex:1;min-height:0"></div><div style="color:#fff9;font-size:12.5px;padding:6px 18px">Radar RainViewer, deux dernières heures, image toutes les 10 min.</div>`;
   scr().appendChild(o);
   const c = typeof loc !== 'undefined' && loc ? [loc.lat, loc.lon] : [48.58, 7.75];
@@ -154,7 +154,7 @@
  const pinSet = () => String(store.get('lockSet820', '') || '');
  function pad(p, title) {
   const o0 = document.getElementById('pin820'); if (o0) o0.remove();
-  const o = document.createElement('div'); o.id = 'pin820'; o.style.cssText = 'position:absolute;inset:0;z-index:85;background:#05080bf5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff';
+  const o = document.createElement('div'); o.id = 'pin820'; o.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;z-index:85;background:#05080bf5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff';
   o.innerHTML = `<b style="font-size:24px">🔒 ${title}</b><div id="pind820" style="font-size:40px;letter-spacing:14px;height:50px">${'●'.repeat(S.pin.length)}${'○'.repeat(Math.max(0, 4 - S.pin.length))}</div><div style="display:grid;grid-template-columns:repeat(3,86px);gap:10px">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 'x', 0, 'ok'].map(k => `<button data-act="rg820:pin:${k}" style="height:70px;border-radius:16px;background:${k === 'ok' ? '#2f9e44' : '#ffffff1a'};color:#fff;font-size:26px;font-weight:700">${k === 'x' ? '⌫' : k === 'ok' ? '✓' : k}</button>`).join('')}</div><button data-act="rg820:pinx" style="height:52px;padding:0 24px;border-radius:14px;background:#ffffff14;color:#fff;font-size:17px">Annuler</button>`;
   scr().appendChild(o);
  }

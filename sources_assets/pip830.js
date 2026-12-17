@@ -376,7 +376,7 @@
     if (!pipShown() || !IP.T.perr) { if (el) el.remove(); return; }
     if (el) return;
     el = document.createElement('div'); el.id = 'piperr830';
-    el.style.cssText = 'position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#0b0f14f2;color:#fff;text-align:center;padding:12px';
+    el.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#0b0f14f2;color:#fff;text-align:center;padding:12px';
     el.innerHTML = '<b style="font-size:19px;line-height:1.2">⚠ Cette chaîne ne répond pas</b>' +
       '<span style="font-size:13px;color:#c7d2e0">' + escHtml(IP.T.cur ? IP.T.cur.name : '') + '</span>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">' +

@@ -10,11 +10,31 @@ import argparse,hashlib,json,os,re,shutil,struct,subprocess,sys,tempfile,zipfile
 ROOT=Path(__file__).resolve().parent.parent
 BASE_SHA='b101e50c1e1c0f295ea1b8471f1ee8aa87a9b0a6b2b73abadc7f841f2330f109'
 def version_code(version):
-    """versionCode déduit de la version : 1.00 -> 100, 1.01 -> 101, ..."""
-    m=re.fullmatch(r'(\d+)\.(\d{2})',version or '')
-    if not m:raise ValueError('Version illisible : %r (format majeur.mineur sur 2 chiffres).'%version)
-    major,minor=int(m.group(1)),int(m.group(2))
-    return major * 100 + minor
+    """versionCode déduit de la version (règle Hakan, 2026-12-17).
+
+    Numérotation : pendant la phase test, +1 au dernier chiffre
+    (1.0.1, 1.0.2, ...) ; une fois tout clôturé, 1.1, 1.2, ...
+    Correspondance simple et croissante :
+      majeur.mineur.correctif -> majeur*100 + mineur*50 + correctif + 1
+        (1.0.1 -> 102, 1.0.2 -> 103, ... ; le +1 passe après la 1.01 = 101)
+      majeur.mineur           -> majeur*100 + mineur*50
+        (1.1 -> 150, 1.2 -> 200 : supérieur à tous les 1.0.x tant que
+        correctif <= 48, ce qui laisse 48 correctifs par mineur)
+      ancien majeur.MM (1.00, 1.01) -> majeur*100 + MM (historique, 100/101)
+    """
+    v=(version or '').strip()
+    m=re.fullmatch(r'(\d+)\.(\d+)\.(\d+)',v)
+    if m:
+        major,minor,patch=(int(x) for x in m.groups())
+        return major*100+minor*50+patch+1
+    m=re.fullmatch(r'(\d+)\.(\d)',v)
+    if m:
+        major,minor=int(m.group(1)),int(m.group(2))
+        return major*100+minor*50
+    m=re.fullmatch(r'(\d+)\.(\d{2})',v)
+    if m:
+        return int(m.group(1))*100+int(m.group(2))
+    raise ValueError('Version illisible : %r (format majeur.mineur.correctif ou majeur.mineur).'%version)
 def run(args,env=None):
     if str(args[0]).endswith('.py'):args=[sys.executable,*args]
     r=subprocess.run(list(map(str,args)),capture_output=True,text=True,env=env)
@@ -79,7 +99,7 @@ def main():
     p.add_argument('--prepare-only',action='store_true',help='Produit uniquement un paquet non signé, non destiné à l’installation.')
     p.add_argument('--keystore',type=Path);p.add_argument('--apksigner');p.add_argument('--output',type=Path,required=True)
     p.add_argument('--native-dex',type=Path,help='Pont GPS compilé et vérifié, remplaçant uniquement classes3.dex.')
-    p.add_argument('--version',default='1.00',help='Version à construire, lue depuis APP_VERSION par le workflow (aucune liste à mettre à jour).')
+    p.add_argument('--version',default='1.0.1',help='Version à construire, lue depuis APP_VERSION par le workflow (aucune liste à mettre à jour).')
     a=p.parse_args();version=a.version
     try:code=version_code(version)
     except ValueError as e:p.error(str(e))

@@ -47,7 +47,7 @@
   const st = safe(() => $('stage'), null); if (!st) return;
   if (!want) { if (coverEl) { coverEl.remove(); coverEl = null; } return; }
   // Cadre à la taille exacte de l'écran (rien ne déborde) ; l'image floutée, plus grande, est rognée dedans.
-  if (!coverEl || !coverEl.isConnected) { coverEl = document.createElement('div'); coverEl.id = 'cover758'; coverEl.style.cssText = 'position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden'; coverEl.innerHTML = '<div style="position:absolute;inset:-60px;background-size:cover;background-position:center;filter:blur(38px) brightness(.42) saturate(1.3)"></div>'; st.insertBefore(coverEl, st.firstChild); }
+  if (!coverEl || !coverEl.isConnected) { coverEl = document.createElement('div'); coverEl.id = 'cover758'; coverEl.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;z-index:-1;pointer-events:none;overflow:hidden'; coverEl.innerHTML = '<div style="position:absolute;top:-60px;right:-60px;bottom:-60px;left:-60px;background-size:cover;background-position:center;filter:blur(38px) brightness(.42) saturate(1.3)"></div>'; st.insertBefore(coverEl, st.firstChild); }
   const img = coverEl.firstChild, u = 'url("' + String(m.art).replace(/"/g, '%22') + '")'; if (img.style.backgroundImage !== u) img.style.backgroundImage = u;
  }
  // Réglages : avec Multimédia.

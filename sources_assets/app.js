@@ -249,13 +249,13 @@ function header(p) {
   <div data-k="hello" class="hdr830-hello" style="font-size:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Bonjour</div></div>
   <div class="hdr830-tabs" style="display:flex;gap:4px;background:${p.card2};border-radius:${Math.max(8, p.r - 8)}px;padding:2px;flex:none">${tabs}</div>
   <div style="display:flex;align-items:center;gap:6px;flex:none">${prof}<div data-k="clock" class="hdr830-clock" style="font-size:23px;font-weight:600;margin-left:6px;min-width:64px;text-align:right">--:--</div>
-  <button class="hdr830-gear" data-act="gear" aria-label="Réglages" style="width:42px;height:42px;border-radius:12px;background:${p.card2};color:${p.txt};display:flex;align-items:center;justify-content:center">${ic('gear', 22)}</button></div></div>`;
+  <button class="hdr830-gear" data-act="gear" aria-label="Réglages" style="width:44px;height:44px;border-radius:12px;background:${p.card2};color:${p.txt};display:flex;align-items:center;justify-content:center">${ic('gear', 22)}</button></div></div>`;
 }
 
 function mapCard(p, opts = {}) {
   const g = p.light ? '#FFFFFFEB' : '#0E1116E0',gt = p.light ? '#16171A' : '#F2F2F4';
   const btn = (k, t, act, blue) => `<button data-act="${act}" style="background:${blue ? '#1F6FD1' : g};color:${blue ? '#fff' : gt};border-radius:${Math.max(6, p.r - 8)}px;height:50px;padding:0 15px;display:flex;align-items:center;gap:9px;font-size:16px;font-weight:600">${ic(k, 21)}${t}</button>`;
-  return `<div style="position:relative;overflow:hidden;background:${p.map};${opts.bleed ? '' : card(p, `background:${p.map};`)}${opts.style || ''}"><div class="mapslot" style="position:absolute;inset:0"></div>
+  return `<div style="position:relative;overflow:hidden;background:${p.map};${opts.bleed ? '' : card(p, `background:${p.map};`)}${opts.style || ''}"><div class="mapslot" style="position:absolute;top:0;right:0;bottom:0;left:0"></div>
   <div style="position:absolute;top:${opts.top || 14}px;left:14px;right:${opts.right || 14}px;display:flex;gap:10px;z-index:500">${btn('home', 'Maison', 'mHome')}${btn('work', 'Travail', 'mWork')}<div style="margin-left:auto">${btn('nav', esc(typeof navName === 'function' ? navName() : 'Waze'), 'mWaze', true)}</div></div>
   <div style="position:absolute;bottom:${opts.bottom || 14}px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-end;z-index:500;pointer-events:none">
   <div data-k="place" style="background:${g};color:${gt};border-radius:12px;padding:9px 14px;font-size:15px;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Recherche GPS…</div>
@@ -271,7 +271,7 @@ function weatherC(p, mode = 'card', extra = '') {
 
 function coverC(p, size) {
   return `<button data-act="mArt" style="width:${size};${size === '100%' ? 'flex:1;min-height:70px' : `height:${size};flex:none`};border-radius:${Math.max(4, p.r - 8)}px;background:${p.art};position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center">
-  <img data-img="mArt" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none">${ic('music', 30, '#ffffffaa', 1.8)}</button>`;
+  <img data-img="mArt" alt="" src="decor/ytmusic.png" style="position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover;display:block">${ic('music', 30, '#ffffffaa', 1.8)}</button>`;
 }
 const playIcon = (playing) => playing ? '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg>' : '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>';
 const ctlC = (p, big = 54) => `<div style="display:flex;justify-content:space-around;align-items:center;color:#F2F2F4">
@@ -387,7 +387,7 @@ const infoRowC = (p, extra = '') => `<div style="display:grid;grid-template-colu
 function heroRoad(p) {
   const light = p.light;
   return `<div style="${card(p, `position:relative;overflow:hidden;padding:14px 18px;background:linear-gradient(180deg, ${hex7(p.card)}, ${mixHex(p.card, p.acc, 0.25)})`)}">
-  <svg viewBox="0 0 600 300" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">
+  <svg viewBox="0 0 600 300" preserveAspectRatio="none" style="position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%" aria-hidden="true">
     <path d="M0 150 L40 150 L40 110 L70 110 L70 130 L100 130 L100 90 L130 90 L130 140 L170 140 L170 120 L200 120 L200 150 L400 150 L400 125 L430 125 L430 95 L455 95 L455 135 L490 135 L490 105 L520 105 L520 140 L560 140 L560 118 L600 118 L600 150 Z" fill="${light ? '#00000010' : '#ffffff10'}"/>
     <path d="M300 150 L80 300 L520 300 Z" fill="${light ? '#00000014' : '#00000040'}"/>
     <path d="M300 150 L170 300 M300 150 L430 300" stroke="${light ? '#ffffffcc' : '#ffffff55'}" stroke-width="3"/>
@@ -432,7 +432,7 @@ const LAYOUTS = {
       ${musicC(p, 'row', 'padding:6px 10px')}
       <div style="display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.35fr) minmax(0,.75fr);gap:8px;flex:1;min-height:0">${serviceC(p)}${stationC(p)}<button data-act="tab:trips" style="${box(p, 'padding:8px 12px;text-align:left')}"><div style="font-size:12px;color:${p.mut}">Trajet</div><b data-k="tKm" style="font-size:16px;display:block">—</b><span style="font-size:12px;color:${p.mut}"><span data-k="tDur">—</span> · <span data-k="tCost">—</span></span></button></div></div></div></div>`,
 
-  floating: (p) => `<div style="position:absolute;inset:0">${mapCard(p, { bleed: true, style: 'position:absolute;inset:0', top: 72, bottom: 214, right: 440 })}
+  floating: (p) => `<div style="position:absolute;top:0;right:0;bottom:0;left:0">${mapCard(p, { bleed: true, style: 'position:absolute;top:0;right:0;bottom:0;left:0', top: 72, bottom: 214, right: 440 })}
     <div style="position:absolute;top:10px;left:16px;right:16px;${card(p, 'padding:4px 10px')}">${header(p)}</div>
     <div style="position:absolute;top:80px;right:16px;width:410px;bottom:112px;${card(p, 'padding:12px 16px;display:flex;flex-direction:column;gap:7px')}">${carTitle(p)}
       <div style="position:relative"><div style="position:absolute;top:0;left:0;z-index:1">${speedC(p, 46)}</div><div style="position:absolute;top:0;right:0;z-index:1">${limitSign(42)}</div><div style="padding:12px 0 0 14%">${carSvg(p)}</div></div>${statsC(p)}${alertsC(p)}${tripC(p)}<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px">${serviceC(p)}${stationC(p)}</div></div>
@@ -489,7 +489,7 @@ Object.assign(LAYOUTS, {
 
   sidebar: (p) => `<div style="display:grid;grid-template-rows:${R(p, '44px minmax(0,1fr) 86px')};gap:12px;height:100%">${header(p)}
     <div style="display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:12px;min-height:0">
-      <div style="position:relative;min-height:0">${mapCard(p, { style: 'position:absolute;inset:0', bottom: 112 })}<div style="position:absolute;left:14px;right:14px;bottom:14px;z-index:600">${musicC(p, 'row')}</div></div>
+      <div style="position:relative;min-height:0">${mapCard(p, { style: 'position:absolute;top:0;right:0;bottom:0;left:0', bottom: 112 })}<div style="position:absolute;left:14px;right:14px;bottom:14px;z-index:600">${musicC(p, 'row')}</div></div>
       <div style="${fullCard(p, 'gap:7px')}">
         ${speedHero(p, 78)}
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center">${carSvg(p)}<div style="display:flex;flex-direction:column;gap:6px">${carTitle(p).replace('font-size:18px', 'font-size:15px')}${alertsC(p)}</div></div>
@@ -562,10 +562,10 @@ LAYOUTS.custom = (p) => {
   const tb = (act, t) => `<button data-act="${act}" style="width:46px;height:46px;border-radius:12px;background:#ffffffee;color:#16171A;font-size:20px;font-weight:700">${t}</button>`;
   const cols = c.cols.map((col, ci) => `<div style="display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0">${col.b.map((id, bi) => {
     const B = BLOCKS[id];if (!B || id === 'map' && mapUsed) return '';if (id === 'map') mapUsed = true;
-    const ed = editing ? `<div style="position:absolute;inset:0;z-index:700;background:#000000a6;border:2px dashed ${p.acc};border-radius:${p.r}px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px"><b style="color:#fff;font-size:15px">${B.n}</b><div style="display:flex;gap:6px">${tb(`cmp:mv:${ci}:${bi}:l`, '◀')}${tb(`cmp:mv:${ci}:${bi}:u`, '▲')}${tb(`cmp:mv:${ci}:${bi}:d`, '▼')}${tb(`cmp:mv:${ci}:${bi}:r`, '▶')}${tb(`cmp:del:${ci}:${bi}`, '✕')}</div></div>` : '';
+    const ed = editing ? `<div style="position:absolute;top:0;right:0;bottom:0;left:0;z-index:700;background:#000000a6;border:2px dashed ${p.acc};border-radius:${p.r}px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px"><b style="color:#fff;font-size:15px">${B.n}</b><div style="display:flex;gap:6px">${tb(`cmp:mv:${ci}:${bi}:l`, '◀')}${tb(`cmp:mv:${ci}:${bi}:u`, '▲')}${tb(`cmp:mv:${ci}:${bi}:d`, '▼')}${tb(`cmp:mv:${ci}:${bi}:r`, '▶')}${tb(`cmp:del:${ci}:${bi}`, '✕')}</div></div>` : '';
     return `<div style="position:relative;min-width:0;${B.grow ? 'flex:1;min-height:0;display:grid' : 'flex:none'}">${B.r(p)}${ed}</div>`;
   }).join('')}${editing ? `<button data-act="cmp:pick:${ci}" style="flex:none;height:48px;border-radius:12px;border:2px dashed ${p.acc};color:${p.ontxt};font-size:15px;font-weight:600">+ Ajouter un bloc</button>` : ''}</div>`).join('');
-  const picker = editing && cmpAddCol != null ? `<div style="position:absolute;inset:60px 120px;z-index:900;${card(p, 'padding:16px;display:flex;flex-direction:column;gap:10px')};background:${hex7(p.card)}"><div style="display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:600">Ajouter dans la colonne ${cmpAddCol + 1}<button data-act="cmp:pick:x" style="height:42px;padding:0 14px;border-radius:10px;background:${p.card2}">Annuler</button></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${Object.entries(BLOCKS).filter(([k]) => k !== 'map' || !c.cols.some((x) => x.b.includes('map'))).map(([k, B]) => `<button data-act="cmp:add:${cmpAddCol}:${k}" style="height:52px;border-radius:12px;background:${p.card2};color:${p.txt};font-size:15px;font-weight:600">${B.n}</button>`).join('')}</div></div>` : '';
+  const picker = editing && cmpAddCol != null ? `<div style="position:absolute;top:60px;right:120px;bottom:60px;left:120px;z-index:900;${card(p, 'padding:16px;display:flex;flex-direction:column;gap:10px')};background:${hex7(p.card)}"><div style="display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:600">Ajouter dans la colonne ${cmpAddCol + 1}<button data-act="cmp:pick:x" style="height:42px;padding:0 14px;border-radius:10px;background:${p.card2}">Annuler</button></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${Object.entries(BLOCKS).filter(([k]) => k !== 'map' || !c.cols.some((x) => x.b.includes('map'))).map(([k, B]) => `<button data-act="cmp:add:${cmpAddCol}:${k}" style="height:52px;border-radius:12px;background:${p.card2};color:${p.txt};font-size:15px;font-weight:600">${B.n}</button>`).join('')}</div></div>` : '';
   return `<div style="position:relative;display:grid;grid-template-rows:${R(p, '44px minmax(0,1fr) 86px')};gap:12px;height:100%">${header(p)}<div style="display:grid;grid-template-columns:${c.cols.map((x) => `minmax(0,${x.w}fr)`).join(' ')};gap:12px;min-height:0">${cols}</div>${dockC(p)}${picker}</div>`;
 };
 function cmpAct(parts) {
@@ -630,10 +630,10 @@ LAYOUTS.custom = (p) => {
     let inner;
     if (id === 'map') {if (mapUsed) inner = `<div style="${card(p)}"></div>`;else {mapUsed = true;inner = B.r(p, it.w, it.h);}} else inner = B.r(p, it.w, it.h);
     const dots = n > 1 ? `<div style="position:absolute;left:50%;bottom:4px;transform:translateX(-50%);display:flex;gap:6px;z-index:600">${it.b.map((_, j) => `<button data-act="stk:${i}:${j}" aria-label="Élément ${j + 1}" style="width:${j === cur ? 18 : 8}px;height:8px;border-radius:4px;background:${j === cur ? p.acc : p.light ? '#0004' : '#fff6'}"></button>`).join('')}</div>` : '';
-    const sel = editing ? `<div data-act="gsel:${i}" style="position:absolute;inset:0;z-index:700;border-radius:${p.r}px;background:${gSel === i ? '#00000059' : '#00000026'};border:${gSel === i ? `3px solid ${p.acc}` : `2px dashed ${p.acc}`};display:flex;align-items:center;justify-content:center"><span style="background:#000c;color:#fff;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600">${it.b.map((x) => GBLOCKS[x] ? GBLOCKS[x].n : x).join(' · ')}${n > 1 ? ' (groupe)' : ''} · ${it.w}×${it.h}</span></div>` : '';
+    const sel = editing ? `<div data-act="gsel:${i}" style="position:absolute;top:0;right:0;bottom:0;left:0;z-index:700;border-radius:${p.r}px;background:${gSel === i ? '#00000059' : '#00000026'};border:${gSel === i ? `3px solid ${p.acc}` : `2px dashed ${p.acc}`};display:flex;align-items:center;justify-content:center"><span style="background:#000c;color:#fff;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600">${it.b.map((x) => GBLOCKS[x] ? GBLOCKS[x].n : x).join(' · ')}${n > 1 ? ' (groupe)' : ''} · ${it.w}×${it.h}</span></div>` : '';
     return `<div ${n > 1 && !editing ? `data-stack="${i}"` : ''} ${!editing && id !== 'map' ? `data-gi="${i}"` : ''} style="grid-column:${it.x + 1} / span ${it.w};grid-row:${it.y + 1} / span ${it.h};position:relative;min-width:0;min-height:0;display:grid;overflow:hidden;border-radius:${p.r}px">${inner}${dots}${sel}</div>`;
   }).join('');
-  const picker = editing && gPick ? `<div style="position:absolute;inset:40px 100px;z-index:900;${card(p, 'padding:16px;display:flex;flex-direction:column;gap:10px')};background:${hex7(p.card)}"><div style="display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:600">${gPick === 'new' ? 'Nouveau bloc' : 'Ajouter dans le groupe (les points permettront de glisser)'}<button data-act="g:pickx" style="height:42px;padding:0 14px;border-radius:10px;background:${p.card2};color:${p.txt}">Annuler</button></div><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">${Object.entries(GBLOCKS).filter(([k]) => k !== 'map' || !g.items.some((x) => x.b.includes('map'))).map(([k, B]) => `<button data-act="g:add:${k}" style="height:52px;border-radius:12px;background:${p.card2};color:${p.txt};font-size:14px;font-weight:600">${B.n}</button>`).join('')}</div></div>` : '';
+  const picker = editing && gPick ? `<div style="position:absolute;top:40px;right:100px;bottom:40px;left:100px;z-index:900;${card(p, 'padding:16px;display:flex;flex-direction:column;gap:10px')};background:${hex7(p.card)}"><div style="display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:600">${gPick === 'new' ? 'Nouveau bloc' : 'Ajouter dans le groupe (les points permettront de glisser)'}<button data-act="g:pickx" style="height:42px;padding:0 14px;border-radius:10px;background:${p.card2};color:${p.txt}">Annuler</button></div><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">${Object.entries(GBLOCKS).filter(([k]) => k !== 'map' || !g.items.some((x) => x.b.includes('map'))).map(([k, B]) => `<button data-act="g:add:${k}" style="height:52px;border-radius:12px;background:${p.card2};color:${p.txt};font-size:14px;font-weight:600">${B.n}</button>`).join('')}</div></div>` : '';
   return `<div style="position:relative;display:grid;grid-template-rows:${R(p, '44px minmax(0,1fr) 86px')};gap:12px;height:100%">${header(p)}<div style="position:relative;display:grid;grid-template-columns:repeat(${GW},minmax(0,1fr));grid-template-rows:repeat(${GH},minmax(0,1fr));gap:12px;min-height:0">${cells}${items}</div>${dockC(p)}${picker}</div>`;
 };
 editBar = function (p) {
@@ -803,7 +803,7 @@ function pageEco(p) {
 // ----- onglet Thèmes -----
 function pageThemes(p) {
   const i = profIdx(),cur = themeIdFor(i),c = custom(i, cur),name = profiles()[i];
-  const gallery = THEMES.slice().sort((a, b) => a.id.localeCompare(b.id)).map((t) => `<button data-act="theme:${t.id}" style="border-radius:12px;overflow:hidden;background:${p.card2};outline:${t.id === cur ? `3px solid ${p.acc}` : 'none'};text-align:left"><img src="previews/theme_${t.id}.jpg" alt="" style="width:100%;display:block;aspect-ratio:16/9"><div style="padding:6px 8px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.id} · ${t.name}</div><div style="padding:0 8px 6px;font-size:11px;color:${p.mut}">${LAYOUT_NAMES[t.layout]}</div></button>`).join('');
+  const gallery = THEMES.slice().sort((a, b) => a.id.localeCompare(b.id)).map((t) => `<button data-act="theme:${t.id}" style="border-radius:12px;overflow:hidden;background:${p.card2};outline:${t.id === cur ? `3px solid ${p.acc}` : 'none'};text-align:left"><img src="previews/theme_${t.id}.jpg" alt="" style="width:100%;display:block;height:150px"><div style="padding:6px 8px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.id} · ${t.name}</div><div style="padding:0 8px 6px;font-size:11px;color:${p.mut}">${LAYOUT_NAMES[t.layout]}</div></button>`).join('');
   const sw = (col, act, on, size = 34) => `<button data-act="${act}" aria-label="${col}" style="width:${size}px;height:${size}px;border-radius:50%;background:${col};border:${on ? `3px solid ${p.txt}` : '1px solid #8886'};flex:none"></button>`;
   const accents = ACCENTS.map((a) => sw(a, 'acc:' + a, c.acc === a)).join('');
   const solids = SOLIDS.map((a) => sw(a, 'solid:' + a, c.bgType === 'solid' && c.bg === a)).join('');
@@ -1016,7 +1016,7 @@ function paint() {
     document.querySelectorAll('#screen [data-img="mArt"]').forEach((e) => {if (cover) {if (e.dataset.cover !== cover) {e.dataset.cover = cover;e.src = cover;e.style.objectFit = 'cover';e.style.background = '';}e.style.display = 'block';} else {delete e.dataset.cover;e.style.display = 'none';}});
   } else {
     setK('mApp', 'Musique');setK('mTitle', mediaAccess === false ? 'Musique' : 'Aucune musique');setK('mArtist', mediaAccess === false ? 'Autorise l\'accès pour la pochette' : 'Lance Spotify ou YouTube Music');
-    document.querySelectorAll('#screen [data-img="mArt"]').forEach((e) => {e.style.display = 'none';});
+    document.querySelectorAll('#screen [data-img="mArt"]').forEach((e) => {if (e.dataset.cover !== 'decor/ytmusic.png') {e.dataset.cover = 'decor/ytmusic.png';e.src = 'decor/ytmusic.png';e.style.objectFit = 'cover';} e.style.display = 'block';});
     document.querySelectorAll('#screen [data-k="mBar"]').forEach((e) => {e.style.width = '0';});
   }
   setH('mPlayIcon', playIcon(media && media.playing));
@@ -1470,13 +1470,13 @@ function fit() {
 window.addEventListener('resize', fit);
 window.onBackKey = () => {if ($('drawer').classList.contains('on') || $('settings').classList.contains('on')) closeOverlays();else if (fPick || fFolder || fAsk) {fPick = null;fFolder = null;fFolderEdit = false;fAsk = false;render();} else if (editing) fDone();else if (tab !== 'home') {tab = 'home';render();}};
 window.onHomeKey = () => {closeOverlays();if (tab !== 'home') {tab = 'home';render();}follow = true;if (loc && map) map.setView([loc.lat, loc.lon], 16);};
-window.onResumeHome = () => {appsCache = null;fit();};
+window.onResumeHome = () => {appsCache = null;fit();setTimeout(fit, 300);setTimeout(fit, 900);};
 
 function start() {
   fit();setupPress();render();
   /* Plein ecran bord a bord demande au poste (barres systeme masquees si le
      firmware l'accepte), puis re-mesure apres bascule. */
-  try { if (A && A.setImmersive) { A.setImmersive(true); setTimeout(fit, 450); } } catch (e) {}
+  try { if (A && A.setImmersive) { A.setImmersive(true); [120, 450, 1000, 2000].forEach(function (d) { setTimeout(fit, d); }); } } catch (e) {}
   setInterval(ecoTick, 1000);
   displayEvery725(() => {if (tab === 'calib') {const qi = qfInfo();setK('qfInfo', qi.txt);setK('qfHex', qi.q.last || '');}if (tab === 'home') paint();else if (tab === 'eco' && Date.now() % 10000 < 1000) requestRender725();}, 1000);
   setInterval(() => {if (window.Perf725 && Perf725.paused()) {if (trip) store.set('trip', trip);return;}if (store.get('autoStack', false) && tab === 'home' && homePage === 0 && !editing && curP && curP.layout === 'custom' && !fPick && !fFolder) {const pg = fCfg().pages[homePage] || [];let ch = false;pg.forEach((it) => {if (it.t === 'w' && it.b.length > 1) {stackIdx[it.id] = ((stackIdx[it.id] || 0) + 1) % it.b.length;ch = true;}});if (ch) render();}if (!editing && !fPick && !fFolder && (tab !== 'home' || homePage !== 0) && tab !== 'calib' && tab !== 'settings' && Date.now() - lastTouch > 60000 && !$('settings').classList.contains('on')) {tab = 'home';homePage = 0;render();}if (tab === 'themes' && moving()) render();if (trip) store.set('trip', trip);updateStation(false);maybeLimit();if (store.get('autoNight_' + profIdx(), false)) {const p = palette();if (p.tid !== curP.tid) render();}}, 10000);

@@ -113,7 +113,7 @@
    <div class="pz-title">${title}</div><div class="pz-sub">${sub}</div><div class="pz-body">${body()}</div>
    <div class="pz-foot">${S.i > 0 ? btn('prev', '◀ Retour') : ''}${btn(last ? 'close' : 'next', last ? 'Terminer' : S.i === 0 ? 'Commencer' : 'Continuer', true, 'flex:1;height:58px;font-size:19px')}</div></div>`;
  }
- const CSS = `#perso761{position:fixed;inset:0;z-index:2147482000;pointer-events:none;font-family:Inter,system-ui,sans-serif;color:#fff}
+ const CSS = `#perso761{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147482000;pointer-events:none;font-family:Inter,system-ui,sans-serif;color:#fff}
  #perso761 [data-pz=live]{position:absolute;font-size:14px;opacity:.85;letter-spacing:.3px}
  #perso761 .pz-p{position:absolute;top:0;right:0;bottom:0;display:flex;flex-direction:column;padding:22px 24px;background:#0b1224f2;box-shadow:-10px 0 40px #0008;pointer-events:auto}
  #perso761 .pz-top{display:flex;align-items:center;gap:10px}#perso761 .pz-dots{display:flex;gap:7px}#perso761 .pz-dots i{width:9px;height:9px;border-radius:50%;background:#ffffff33}#perso761 .pz-dots i.done{background:#ffffff99}#perso761 .pz-dots i.on{background:#4c8dff;width:26px;border-radius:6px}
@@ -123,13 +123,13 @@
  #perso761 .pz-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}#perso761 .pz-chips .pz-b{height:40px;font-size:14px}
  #perso761 .pz-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#perso761 .pz-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
  #perso761 .pz-t{display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:6px;border-radius:16px;background:#ffffff10;color:#fff;border:0;text-align:left;outline:3px solid transparent}#perso761 .pz-t.on{outline-color:#4c8dff;background:#2f6bff33}
- #perso761 .pz-th{position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:11px;background:#1a2340;object-fit:cover}
+ #perso761 .pz-th{position:relative;display:block;width:100%;height:150px;border-radius:11px;background:#1a2340;object-fit:cover}
  #perso761 .pz-l{font-size:13px;font-weight:700;line-height:1.25;display:flex;flex-direction:column;gap:2px}#perso761 .pz-l small{font-weight:400;opacity:.75;font-size:12px}
  #perso761 .pz-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;font-size:14px}#perso761 .pz-row .pz-b{height:40px}
  #perso761 .pz-h{font-size:15px;font-weight:800;margin:6px 0 10px;opacity:.9}
  #perso761 .pz-sws{display:flex;gap:10px;flex-wrap:wrap}#perso761 .pz-sw{width:40px;height:40px;border-radius:50%;border:0;box-shadow:inset 0 0 0 1px #ffffff40}#perso761 .pz-sw.on{box-shadow:0 0 0 3px #0b1224,0 0 0 6px #fff}
  #perso761 .pz-fonts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#perso761 .pz-fonts .pz-t{padding:12px 14px;gap:4px}
- #perso761 .pz-lay{position:relative;display:block;aspect-ratio:16/9;border-radius:11px;background:#0d1730;padding:3px}#perso761 .pz-lay i{position:absolute;border-radius:5px;margin:3px}
+ #perso761 .pz-lay{position:relative;display:block;height:150px;border-radius:11px;background:#0d1730;padding:3px}#perso761 .pz-lay i{position:absolute;border-radius:5px;margin:3px}
  #perso761 .pz-leg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;opacity:.85;margin-top:10px}#perso761 .pz-leg i{width:12px;height:12px;border-radius:3px;display:inline-block;margin-left:6px}`;
  function draw() {
   if (!S.layer) return;
@@ -188,7 +188,7 @@
   const card = `background:${p.card2};border-radius:${Math.max(8, p.r - 6)}px;padding:16px 18px`;
   return `<div style="display:flex;flex-direction:column;gap:14px">
    <div style="${card};display:flex;align-items:center;gap:18px"><div style="font-size:52px">✨</div><div style="flex:1;min-width:0"><div style="font-size:22px;font-weight:800">Personnaliser mon écran</div><div style="color:${p.mut};font-size:14.5px;margin-top:4px;line-height:1.4">Fond, couleurs, écriture, disposition des widgets et icônes, étape par étape, avec ton accueil en direct à côté.</div></div><button data-act="perso761:open" style="height:56px;padding:0 26px;border-radius:16px;background:${p.acc};color:${p.onAcc || '#fff'};font-size:18px;font-weight:800">Commencer</button></div>
-   <div style="${card}"><div style="font-size:16px;font-weight:800;margin-bottom:10px">Mes thèmes</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">${[0, 1, 2].map(i => { const s = L[i]; return `<div style="display:flex;flex-direction:column;gap:8px;align-items:stretch">${s && s.__prev ? `<div style="pointer-events:none;overflow:hidden;border-radius:10px">${s.__prev}</div>` : `<div style="aspect-ratio:16/9;border-radius:10px;border:2px dashed ${p.mut};display:flex;align-items:center;justify-content:center;color:${p.mut};font-size:30px">＋</div>`}<b>Thème ${i + 1}</b>${s ? chipBtn(p, 'ap760:load:' + i, 'Mettre ce thème', true) : `<span style="font-size:13px;color:${p.mut}">Vide : enregistre-le à la fin de « Personnaliser ».</span>`}</div>`; }).join('')}</div></div>
+   <div style="${card}"><div style="font-size:16px;font-weight:800;margin-bottom:10px">Mes thèmes</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">${[0, 1, 2].map(i => { const s = L[i]; return `<div style="display:flex;flex-direction:column;gap:8px;align-items:stretch">${s && s.__prev ? `<div style="pointer-events:none;overflow:hidden;border-radius:10px">${s.__prev}</div>` : `<div style="height:150px;border-radius:10px;border:2px dashed ${p.mut};display:flex;align-items:center;justify-content:center;color:${p.mut};font-size:30px">＋</div>`}<b>Thème ${i + 1}</b>${s ? chipBtn(p, 'ap760:load:' + i, 'Mettre ce thème', true) : `<span style="font-size:13px;color:${p.mut}">Vide : enregistre-le à la fin de « Personnaliser ».</span>`}</div>`; }).join('')}</div></div>
    <details><summary style="font-size:15px;font-weight:700;padding:8px 0;cursor:pointer">Réglages détaillés (ancienne page étape par étape)</summary>${safe(() => old(p), '')}</details></div>`;
  }
  function wrapPage() {

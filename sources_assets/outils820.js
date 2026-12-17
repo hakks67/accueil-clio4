@@ -71,7 +71,7 @@
   return ['Dossier de revente — Renault Clio 4 1.5 dCi 90', '', km ? `Kilométrage actuel : ${Math.round(km).toLocaleString('fr-FR')} km` : '', `Interventions enregistrées : ${L.length}${tot ? ' · total ' + eur(tot) : ''}`, nb ? `Factures photographiées : ${nb} (dans le dossier complet)` : '', '',
    fiche.length ? '== Fiche technique ==' : '', ...fiche, fiche.length ? '' : '', '== Carnet d’entretien ==',
    ...(L.length ? L.map(x => `${fr(x.date) || '?'}  ${x.km ? Math.round(x.km).toLocaleString('fr-FR') + ' km  ' : ''}${x.type || 'Intervention'}${x.cost ? '  ' + eur(x.cost) : ''}${x.where ? '  · ' + x.where : ''}${x.note ? '  · ' + x.note : ''}${(B[x.id] || []).length ? '  [' + B[x.id].length + ' facture(s)]' : ''}`) : ['Aucune intervention enregistrée.']),
-   '', 'Préparé avec Accueil Clio le ' + new Date().toLocaleDateString('fr-FR') + '. Les valeurs viennent du carnet saisi par le propriétaire.'].filter((x, i, A0) => x !== '' || (i && A0[i - 1] !== ''));
+   '', 'Préparé avec Lanceur Hakan le ' + new Date().toLocaleDateString('fr-FR') + '. Les valeurs viennent du carnet saisi par le propriétaire.'].filter((x, i, A0) => x !== '' || (i && A0[i - 1] !== ''));
  }
  function resaleHtml() {
   const L = svcLog(), B = store.get('factures818', {}) || {};
@@ -256,7 +256,7 @@
  }
  function camsPage(p) {
   const bust = u => u + (u.includes('?') ? '&' : '?') + '_=' + Math.floor(WC.t / 60000);
-  const tile = (x, act) => `<div style="${card(p, 'padding:8px')}"><img src="${e(bust(x.img))}" alt="" referrerpolicy="no-referrer" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#000" onerror="this.style.opacity=.2"><div style="display:flex;align-items:center;gap:8px;margin-top:6px"><b style="flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e(x.name)}${x.d != null ? ` <span style="color:${p.mut};font-weight:400">· ${n1(x.d)} km</span>` : ''}</b>${act || ''}</div></div>`;
+  const tile = (x, act) => `<div style="${card(p, 'padding:8px')}"><img src="${e(bust(x.img))}" alt="" referrerpolicy="no-referrer" style="width:100%;height:150px;object-fit:cover;border-radius:10px;background:#000" onerror="this.style.opacity=.2"><div style="display:flex;align-items:center;gap:8px;margin-top:6px"><b style="flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e(x.name)}${x.d != null ? ` <span style="color:${p.mut};font-weight:400">· ${n1(x.d)} km</span>` : ''}</b>${act || ''}</div></div>`;
   const key = store.get('windyKey820', '');
   if (key && !WC.res && !WC.busy) setTimeout(camsNear, 0);
   return `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"><input id="wcn820" placeholder="Nom (ex. Col de la Schlucht)" style="${inp(p)};flex:1;min-width:200px"><input id="wcu820" placeholder="Lien de l’image de la webcam (https://….jpg)" inputmode="url" style="${inp(p)};flex:2;min-width:260px">${bigBtn(p, 'ot820:wc:add', '＋ Ajouter', true)}${bigBtn(p, 'ot820:wc:ref', '↻')}</div>

@@ -46,7 +46,7 @@
   const V = View3D793.V, l = loc;
   return safe(() => { const b = V.bearing * D, dl = 4000 / 111320; const p = V.map.project([l.lon + dl * Math.sin(b) / Math.cos(l.lat * D), l.lat + dl * Math.cos(b)]); return Math.max(8, Math.min(h * .7, p.y)); }, h * .3);
  }
- function canvas(z) { const c = document.createElement('canvas'); c.setAttribute('data-ciel799', z); c.style.cssText = `position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:${z === 'back' ? 0 : 2}`; return c; }
+ function canvas(z) { const c = document.createElement('canvas'); c.setAttribute('data-ciel799', z); c.style.cssText = `position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none;z-index:${z === 'back' ? 0 : 2}`; return c; }
  function place(box, V) {
   if (!S.back || !S.back.isConnected || S.box !== box) { S.back = canvas('back'); S.front = canvas('front'); S.box = box; }
   if (S.back.parentNode !== box) box.insertBefore(S.back, V.el);       // derrière la carte

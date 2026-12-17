@@ -138,7 +138,7 @@
  async function decorTest() {
   const out = [], box = document.createElement('div');
   box.setAttribute('data-roadbox', ''); box.style.cssText = 'position:fixed;left:-3000px;top:0;width:320px;height:320px;overflow:hidden';
-  box.innerHTML = '<canvas data-road="v" style="position:absolute;inset:0;width:100%;height:100%"></canvas><div data-car360 style="position:absolute"></div>';
+  box.innerHTML = '<canvas data-road="v" style="position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%"></canvas><div data-car360 style="position:absolute"></div>';
   document.body.appendChild(box);
   const cv = box.querySelector('canvas'), scene0 = window.roadScene;
   try {
@@ -193,7 +193,7 @@
  function redraw() { if (tab === 'settings') safe(() => render()); }
  function toHTML(r) {
   const card = c => `<section style="border:1px solid #dde3ef;border-radius:12px;padding:12px 14px;margin:10px 0"><h2 style="margin:0 0 6px;font-size:17px">${esc(c.title)} <span style="font-size:13px;color:${COLOR[c.lvl]}">${LABEL[c.lvl]}</span></h2>${c.items.map(f => `<p style="margin:4px 0">${ICON[f.lvl]} ${esc(f.t)}${f.fix ? `<br><small style="color:#55627a">→ ${esc(f.fix)}</small>` : ''}</p>`).join('')}</section>`;
-  return `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(r.name)}</title><body style="font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:0 auto;padding:16px;color:#14223a"><h1 style="font-size:22px">Rapport Accueil Clio ${esc(APP_VERSION)}</h1><p>${r.counts.bad} problème(s) · ${r.counts.todo} à vérifier · ${r.counts.ok} OK</p>${r.cats.map(card).join('')}<details><summary>Texte complet</summary><pre style="white-space:pre-wrap;font-size:12.5px">${esc(r.text)}</pre></details></body></html>`;
+  return `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(r.name)}</title><body style="font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:0 auto;padding:16px;color:#14223a"><h1 style="font-size:22px">Rapport Lanceur Hakan ${esc(APP_VERSION)}</h1><p>${r.counts.bad} problème(s) · ${r.counts.todo} à vérifier · ${r.counts.ok} OK</p>${r.cats.map(card).join('')}<details><summary>Texte complet</summary><pre style="white-space:pre-wrap;font-size:12.5px">${esc(r.text)}</pre></details></body></html>`;
  }
 
  function page(p) {

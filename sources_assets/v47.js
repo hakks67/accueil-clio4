@@ -16,7 +16,7 @@ window.carPick = function () {const c = store.get('carPick', '');if (c === 'pers
 const ell = 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
 GBLOCKS.roadcar = { n: 'Route animée + voiture 3D', r: (p, w, h) => {const big = h >= 1.6,sh = 'text-shadow:0 2px 6px #0b1d55b3';
     return `<div data-roadbox style="position:relative;width:100%;height:100%;border-radius:${p.r}px;overflow:hidden;background:#24418f;color:#fff;min-height:0">
-  <canvas data-road="v" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
+  <canvas data-road="v" style="position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%"></canvas>
   <div style="position:absolute;left:4%;top:${big ? 6 : 5}%;line-height:1.1;${sh};pointer-events:none">
     <div style="display:flex;align-items:center;gap:10px"><div data-k="speed" data-overcol="1" style="font-size:${big ? 54 : 40}px;font-weight:600;letter-spacing:-1px;line-height:1">--</div><span style="pointer-events:auto">${limitSign(big ? 50 : 38)}</span></div>
     <div style="font-size:${big ? 15 : 12}px;font-weight:600;padding-left:3px">km/h</div></div>
@@ -24,7 +24,7 @@ GBLOCKS.roadcar = { n: 'Route animée + voiture 3D', r: (p, w, h) => {const big 
     <div style="display:flex;align-items:center;justify-content:flex-end;gap:6px"><span data-k="wIcon" data-size="${big ? 36 : 26}" style="filter:drop-shadow(0 2px 4px #0005)"></span><span data-k="wTemp" style="font-size:${big ? 34 : 24}px;font-weight:600;line-height:1">--°</span></div>
     <div data-k="cityName" style="font-size:${big ? 16 : 13}px;font-weight:700;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
     <div data-show="vig" style="display:none;margin-top:5px;align-items:center;gap:6px;padding:3px 11px 3px 8px;border-radius:14px;color:#fff;font-size:${big ? 14 : 12}px;font-weight:700;box-shadow:0 2px 8px #0007;text-shadow:none;white-space:nowrap">⚠ <span data-k="vigTxt"></span></div></div>
-  <div data-car360 role="img" aria-label="La Clio sur la route" style="position:absolute;left:50%;bottom:${big ? 15 : 17}%;height:${big ? 48 : 42}%;aspect-ratio:503/300;transform:translateX(-50%);background:transparent;} 0/2400% 100% no-repeat;touch-action:none;filter:drop-shadow(0 6px 6px #0008)"></div>
+  <div data-car360 role="img" aria-label="La Clio sur la route" style="position:absolute;left:50%;bottom:${big ? 15 : 17}%;height:${big ? 48 : 42}%;width:220px;transform:translateX(-50%);background:transparent;} 0/2400% 100% no-repeat;touch-action:none;filter:drop-shadow(0 6px 6px #0008)"></div>
   <div style="position:absolute;left:50%;bottom:3%;transform:translateX(-50%);max-width:94%;display:flex;align-items:center;gap:6px;padding:3px 12px;border-radius:14px;background:#0b1d55b3;font-size:${big ? 14 : 12}px;font-weight:600;white-space:nowrap;overflow:hidden;pointer-events:none">${ic('pin', big ? 15 : 13, '#fff', 2.2)}<span data-k="adrStreet" style="overflow:hidden;text-overflow:ellipsis">Recherche de l'adresse…</span></div></div>`;} };
 GBLOCKS.speedonly = { n: 'Vitesse', r: (p, w, h) => {const big = h >= 1.3,huge = h >= 2 && w >= 2;const fs = huge ? 110 : big ? 64 : 40;
     return `<div style="${card(p, `padding:8px 12px;display:flex;flex-direction:${big && w < 1.5 ? 'column' : 'row'};align-items:center;justify-content:center;gap:${big ? 10 : 12}px`)}">
@@ -123,7 +123,7 @@ function welDraw() {
 function welShow() {
   if (welEl || !store.get('welcome', true) || Q47.has('nw') || Q47.get('theme')) return;
   welEl = document.createElement('div');welEl.id = 'welcome';welEl.setAttribute('data-noswipe', '1');
-  welEl.style.cssText = 'position:absolute;inset:0;z-index:4000;background:radial-gradient(ellipse 80% 70% at 50% 30%,#1b2440f2,#07090ef7);display:flex;align-items:center;justify-content:center';
+  welEl.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;z-index:4000;background:radial-gradient(ellipse 80% 70% at 50% 30%,#1b2440f2,#07090ef7);display:flex;align-items:center;justify-content:center';
   $('stage').appendChild(welEl);
   welLeft = 20;welKey = '';try {welDraw();} catch (e) {/* bienvenue jamais bloquante */}
   welT = displayEvery725(() => {if (!welEl) return;if (moving()) {welClose();return;}if (welLeft > 0 && --welLeft === 0) {welClose();return;}try {welDraw();} catch (e) {welClose();}}, 1000);
@@ -244,7 +244,7 @@ function pageTracks(p) {
   if (sel) {const live = trkSel === 'cur',ms = (live ? Date.now() : sel.t1) - sel.t0,avg = ms > 60000 ? sel.km / (ms / 3600e3) : 0;
     head = `<div style="display:flex;gap:26px;align-items:flex-end;flex-wrap:wrap">${stat('Distance', `<span ${live ? 'data-k="trkKm"' : ''}>${fr1(sel.km)}</span> km`)}${stat('Durée', `<span ${live ? 'data-k="trkDur"' : ''}>${dur47(ms)}</span>`)}${stat('Moyenne', `${Math.round(avg)} km/h`)}${stat('Vitesse max', `${Math.round(sel.mx || 0)} km/h`)}<span style="flex:1"></span>${live ? chipBtn(p, 'trk:stop', 'Arrêter et enregistrer', true) : chipBtn(p, 'trk:full', 'Détails', true) + chipBtn(p, 'trk:del:' + sel.id, trkDelArm === sel.id ? 'Confirmer ?' : 'Supprimer')}</div>
     <div style="font-size:13.5px;color:${p.mut};${ell}">${day47(sel.t0)} ${fmtDate(sel.t0)} · ${fmtTime(sel.t0)}${live ? '' : ' → ' + fmtTime(sel.t1)} · ${esc(sel.from || 'Départ')} → ${esc(live ? 'en cours…' : sel.to || 'Arrivée')}</div>` + (window.RoadsTaken738 ? `<div class="scroll" style="max-height:118px">${RoadsTaken738.html(sel.id)}</div>` : '');}
-  return pageFrame(p, `<div style="display:grid;grid-template-columns:min(400px,43%) minmax(0,1fr);gap:12px;flex:1;min-height:0">
+  return pageFrame(p, `<div style="display:grid;grid-template-columns:400px minmax(0,1fr);gap:12px;flex:1;min-height:0">
     <div style="${card(p, 'padding:12px;display:flex;flex-direction:column;gap:10px;min-height:0')}">
       <div style="display:flex;gap:8px">${sums}</div>
       <div style="display:flex;gap:6px 8px;align-items:center;flex-wrap:wrap">${chipBtn(p, 'trk:auto', trkAuto() ? 'Auto : oui' : 'Auto : non', trkAuto())}${trk ? '' : chipBtn(p, 'trk:start', 'Démarrer')}${chipBtn(p, 'trk:weeks', 'Semaines & €', true)}${chipBtn(p, 'trk:stopmin', `Arrêt ${store.get('trkStop', 5)} min`)}</div>
@@ -270,7 +270,7 @@ function trkDraw(p, force) {
 function trkAttach(p) {
   const slot = document.querySelector('#screen .trkslot');if (!slot || !window.L) return;
   if (!trkEl) {
-    trkEl = document.createElement('div');trkEl.style.cssText = 'position:absolute;inset:0;background:transparent';slot.appendChild(trkEl);
+    trkEl = document.createElement('div');trkEl.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;background:transparent';slot.appendChild(trkEl);
     trkMap = L.map(trkEl, { zoomControl: true, attributionControl: true, zoomSnap: 0.5 });trkMap.setView([46.6, 2.4], 5);
     trkLayer = L.layerGroup().addTo(trkMap);
   } else slot.appendChild(trkEl);
@@ -376,7 +376,7 @@ function amOpen(pk) {
   if (moving()) {toast('Disponible à l\'arrêt');return;}
   amClose();const p = curP || palette();const nm = (appInfo(pk) || {}).l || pk;const on = fFindApp(fCfg(), pk);
   amEl = document.createElement('div');amEl.setAttribute('data-noswipe', '1');amEl.setAttribute('data-act', 'am:x');
-  amEl.style.cssText = 'position:absolute;inset:0;z-index:3000;background:#000000b3;display:flex;align-items:center;justify-content:center';
+  amEl.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;z-index:3000;background:#000000b3;display:flex;align-items:center;justify-content:center';
   const b = (act, t, pri) => `<button data-act="${act}" style="height:56px;border-radius:14px;font-size:16px;font-weight:700;${pri ? `background:${p.acc};color:${p.onAcc}` : `background:${p.card2};color:${p.txt}`}">${t}</button>`;
   amEl.innerHTML = `<div data-act="am:noop" style="width:460px;${card(p, 'padding:20px;display:flex;flex-direction:column;gap:10px')}"><div style="font-size:20px;font-weight:700;${ell}">${esc(nm)}</div>
     <div style="font-size:13px;color:${p.mut};margin-top:-4px">${on ? 'Déjà sur ton accueil.' : 'Pas encore sur ton accueil.'}</div>
@@ -497,7 +497,7 @@ function gbMenuEl() {
   const p = curP || palette(),cur = gbPk();
   const list = (ffApps('navi').length ? ffApps('navi') : NAVI_PK.slice(0, 2)).concat(allApps().filter((a) => !NAVI_PK.some((n) => n[0] === a.p)).map((a) => [a.p, a.l]));
   const el = document.createElement('div');el.setAttribute('data-act', 'gb:menux');el.setAttribute('data-noswipe', '1');
-  el.style.cssText = 'position:absolute;inset:0;z-index:3000;background:#000000a6;display:flex;align-items:center;justify-content:center';
+  el.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;z-index:3000;background:#000000a6;display:flex;align-items:center;justify-content:center';
   el.innerHTML = `<div data-act="gb:noop" style="width:620px;max-height:600px;display:flex;flex-direction:column;gap:8px;${card(p, 'padding:18px')}"><div style="font-size:20px;font-weight:700;color:${p.txt}">Appli affichée dans le cadre GPS</div>
     <div style="overflow:auto;display:flex;flex-direction:column;gap:6px">${list.map(([pk, l], i) => `${i === Math.min(list.length, ffApps('navi').length || 2) ? `<div style="font-size:13px;color:${p.mut};margin:6px 2px 0">Autres applis</div>` : ''}<button data-act="gb:pick:${esc(pk)}" style="display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 12px;border-radius:12px;background:${p.card2};color:${p.txt};font-size:16px;font-weight:600;${pk === cur ? `outline:3px solid ${p.acc}` : ''}"><span class="fic" style="--ics:36px;background:${hashCol(pk)}">${esc(l.charAt(0))}<img data-icon="${esc(pk)}" alt=""></span>${esc(l)}<span style="margin-left:auto">${pk === cur ? '✓' : ''}</span></button>`).join('')}</div>
     <button data-act="gb:menux" style="height:48px;border-radius:12px;background:${p.acc};color:${p.onAcc};font-size:16px;font-weight:700">Fermer</button></div>`;
@@ -574,7 +574,7 @@ function trkDetail(p) {
   const t = trkIndex().find((x) => x.id === trkSel);if (!t) return null;
   const i = trkInfo(t),cell = (l, v) => `<div style="${box(p, 'padding:8px 12px')}"><div style="font-size:12px;color:${p.mut}">${l}</div><div style="font-size:20px;font-weight:700;line-height:1.2;${ell}">${v}</div></div>`;
   const zb = (a, t2) => `<button data-act="trk:${a}" style="width:52px;height:52px;border-radius:14px;background:${p.card};color:${p.txt};font-size:26px;font-weight:700;box-shadow:0 2px 10px #0006">${t2}</button>`;
-  return pageFrame(p, `<div style="display:grid;grid-template-columns:min(380px,43%) minmax(0,1fr);gap:12px;flex:1;min-height:0">
+  return pageFrame(p, `<div style="display:grid;grid-template-columns:380px minmax(0,1fr);gap:12px;flex:1;min-height:0">
     <div style="${card(p, 'padding:12px;display:flex;flex-direction:column;gap:8px;min-height:0')}">
       <div style="display:flex;gap:8px">${chipBtn(p, 'trk:back', '‹ Retour')}<span style="flex:1"></span>${chipBtn(p, 'trk:mail:' + t.id, 'Envoyer par mail', true)}</div>
       <div style="font-size:15px;font-weight:700">${day47(t.t0)} ${fmtDate(t.t0)}</div>
@@ -589,7 +589,7 @@ function trkDetail(p) {
       </div>
       <div style="display:flex;gap:8px">${chipBtn(p, 'trk:del:' + t.id, trkDelArm === t.id ? 'Confirmer la suppression ?' : 'Supprimer')}</div></div>
     <div style="${card(p, 'padding:0;position:relative;min-height:0;overflow:hidden')}">
-      <div class="trkslot" data-noswipe="1" style="position:absolute;inset:0;background:${p.light ? '#e9e7e2' : '#14171c'}"></div>
+      <div class="trkslot" data-noswipe="1" style="position:absolute;top:0;right:0;bottom:0;left:0;background:${p.light ? '#e9e7e2' : '#14171c'}"></div>
       <div style="position:absolute;right:12px;top:12px;z-index:900;display:flex;flex-direction:column;gap:8px">${zb('zin', '+')}${zb('zout', '−')}${zb('fit', '⤢')}</div></div></div>`);
 }
 function trkMail(id) {
@@ -600,7 +600,7 @@ function trkMail(id) {
   const subj = `Parcours du ${fmtDate(t.t0)} : ${fr1(t.km)} km`;
   const body = [`Parcours : ${day47(t.t0)} ${fmtDate(t.t0)}`, '', `Départ : ${fmtTime(t.t0)} - ${t.from || '?'}`, `Arrivée : ${fmtTime(t.t1)} - ${t.to || '?'}`, '',
   `Distance : ${fr1(t.km)} km`, `Durée totale : ${dur47(i.ms)}`, i.mv ? `En mouvement : ${dur47(i.mv)} (arrêts : ${dur47(i.stop)})` : '', `Vitesse moyenne : ${Math.round(i.avg)} km/h`, `Vitesse max : ${Math.round(t.mx || 0)} km/h`, t.o0 ? `Compteur : ${fmtKm(t.o0)} → ${t.o1 ? fmtKm(t.o1) : '?'}` : '', `Carburant estimé : ${fr1(litOf(t))} L, soit ${eur2(costOf(t))}`, '',
-  `Voir le trajet sur la carte : ${link}`, '', 'Envoyé depuis Accueil Clio'].filter((x) => x !== '').join('\n').replace(/\n(?=Distance|Voir|Envoyé)/g, '\n\n');
+  `Voir le trajet sur la carte : ${link}`, '', 'Envoyé depuis Lanceur Hakan'].filter((x) => x !== '').join('\n').replace(/\n(?=Distance|Voir|Envoyé)/g, '\n\n');
   const url = `mailto:?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
   window.__lastMail = url;
   if (A && A.openUrl) {try {if (A.openUrl(url) !== false) return;} catch (e) {/* repli */}}
@@ -1055,7 +1055,7 @@ function alSave(k, m) {const L = alL();L[k] = m;store.set('carLearn', L);try {st
 // page de réglages
 function alKeypad(p) {
   const v = al.kp || '',b = (t, a) => `<button data-act="al:kp:${a}" style="height:58px;border-radius:12px;background:${p.card2};color:${p.txt};font-size:22px;font-weight:700">${t}</button>`;
-  return `<div data-act="al:kp:noop" style="position:absolute;inset:0;z-index:3000;background:#000a;display:flex;align-items:center;justify-content:center"><div style="width:380px;${card(p, 'padding:16px;display:flex;flex-direction:column;gap:10px')}">
+  return `<div data-act="al:kp:noop" style="position:absolute;top:0;right:0;bottom:0;left:0;z-index:3000;background:#000a;display:flex;align-items:center;justify-content:center"><div style="width:380px;${card(p, 'padding:16px;display:flex;flex-direction:column;gap:10px')}">
     <div style="font-size:17px;font-weight:700">Kilométrage affiché au compteur</div><div style="font-size:34px;font-weight:700;text-align:right;padding:6px 10px;border-radius:12px;background:${p.card2}">${v ? Number(v).toLocaleString('fr-FR') : '0'} km</div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${'123456789'.split('').map((d) => b(d, d)).join('')}${b('⌫', 'del')}${b('0', '0')}${b('OK', 'ok')}</div>
     <button data-act="al:kp:x" style="height:46px;border-radius:12px;background:${p.card2};color:${p.txt};font-weight:600">Annuler</button></div></div>`;
@@ -1157,7 +1157,7 @@ function plPad(p) {
   const pr = v.pr > 0 ? v.pr : 0,lN = parseFloat(String(v.l || '').replace(',', '.')),auto = !v.e && pr && lN > 0 ? Math.round(lN * pr * 100) / 100 : 0;
   const shown = (k) => v[k] || (k === 'e' && auto ? `<span style="color:${p.mut}">≈ ${auto.toFixed(2).replace('.', ',')}</span>` : '—');
   const sub = v.st || pr ? `<div style="font-size:13px;color:${p.mut};margin-top:-4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${v.st ? '📍 ' + esc(v.st) : ''}${v.st && pr ? ' · ' : ''}${pr ? pr.toFixed(3).replace('.', ',') + ' €/L' : ''}</div>` : '';
-  return `<div data-act="pl:kp:noop" data-plpad="1" data-noswipe="1" style="position:absolute;inset:0;z-index:3000;background:#000a;display:flex;align-items:center;justify-content:center"><div style="width:560px;${card(p, 'padding:16px;display:flex;flex-direction:column;gap:10px')}">
+  return `<div data-act="pl:kp:noop" data-plpad="1" data-noswipe="1" style="position:absolute;top:0;right:0;bottom:0;left:0;z-index:3000;background:#000a;display:flex;align-items:center;justify-content:center"><div style="width:560px;${card(p, 'padding:16px;display:flex;flex-direction:column;gap:10px')}">
     <div style="font-size:18px;font-weight:700">${v.det ? '⛽ Plein détecté : vérifie avec ton ticket' : '⛽ Nouveau plein'}</div>${sub}
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${F.map(([k, l, u]) => `<button data-act="pl:kp:f${k}" style="text-align:left;padding:8px 10px;border-radius:12px;background:${p.card2};color:${p.txt};${v.f === k ? `outline:3px solid ${p.acc}` : ''}"><div style="font-size:12px;color:${p.mut}">${l}</div><div style="font-size:22px;font-weight:700">${shown(k)} <span style="font-size:13px">${u}</span></div></button>`).join('')}</div>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${'789'.split('').map((d) => b(d, d)).join('')}${b('⌫', 'del')}${'456'.split('').map((d) => b(d, d)).join('')}${b(',', 'dot')}${'123'.split('').map((d) => b(d, d)).join('')}${b('0', '0')}</div>
@@ -1251,7 +1251,7 @@ function lumBar(p, key, def) {const v = Number(store.get(key, def));
 function lumApply() {
   const v = Number(store.get('lum', 100)),vn = Number(store.get('lumNight', 60)),n = store.get('lumAuto', true) && isNight();
   const eff = n ? Math.min(v, vn) : v;
-  if (!dimEl) {dimEl = document.createElement('div');dimEl.style.cssText = 'position:fixed;inset:0;background:#000;pointer-events:none;z-index:99999;opacity:0;transition:opacity .4s';document.body.appendChild(dimEl);}
+  if (!dimEl) {dimEl = document.createElement('div');dimEl.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;background:#000;pointer-events:none;z-index:99999;opacity:0;transition:opacity .4s';document.body.appendChild(dimEl);}
   dimEl.style.opacity = String(Math.max(0, Math.min(0.8, (100 - eff) / 100 * 0.9)));
 }
 displayEvery725(lumApply, 5000);setTimeout(lumApply, 500);
@@ -1461,7 +1461,7 @@ setTimeout(() => st47Update(true), 4000);setInterval(() => st47Update(false), 60
 #ap47az button{width:40px;flex:1;max-height:26px;font-size:13.5px;font-weight:800;color:#F2F2F4;border-radius:8px}
 #ap47az button.off{color:#ffffff38}
 #ap47az button.on{background:var(--ap47acc,#E0312B);color:#fff}
-#ap47lg{position:absolute;inset:78px 26px 22px 26px;z-index:6;border-radius:20px;background:#0d0f14f7;display:none;align-items:center;justify-content:center}
+#ap47lg{position:absolute;top:78px;right:26px;bottom:22px;left:26px;z-index:6;border-radius:20px;background:#0d0f14f7;display:none;align-items:center;justify-content:center}
 #ap47lg.on{display:flex}
 #ap47lg .gr{display:grid;grid-template-columns:repeat(7,92px);gap:12px}
 #ap47lg button{height:76px;border-radius:16px;font-size:30px;font-weight:800;background:#ffffff14;color:#fff}
@@ -1747,7 +1747,7 @@ async function dgRun(src) {
 }
 function dgSend(how) {
   const r = dgRep || store.get('diagLast', null);if (!r) {toast('Lance d\'abord le diagnostic');return;}
-  const subj = 'Rapport Accueil Clio v' + APP_VERSION,body = r.text.length > 9000 ? r.text.slice(0, 9000) + '\n… (rapport coupé : utilise Copier pour le texte complet)' : r.text;
+  const subj = 'Rapport Lanceur Hakan v' + APP_VERSION,body = r.text.length > 9000 ? r.text.slice(0, 9000) + '\n… (rapport coupé : utilise Copier pour le texte complet)' : r.text;
   if (how === 'copy') {let ok = false;try {const t = document.createElement('textarea');t.value = r.text;t.style.cssText = 'position:fixed;left:-9999px;top:0';document.body.appendChild(t);t.select();ok = document.execCommand('copy');t.remove();} catch (e) {ok = false;}toast(ok ? 'Rapport copié' : 'Copie impossible : utilise « Afficher » et prends une photo');return;}
   const url = how === 'wa' ? 'whatsapp://send?text=' + encodeURIComponent(subj + '\n\n' + body) : `mailto:?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
   window.__lastDiag = url;
@@ -1776,7 +1776,7 @@ function dgItem(p, f) {
 // grand affichage du rapport, pour le prendre en photo
 {const r1 = window.render;window.render = function () {const out = r1.apply(this, arguments);const old = document.getElementById('dgView');if (old) old.remove();
     if (dgView) {const r = dgRep || store.get('diagLast', null);const el = document.createElement('div');el.id = 'dgView';
-      el.style.cssText = 'position:absolute;inset:0;z-index:2600;background:#0B0C10;color:#F2F2F4;display:flex;flex-direction:column;padding:16px 22px;gap:10px';
+      el.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;z-index:2600;background:#0B0C10;color:#F2F2F4;display:flex;flex-direction:column;padding:16px 22px;gap:10px';
       el.innerHTML = `<div style="display:flex;align-items:center;gap:10px"><b style="font-size:18px;flex:1">Rapport — fais défiler et prends des photos</b><button data-act="dg:viewx" style="height:44px;padding:0 18px;border-radius:12px;background:#ffffff1a;color:#fff;font-size:15px;font-weight:600">Fermer</button></div>
       <pre class="scroll" style="flex:1;margin:0;white-space:pre-wrap;font:500 15px/1.45 ui-monospace,Consolas,monospace;user-select:text;-webkit-user-select:text">${esc(r ? r.text : 'Pas encore de rapport')}</pre>`;
       (document.getElementById('stage') || document.body).appendChild(el);}
@@ -1912,7 +1912,7 @@ function brfShow(src) {
   brfHier = null;if (brfFirst) {try {brfHier = brfHierCalc();} catch (e) {brfHier = null;}}
   const rows = brfRows();if (!rows.length && !brfTest) return false;
   brfEl = document.createElement('div');brfEl.id = 'brief';brfEl.setAttribute('data-noswipe', '1');brfEl.setAttribute('data-act', 'brf:hold');
-  brfEl.style.cssText = 'position:absolute;inset:0;z-index:3900;background:#000000b8;display:flex;align-items:center;justify-content:center';
+  brfEl.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;z-index:3900;background:#000000b8;display:flex;align-items:center;justify-content:center';
   $('stage').appendChild(brfEl);
   if (!brfTest) store.set('brfDay', dayKey(Date.now()));
   brfLeft = 15;brfKey = '';brfDraw(rows);
@@ -1970,7 +1970,7 @@ function memoOpen() {
   memoClose();const p = curP || palette();
   memoEl = document.createElement('div');memoEl.setAttribute('data-noswipe', '1');memoEl.setAttribute('data-act', 'memo:noop');
   const z = gbFreeZone();
-  memoEl.style.cssText = `position:absolute;inset:0;z-index:4100;background:#000000c4;display:flex;justify-content:${z ? 'flex-start' : 'center'};align-items:flex-start;padding-top:64px;padding-left:${z ? z.left : 0}px`;
+  memoEl.style.cssText = `position:absolute;top:0;right:0;bottom:0;left:0;z-index:4100;background:#000000c4;display:flex;justify-content:${z ? 'flex-start' : 'center'};align-items:flex-start;padding-top:64px;padding-left:${z ? z.left : 0}px`;
   const b = (act, t, pri) => `<button data-act="${act}" style="height:50px;padding:0 22px;border-radius:14px;font-size:16px;font-weight:700;${pri ? `background:${p.acc};color:${p.onAcc}` : `background:${p.card2};color:${p.txt}`}">${t}</button>`;
   memoEl.innerHTML = `<div style="width:${z ? Math.min(780, z.w) : 780}px;box-sizing:border-box;${card(p, 'padding:18px 20px;display:flex;flex-direction:column;gap:12px')};color:${p.txt}">
     <div style="font-size:21px;font-weight:800">📝 Nouveau pense-bête</div>
@@ -2355,7 +2355,7 @@ function arPickHtml(p) {
   const fixed = Object.keys(AR_FIX).map((id) => 'd:' + id),apps = allApps().map((a) => 'a:' + a.p),L = arApps();
   const cell = (k) => {const [tile, nm] = arTile(k, 58, p),on = L.includes(k);
     return `<button data-act="arapp:set:${esc(k)}" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border-radius:14px;color:${p.txt};${on ? `background:${p.acc}22;box-shadow:inset 0 0 0 2px ${p.acc}` : ''}">${tile}<span style="font-size:13px;font-weight:600;max-width:100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nm)}</span></button>`;};
-  return `<div data-noswipe style="position:absolute;inset:0;z-index:6000;background:#0009;display:flex;align-items:center;justify-content:center" data-act="arapp:close">
+  return `<div data-noswipe style="position:absolute;top:0;right:0;bottom:0;left:0;z-index:6000;background:#0009;display:flex;align-items:center;justify-content:center" data-act="arapp:close">
     <div data-noswipe data-act="arapp:noop" style="width:900px;max-height:600px;overflow:auto;border-radius:22px;padding:18px 22px;font-family:Inter,system-ui,sans-serif;background:${p.light ? '#fff' : '#1b2233'};color:${p.txt};box-shadow:0 20px 50px #000a" onclick="event.stopPropagation()">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:20px">${arPick === 'new' ? 'Ajouter une appli' : 'Remplacer par…'}</b><button data-act="arapp:close" style="height:38px;padding:0 16px;border-radius:19px;background:${p.card2};color:${p.txt};font-weight:700">Fermer</button></div>
       <div style="font-size:13px;opacity:.75;margin:2px 0 8px">Raccourcis de l'appli</div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">${fixed.map(cell).join('')}</div>
@@ -2609,9 +2609,9 @@ function pmClose() {if (pmEl) {pmEl.remove();pmEl = null;}}
 function pmOpen() {
   pmClose();const p = palette(),names = profiles(),cur = profIdx(),th = store.get('profileThemes', {});
   pmEl = document.createElement('div');pmEl.setAttribute('data-noswipe', '1');
-  pmEl.style.cssText = 'position:absolute;inset:0;z-index:3900;background:#0006';
+  pmEl.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;z-index:3900;background:#0006';
   const row = (i) => `<button data-act="pm:prof:${i}" style="display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:12px;color:#fff;${i === cur ? `background:${p.acc}33` : ''}"><span style="width:40px;height:40px;border-radius:50%;background:${i === cur ? p.acc : ['#E53935', '#EC407A', '#607D8B'][i]};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px">${esc(names[i].charAt(0).toUpperCase())}</span><b style="flex:1;text-align:left;font-size:18px">${esc(names[i])}</b>${i === cur ? '✓' : ''}</button>`;
-  pmEl.innerHTML = `<div data-act="pm:close" style="position:absolute;inset:0"></div><div style="position:absolute;left:16px;top:64px;width:340px;background:#1d2029;border-radius:16px;padding:10px;box-shadow:0 10px 30px #000a;display:flex;flex-direction:column;gap:4px">
+  pmEl.innerHTML = `<div data-act="pm:close" style="position:absolute;top:0;right:0;bottom:0;left:0"></div><div style="position:absolute;left:16px;top:64px;width:340px;background:#1d2029;border-radius:16px;padding:10px;box-shadow:0 10px 30px #000a;display:flex;flex-direction:column;gap:4px">
     ${[0, 1, 2].map(row).join('')}<div style="border-top:1px solid #ffffff22;margin:6px 0"></div>
     <button data-act="pm:ren" style="text-align:left;padding:10px 12px;color:#fff;font-size:16px">✎ Renommer les profils</button>
     <button data-act="pm:wel" style="display:flex;justify-content:space-between;align-items:center;padding:6px 12px 8px;color:#fff;font-size:16px;text-align:left">Demander qui conduit au démarrage <span style="background:${store.get('welcome', true) ? p.acc : '#ffffff24'};border-radius:12px;padding:3px 10px;font-size:13px">${store.get('welcome', true) ? 'Activé' : 'Désactivé'}</span></button></div>`;
@@ -2721,7 +2721,7 @@ function asDraw() {
 }
 function asOpen() {
   asClose();const p = palette();
-  asEl = document.createElement('div');asEl.setAttribute('data-noswipe', '1');asEl.style.cssText = 'position:absolute;inset:0;z-index:3950;background:#0008;display:flex;align-items:center;justify-content:center';
+  asEl = document.createElement('div');asEl.setAttribute('data-noswipe', '1');asEl.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;z-index:3950;background:#0008;display:flex;align-items:center;justify-content:center';
   asEl.innerHTML = `<div style="width:720px;height:560px;background:#181b24;color:#fff;border-radius:20px;padding:18px 20px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
     <div style="display:flex;align-items:center;gap:12px"><span style="width:44px;height:44px;border-radius:50%;background:#2c2c2e;color:#f2f2f4;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><b style="font-size:22px">Assistant</b>
       <button data-act="as:gem" style="margin-left:auto;height:40px;padding:0 14px;border-radius:12px;background:#ffffff1a;color:#fff;font-size:14px;font-weight:600">Ouvrir Gemini</button><button data-act="as:close" style="height:40px;padding:0 14px;border-radius:12px;background:#ffffff1a;color:#fff;font-size:14px;font-weight:600">Fermer ✕</button></div>

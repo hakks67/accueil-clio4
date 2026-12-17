@@ -345,13 +345,13 @@
     ses boutons débordaient sur les onglets Accueil/Route/Voiture… et sur
     le résumé. Le contenu prend exactement la hauteur restante (flex),
     le contenu descend sous les barres et défile proprement en une seule page. */
- #screen:has(.ent830mark) #retour830bar{display:none!important}
- #screen>div:has(>#retour830bar):has(.ent830mark){grid-template-rows:auto 0px minmax(0,1fr)!important}
- #screen>div:has(.ent830mark){row-gap:8px!important;min-height:0}
- #stage.r830-compact #screen>div:has(.ent830mark){row-gap:6px!important}
- #stage:has(.ent830mark) #retour830float{display:none!important}
- #stage.r830-short:has(.ent830mark) .dock830{display:none!important}
- #stage.r830-short #screen>div>div:has(.dock830):has(.ent830mark){grid-template-rows:minmax(0,1fr) 0px!important}
+ #screen.has74-ent830mark #retour830bar{display:none!important}
+ #screen>div.has74-retour830bar.has74-ent830mark{grid-template-rows:auto 0px minmax(0,1fr)!important}
+ #screen>div.has74-ent830mark{row-gap:8px!important;min-height:0}
+ #stage.r830-compact #screen>div.has74-ent830mark{row-gap:6px!important}
+ #stage.has74-ent830mark #retour830float{display:none!important}
+ #stage.r830-short.has74-ent830mark .dock830{display:none!important}
+ #stage.r830-short #screen>div>div.has74-dock830.has74-ent830mark{grid-template-rows:minmax(0,1fr) 0px!important}
  .ent830-head{display:flex;align-items:center;gap:10px;flex:none;height:52px;min-height:52px!important;min-width:0}
  .ent830-back{flex:none;height:46px;min-width:118px;padding:0 16px;border-radius:12px;font:600 16px Inter,system-ui,sans-serif;border:1px solid #ffffff2a;display:flex;align-items:center;justify-content:center}
  .ent830-title{flex:none;font-size:20px;white-space:nowrap}
@@ -365,7 +365,7 @@
  #stage.r830-short .ent830-frame,#stage.r830-short .ent830-frame[data-dock="bas"],#stage.r830-short .ent830-frame[data-dock="haut"]{height:calc(var(--lh830,540px) - var(--headerDrop711,8px) - 74px)}
  .ent830-filters{flex:none;width:148px;height:46px;padding:0 14px;border-radius:12px;background:#232a36;color:#fff;font-size:15px;font-weight:700;border:1px solid #ffffff33;display:flex;align-items:center;justify-content:center;gap:7px}
  .ent830-filters i{font-style:normal;background:#1e9e4a;color:#fff;border-radius:999px;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;padding:0 6px}
- .ent830-drawer{position:absolute;top:0;left:0;z-index:1400;height:100%;max-height:100%;width:min(430px,94%);background:#11151d;color:#f2f2f4;border-right:1px solid #ffffff2a;box-shadow:12px 0 32px #000a;padding:18px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;animation:ent830in .18s ease-out}
+ .ent830-drawer{position:absolute;top:0;left:0;z-index:1400;height:100%;max-height:100%;width:430px;max-width:94%;background:#11151d;color:#f2f2f4;border-right:1px solid #ffffff2a;box-shadow:12px 0 32px #000a;padding:18px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;animation:ent830in .18s ease-out}
  @keyframes ent830in{from{transform:translateX(-40px);opacity:.4}to{transform:none;opacity:1}}
  @media (prefers-reduced-motion:reduce){.ent830-drawer{animation:none}}
  .ent830-drawer>*{flex:none}
@@ -402,8 +402,8 @@
     (597 px logiques sur iPhone Pro Max : l'ancien calcul débordait).
     Compteur/prochaine échéance/contrôle technique en haut, puis les
     sections en dessous ; tout tient dans les bords. */
- #screen div:has(>.ent830-head){min-height:0}
- #screen div:has(>.ent830-body),#screen div:has(>.ent830-other){min-height:0;flex:1 1 auto}
+ #screen div.has74-ent830-head{min-height:0}
+ #screen div.has74-ent830-body,#screen div.has74-ent830-other{min-height:0;flex:1 1 auto}
  .ent830-body,.ent830-other{display:flex;flex-direction:column;gap:12px;flex:1 1 auto;min-height:0;height:auto;max-height:100%}
  .ent830-body{overflow-y:auto;padding-bottom:14px}
  .ent830-body>*{flex:none}

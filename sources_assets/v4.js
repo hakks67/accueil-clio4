@@ -9,10 +9,11 @@
    - ~100 fonds d'écran + photos perso, nombre de raccourcis
    - vérification CAN au démarrage, sauvegarde / restauration, mises à jour */
 'use strict';
-const APP_VERSION = '1.01';
+const APP_VERSION = '1.0.1';
 const APP_AUTHOR = 'Hakan';
 const CHANGELOG = [
-['1.01', 'Décembre 2026', ['Correctif affichage autoradio (retour de Hakan sur son poste 1280×720, 240 dpi, WebView 74) : plein écran bord à bord, écrans qui ne se rétrécissent plus, échelle logique 1280×720 exacte.', 'Bouton « Mise à jour » en gros en haut des Réglages, avec la version actuelle, impossible à manquer.']],
+['1.0.1', 'Décembre 2026', ['Parité totale avec la version test (demande de Hakan le 17 décembre) : Réglages en deux colonnes, bouton « Mise à jour » en haut des Réglages, bienvenue dans la scène 1280×720, micro et encadré du lieu sur le widget route, image YouTube Music même sans lecture.', 'Correctifs autoradio WebView 74 : plus de CSS ignoré par le poste, touches à la bonne échelle, bouton Retour qui ne recouvre plus les Réglages. Numérotation : 1.0.1, 1.0.2… puis 1.1 quand tout sera clôturé.']],
+['1.01', 'Décembre 2026', ['Correctif affichage autoradio : plein écran bord à bord, échelle logique 1280×720 exacte.']],
 ['1.00', 'Décembre 2026', ['Première version Lanceur Hakan (nom choisi par Hakan, logo Renault fourni par lui) : reprise du lanceur avec l’accord de l’auteur d’origine, publiée depuis le dépôt hakks67/accueil-clio4. Réglages › Système › Mises à jour : bouton « Mise à jour » pour vérifier, télécharger puis installer la nouvelle version depuis la voiture.', 'Adaptation à la Renault Clio 4 1.5 dCi 90 ch de 2013 en cours : les contenus propres à l’ancienne voiture seront remplacés à l’étape suivante, sans valeur technique inventée.', 'Le paquet Android interne reste fr.gtline.accueil2008 pour garder les réglages et la chaîne de construction.']]];
 
 // Migration Accueil Clio : un appareil ayant enregistré l'ancien dépôt ou les
@@ -197,7 +198,7 @@ function roadKind() {
   return { wx, night: weather.day === 0 };
 }
 let demoWx = null;
-const roadBox = (fit, w) => `<div data-roadbox style="position:relative;${fit ? 'width:100%;height:100%' : `width:${w || '100%'};aspect-ratio:16/8;margin:0 auto`};border-radius:14px;overflow:hidden;min-height:120px;background:#24418f"><canvas data-road="v" style="position:absolute;inset:0;width:100%;height:100%"></canvas><div data-car360 role="img" aria-label="La Clio sur la route" style="position:absolute;left:50%;bottom:4%;height:60%;aspect-ratio:503/300;transform:translateX(-50%);background:transparent;touch-action:none;filter:drop-shadow(0 6px 6px #0008)"></div></div>`;
+const roadBox = (fit, w) => `<div data-roadbox style="position:relative;${fit ? 'width:100%;height:100%' : `width:${w || '100%'};height:240px;margin:0 auto`};border-radius:14px;overflow:hidden;min-height:120px;background:#24418f"><canvas data-road="v" style="position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%"></canvas><div data-car360 role="img" aria-label="La Clio sur la route" style="position:absolute;left:50%;bottom:4%;height:60%;width:220px;transform:translateX(-50%);background:transparent;touch-action:none;filter:drop-shadow(0 6px 6px #0008)"></div></div>`;
 const _carSvg = window.carSvg;
 window.carSvg = function (p, w = '100%', fit = false) {return store.get('carView', 'road') === 'road' && !carSvgRaw ? roadBox(fit, w) : _carSvg(p, w, fit);};
 let carSvgRaw = false;
@@ -215,8 +216,8 @@ GBLOCKS.carfull.r = (p, w, h) => {
       <button data-act="wxDetail" style="text-align:right;padding:6px 8px;border-radius:12px;background:${p.light ? '#0000000a' : '#ffffff0a'};color:${p.txt}"><div style="display:flex;align-items:center;gap:6px;justify-content:flex-end"><span data-k="wIcon" data-size="30"></span><span data-k="wTemp" style="font-size:28px;font-weight:700">--°</span></div><div style="font-size:12px;color:${p.wacc}"><span data-k="wCity">Météo</span> · <span data-k="wDesc">…</span></div>${big ? '<div data-k="wDays" style="font-size:11.5px;color:' + p.mut + ';margin-top:2px"></div>' : ''}</button>
     </div>
     <div style="flex:1;min-height:0;position:relative;border-radius:${Math.max(8, p.r - 8)}px;overflow:hidden">
-      <canvas data-road style="position:absolute;inset:0;width:100%;height:100%"></canvas>
-      <div data-car360 role="img" aria-label="La Clio sur la route" style="position:absolute;left:50%;bottom:-2%;height:74%;aspect-ratio:503/300;transform:translateX(-50%);background:transparent;touch-action:none"></div>
+      <canvas data-road style="position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%"></canvas>
+      <div data-car360 role="img" aria-label="La Clio sur la route" style="position:absolute;left:50%;bottom:-2%;height:74%;width:220px;transform:translateX(-50%);background:transparent;touch-action:none"></div>
     </div></div>`;
 };
 
@@ -224,7 +225,7 @@ GBLOCKS.carfull.r = (p, w, h) => {
 function roadVideoTile(p, w, h) {
   const big = h >= 2;
   return `<div data-roadbox style="position:relative;width:100%;height:100%;border-radius:${p.r}px;overflow:hidden;background:#24418f;color:#fff;min-height:0">
-    <canvas data-road="v" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
+    <canvas data-road="v" style="position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%"></canvas>
     <div style="position:absolute;left:5%;top:${big ? 6 : 4}%;line-height:1;text-shadow:0 2px 6px #0b1d5580;pointer-events:none">
       <div style="display:flex;align-items:center;gap:${big ? 12 : 8}px"><div data-k="speed" data-overcol="1" style="font-size:${big ? 64 : 44}px;font-weight:500;letter-spacing:-1px">--</div><span style="pointer-events:auto">${limitSign(big ? 54 : 40)}</span></div>
       <div style="font-size:${big ? 19 : 15}px;font-weight:500;margin-top:2px;padding-left:4px">KM/h</div></div>
@@ -232,7 +233,7 @@ function roadVideoTile(p, w, h) {
       <div style="display:flex;align-items:center;gap:6px;font-size:${big ? 17 : 14}px;font-weight:600"><svg viewBox="0 0 24 24" width="${big ? 18 : 14}" height="${big ? 18 : 14}" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2f8dff"/><path d="M7 12.5 17 7l-4.5 10-1.5-4z" fill="#fff"/></svg><span data-k="wCity" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px">—</span></div>
       <div style="display:flex;align-items:center;gap:8px"><span data-k="wTemp" style="font-size:${big ? 46 : 32}px;font-weight:500;line-height:1.05">--°</span><span data-k="wIcon" data-size="${big ? 46 : 32}" style="filter:drop-shadow(0 2px 4px #0005)"></span></div>
       <div data-k="wMinMax" style="font-size:${big ? 15 : 12}px;font-weight:500;padding-left:${big ? 22 : 16}px">—</div></div>
-    <div data-car360 role="img" aria-label="La Clio sur la route" style="position:absolute;left:50%;bottom:${big ? 9 : 11}%;height:${big ? 40 : 44}%;aspect-ratio:503/300;transform:translateX(-50%);background:transparent;touch-action:none;filter:drop-shadow(0 6px 6px #0008)"></div>
+    <div data-car360 role="img" aria-label="La Clio sur la route" style="position:absolute;left:50%;bottom:${big ? 9 : 11}%;height:${big ? 40 : 44}%;width:220px;transform:translateX(-50%);background:transparent;touch-action:none;filter:drop-shadow(0 6px 6px #0008)"></div>
     <div style="position:absolute;left:50%;bottom:2.5%;transform:translateX(-50%);max-width:92%;display:flex;align-items:center;gap:6px;padding:4px 12px;border-radius:14px;background:#0b1d55b3;font-size:${big ? 14 : 12}px;font-weight:600;white-space:nowrap;overflow:hidden;pointer-events:none">${ic('pin', 13, '#7fd0ff', 2.4)}<span data-k="roadAddr" style="overflow:hidden;text-overflow:ellipsis">Recherche de l'adresse…</span></div>
   </div>`;
 }
@@ -262,22 +263,11 @@ window.RoadCar731 = {
     car.style.bottom = Math.max(0, (1 - y) * h - groundOffset) + 'px';
     car.style.width = width + 'px';
     car.style.height = width * 300 / 503 + 'px';
-    car.style.aspectRatio = '503/300';
+    car.style.width = width + 'px';
     car.style.backgroundPosition = (turning ? car360Pos() : '52.174%') + ' 0';
   }
 };
-function setupCar360() {
-  const st = $('stage');
-  st.addEventListener('pointerdown', (e) => {
-    const rb = e.target.closest('[data-roadbox], [data-car360]') || e.target.closest('canvas[data-road]') && e.target;
-    if (!rb) return;
-    carDrag = { x: e.clientX, yaw: carYaw };
-    if (swipe) swipe.ok = false;
-  }, true);
-  st.addEventListener('pointermove', (e) => {if (!carDrag) return;const s0 = window.innerWidth / 1280;carYaw = carDrag.yaw - (e.clientX - carDrag.x) / s0 * 0.9;paintCar360();}, true);
-  const end = () => {if (carDrag) {carDrag = null;carRelease = performance.now();}};
-  st.addEventListener('pointerup', end, true);st.addEventListener('pointercancel', end, true);
-}
+function setupCar360() { /* 1.0.1 : voiture 3D retirée, plus aucun gestionnaire qui intercepte les touches du widget route. */ }
 function paintCar360() {const pos = car360Pos() + ' 0';document.querySelectorAll('#screen [data-car360]').forEach((e) => {if (e.style.backgroundPosition !== pos) e.style.backgroundPosition = pos;});if (window.RoadLoop725) RoadLoop725.invalidate();}
 (function roadLoop() {
   let T = 0,travel = 0,last = 0,v = 0,targetV = 0,lastDraw = 0;
@@ -662,7 +652,7 @@ function grpEditor(p) {
   const cur = it.b.map((k, j) => `<div style="position:relative;${box(p, 'padding:14px 40px 14px 14px;font-size:15px;font-weight:600')}">${GBLOCKS[k] ? GBLOCKS[k].n : k}${it.b.length > 1 ? `<button data-act="ge:del:${j}" aria-label="Retirer" style="position:absolute;top:-8px;right:-8px;width:34px;height:34px;border-radius:50%;background:#E0312B;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px #0007">${ic('x', 18, '#fff', 3)}</button>` : ''}</div>`).join('');
   const used = new Set(g.items.flatMap((x) => x.b));
   const add = Object.entries(GBLOCKS).filter(([k]) => k !== 'map' && !it.b.includes(k)).map(([k, B]) => `<button data-act="ge:add:${k}" style="height:50px;border-radius:12px;background:${p.card2};color:${p.txt};font-size:14px;font-weight:600;text-align:left;padding:0 14px">+ ${B.n}${used.has(k) ? ` <span style="color:${p.mut};font-weight:400">(déjà ailleurs)</span>` : ''}</button>`).join('');
-  return `<div style="position:absolute;inset:0;z-index:1500;background:#000a;display:flex;align-items:center;justify-content:center" data-act="ge:close"><div data-act="ge:noop" style="width:880px;max-height:640px;${card(p, 'padding:20px;display:flex;flex-direction:column;gap:14px')};background:${hex7(p.card)}">
+  return `<div style="position:absolute;top:0;right:0;bottom:0;left:0;z-index:1500;background:#000a;display:flex;align-items:center;justify-content:center" data-act="ge:close"><div data-act="ge:noop" style="width:880px;max-height:640px;${card(p, 'padding:20px;display:flex;flex-direction:column;gap:14px')};background:${hex7(p.card)}">
     <div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:20px;font-weight:700">Ce que ce widget affiche</div><div style="font-size:13px;color:${p.mut}">Croix rouge pour retirer. S'il y en a plusieurs, des points permettent de passer de l'un à l'autre.</div></div>${chipBtn(p, 'ge:close', 'Terminer', true)}</div>
     <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding-top:8px">${cur}</div>
     <div style="font-size:13px;font-weight:700;color:${p.mut}">AJOUTER</div><div class="scroll" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-height:0">${add}</div></div></div>`;
@@ -682,7 +672,7 @@ function setupLongWidget() {
     const gi = e.target.closest('[data-gi]');if (!gi || e.target.closest('.mapslot') || e.target.closest('.ffslot')) return;
     lp = { x: e.clientX, y: e.clientY, t: setTimeout(() => {lp = null;if (press) {clearTimeout(press.timer);press = null;}if (curP && curP.layout !== 'custom') return;grpEd = +gi.dataset.gi;render();}, e.target.closest('[data-act]') ? 950 : 600) };
   }, true);
-  const cancel = (e) => {if (lp && (!e || e.type !== 'pointermove' || Math.abs(e.clientX - lp.x) + Math.abs(e.clientY - lp.y) > 20)) {clearTimeout(lp.t);lp = null;}};
+  const cancel = (e) => {if (lp && (!e || e.type !== 'pointermove' || Math.abs(e.clientX - lp.x) + Math.abs(e.clientY - lp.y) > 20 * (window.__scale830 || 1))) {clearTimeout(lp.t);lp = null;}};
   st.addEventListener('pointermove', cancel, true);st.addEventListener('pointerup', () => cancel(), true);st.addEventListener('pointercancel', () => cancel(), true);
 }
 
@@ -747,6 +737,7 @@ function autoBackupAtStart() {
 
 // ---------- mises à jour (GitHub) ----------
 let updInfo = null,updMsg = '';
+// Ordre vérifié : 1.0.1 < 1.0.2 < 1.1 (chaque nombre pèse 1000x le suivant).
 const verNum = (v) => String(v || '0').split('.').map((x) => parseInt(x, 10) || 0).reduce((a, x, i) => a + x / Math.pow(1000, i), 0);
 async function checkUpdate(manual) {
   const repo = store.get('updRepo', 'hakks67/accueil-clio4');
@@ -772,7 +763,7 @@ const SETCATS = [
 ['Thèmes', (p) => themesBody(p)],
 ['Fond d\'écran', (p) => {
   const cur = pv('wall', ''),cats = [...new Set(WALLS.map((w) => w.cat))];
-  const tile = (id, label, extra) => `<button data-act="wall:${id}" style="aspect-ratio:16/9;border-radius:10px;overflow:hidden;position:relative;background:${p.card2};outline:${cur === id ? `3px solid ${p.acc}` : 'none'};outline-offset:2px;${extra || ''}">${id && id !== 'photo' ? `<img data-wall="${id}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : ''}<span style="position:absolute;left:6px;bottom:4px;font-size:12px;font-weight:600;color:#fff;text-shadow:0 1px 3px #000">${label || ''}</span></button>`;
+  const tile = (id, label, extra) => `<button data-act="wall:${id}" style="height:150px;border-radius:10px;overflow:hidden;position:relative;background:${p.card2};outline:${cur === id ? `3px solid ${p.acc}` : 'none'};outline-offset:2px;${extra || ''}">${id && id !== 'photo' ? `<img data-wall="${id}" alt="" style="position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover">` : ''}<span style="position:absolute;left:6px;bottom:4px;font-size:12px;font-weight:600;color:#fff;text-shadow:0 1px 3px #000">${label || ''}</span></button>`;
   return `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div style="font-size:14px;color:${p.mut}">${WALLS.length} fonds + tes photos. Touche un fond : l'accueil change tout de suite.</div>${chipBtn(p, 'wallPick', '+ Ajouter ma photo', true)}<input id="wallFile" type="file" accept="image/*" style="display:none"></div>
         <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:10px">${tile('', 'Couleur du thème')}${store.get('wallPhoto', '') ? tile('photo', 'Ma photo', `background:url(${store.get('wallPhoto', '')}) center/cover`) : ''}</div>
         ${cats.map((c) => `${secT(p, c + ' · ' + WALLS.filter((w) => w.cat === c).length)}<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px">${WALLS.filter((w) => w.cat === c).map((w) => tile(w.id, w.name)).join('')}</div>`).join('')}
@@ -793,7 +784,7 @@ const SETCATS = [
 ['Barre du haut', (p) => `${setRow(p, 'Afficher 4G, Bluetooth et Wi-Fi', 'À côté de l\'heure : allumé en blanc quand c\'est activé. Touche une icône pour ouvrir son réglage.', togBtn(p, 'tg:showNet:1', store.get('showNet', true)))}
       ${setRow(p, 'Changer de profil', 'Touche la pastille ronde en haut à gauche.', '')}`],
 ['Voiture affichée', (p) => `${setRow(p, 'Dans la tuile voiture', 'La route avance avec ta vitesse et suit la météo (pluie, neige, brouillard) et le jour / la nuit.', chipBtn(p, 'carView:road', 'Route animée', store.get('carView', 'road') === 'road') + chipBtn(p, 'carView:car', 'Voiture seule', store.get('carView', 'road') !== 'road'))}
-      ${setRow(p, 'Image de ma Clio', 'Ta Clio 4 blanche, jantes noires, en 3D sur la route (glisse le doigt pour la tourner). Photo personnelle possible dans Paramètres → Image de ma voiture.', '')}`]]],
+      ${setRow(p, 'Image de ma Clio', 'Ta Clio 4 blanche, jantes noires, sur la route. Photo personnelle possible dans Paramètres → Image de ma voiture.', '')}`]]],
 
 ['Écran d\'accueil', [
 ['Disposition', (p) => `${setRow(p, 'Modifier l\'accueil', 'Écran libre : place tes widgets et tes applis où tu veux, sur plusieurs pages. Raccourci : appui long sur un widget ou une appli.', chipBtn(p, 'editLayout', 'Modifier', true))}
@@ -909,7 +900,7 @@ window.render = function () {
   } else _render();
   const scr = $('screen');
   if (grpEd != null && tab === 'home') scr.insertAdjacentHTML('beforeend', grpEditor(curP));
-  if (wxOpen) scr.insertAdjacentHTML('beforeend', `<div data-act="wxClose" style="position:absolute;inset:0;z-index:1600;background:#000b;display:flex;align-items:center;justify-content:center"><div data-act="ge:noop" style="width:1180px;max-height:640px;${card(curP, 'padding:20px 24px;display:flex;flex-direction:column;gap:12px')};background:${hex7(curP.card)};color:${curP.txt}"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:22px;font-weight:700">Météo</div><div style="display:flex;gap:8px">${chipBtn(curP, 'wxNow', 'Actualiser')}${chipBtn(curP, 'wxClose', 'Fermer', true)}</div></div>${wxPanel(curP)}</div></div>`);
+  if (wxOpen) scr.insertAdjacentHTML('beforeend', `<div data-act="wxClose" style="position:absolute;top:0;right:0;bottom:0;left:0;z-index:1600;background:#000b;display:flex;align-items:center;justify-content:center"><div data-act="ge:noop" style="width:1180px;max-height:640px;${card(curP, 'padding:20px 24px;display:flex;flex-direction:column;gap:12px')};background:${hex7(curP.card)};color:${curP.txt}"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:22px;font-weight:700">Météo</div><div style="display:flex;gap:8px">${chipBtn(curP, 'wxNow', 'Actualiser')}${chipBtn(curP, 'wxClose', 'Fermer', true)}</div></div>${wxPanel(curP)}</div></div>`);
   paint();
 };
 
@@ -1068,7 +1059,7 @@ function planText() {
   const rows = planRows(),now = kmNow();
   return `Plan d'entretien Renault Clio 4 1.5 dCi 90\nUsage : ${store.get('planSevere', false) ? 'sévère' : 'normal'}${now ? ` · compteur ${now.toLocaleString('fr-FR')} km` : ''} · ${fmtDate(Date.now())}\n\n` +
   rows.map((r) => `• ${r.it.n}\n   Tous les ${planInt(r)} — prochaine : ${planDue(r)} (${planLeft(r)})${r.last ? `\n   Dernière : ${r.last.date ? fmtDate(r.last.date) : ''}${r.last.km ? ' à ' + Number(r.last.km).toLocaleString('fr-FR') + ' km' : ''}` : ''}`).join('\n') +
-  `\n\nRègle : faire l'opération au premier des deux termes atteint (km ou durée).\nIntervalles d'après les plans d'entretien publiés pour Clio IV 1.5 dCi 90 (sources secondaires) : les lignes marquées « à confirmer » doivent être vérifiées sur ton carnet d'entretien ou auprès de ton garage Renault.\n\nEnvoyé depuis Accueil Clio ${APP_VERSION} — by Hakan`;
+  `\n\nRègle : faire l'opération au premier des deux termes atteint (km ou durée).\nIntervalles d'après les plans d'entretien publiés pour Clio IV 1.5 dCi 90 (sources secondaires) : les lignes marquées « à confirmer » doivent être vérifiées sur ton carnet d'entretien ou auprès de ton garage Renault.\n\nEnvoyé depuis Lanceur Hakan ${APP_VERSION} — by Hakan`;
 }
 function pagePlan(p) {
   const rows = planRows(),now = kmNow(),sev = store.get('planSevere', false);
@@ -1106,7 +1097,7 @@ function planPrintHtml() {
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Plan d'entretien Clio 4 1.5 dCi 90</title><style>body{font:13px Arial,sans-serif;color:#111;margin:24px}h1{font-size:20px;margin:0}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border-bottom:1px solid #ccc;padding:6px;text-align:left;vertical-align:top}th{background:#f2f2f2}.late{color:#c0221f;font-weight:bold}.chk{color:#2a5db0}.soon{color:#b86e00;font-weight:bold}small{color:#666}</style></head><body>
 <h1>Plan d'entretien — Renault Clio 4 1.5 dCi 90</h1><div>${fmtDate(Date.now())} · usage ${store.get('planSevere', false) ? 'sévère' : 'normal'}${now ? ' · compteur ' + now.toLocaleString('fr-FR') + ' km' : ''}</div>
 <table><tr><th>Opération</th><th>Intervalle</th><th>Prochaine fois</th><th>Reste</th></tr>${rows.map((r) => `<tr><td><b>${r.it.n}</b><br><small>${r.it.d}</small></td><td>${planInt(r)}</td><td>${planDue(r)}</td><td class="${r.st}">${planLeft(r)}</td></tr>`).join('')}</table>
-<p><small>Faire l'opération au premier des deux termes atteint. Vérifie avec ton carnet ou ton garage Renault. — Accueil Clio ${APP_VERSION}, by Hakan</small></p></body></html>`;
+<p><small>Faire l'opération au premier des deux termes atteint. Vérifie avec ton carnet ou ton garage Renault. — Lanceur Hakan ${APP_VERSION}, by Hakan</small></p></body></html>`;
 }
 let planEdit = '';
 const _pageService = window.pageService;
@@ -1189,7 +1180,7 @@ function ffDialog(p) {
   const kind = store.get('ffType', 'navi'),list = ffApps(kind),cur = store.get(kind === 'dvr' ? 'ffDvr' : 'ffNavi', kind === 'dvr' ? '' : 'com.waze');
   const radio = (k, l) => `<button data-act="ff:type:${k}" style="display:flex;align-items:center;gap:12px;height:48px;font-size:17px;font-weight:600;color:${p.txt}"><span style="width:22px;height:22px;border-radius:50%;border:2px solid ${kind === k ? '#3aa0ff' : p.mut};display:flex;align-items:center;justify-content:center">${kind === k ? '<span style="width:12px;height:12px;border-radius:50%;background:#3aa0ff"></span>' : ''}</span>${l}</button>`;
   const apps = list.length ? list.map(([pk, l]) => `<button data-act="ff:pick:${pk}" style="display:flex;align-items:center;gap:12px;height:54px;padding:0 12px;border-radius:12px;background:${cur === pk ? '#3aa0ff26' : p.card2};color:${p.txt};font-size:16px;font-weight:600;border:2px solid ${cur === pk ? '#3aa0ff' : 'transparent'}"><img data-icon="${pk}" alt="" style="width:34px;height:34px;border-radius:8px">${esc(l)}${cur === pk ? '<span style="margin-left:auto;color:#3aa0ff">●</span>' : ''}</button>`).join('') : `<div style="color:${p.mut};font-size:14px">Aucune appli ${kind === 'dvr' ? 'caméra / DVR' : 'GPS'} trouvée sur l'autoradio.</div>`;
-  return `<div data-act="ff:close" style="position:absolute;inset:0;z-index:1700;background:#000a;display:flex;align-items:center;justify-content:center"><div data-act="ge:noop" style="width:720px;display:grid;grid-template-columns:1fr 1.2fr;gap:18px;padding:20px 22px;border-radius:18px;background:${hex7(p.card)};border:2px solid #3aa0ff;box-shadow:0 0 30px #3aa0ff55">
+  return `<div data-act="ff:close" style="position:absolute;top:0;right:0;bottom:0;left:0;z-index:1700;background:#000a;display:flex;align-items:center;justify-content:center"><div data-act="ge:noop" style="width:720px;display:grid;grid-template-columns:1fr 1.2fr;gap:18px;padding:20px 22px;border-radius:18px;background:${hex7(p.card)};border:2px solid #3aa0ff;box-shadow:0 0 30px #3aa0ff55">
     <div><div style="font-size:18px;font-weight:700;margin-bottom:10px">Freeform display type selection</div>${radio('navi', 'Navi')}${radio('dvr', 'DVR')}
     <div style="font-size:12.5px;color:${p.mut};margin-top:10px;line-height:1.4">L'appli s'ouvre dans une fenêtre posée sur le cadre de la carte. Ton choix est gardé.</div></div>
     <div style="display:flex;flex-direction:column;gap:8px"><div style="font-size:14px;color:${p.mut}">${kind === 'dvr' ? 'Caméra / DVR' : 'Sélection GPS'}</div>${apps}
@@ -1332,7 +1323,7 @@ function learnPage(p) {
   if (!apps.some((a) => a.p === pkg)) apps.unshift({ p: pkg, l: 'Applications automobiles d\'origine' });
   const L = store.get('carLearn', null),lv = Object.entries(learned);
   return `${lwPanel(p)}
-  ${setRow(p, 'Lecture de l\'appli voiture', on ? 'Activée ✓ : l\'appli lit ce que l\'appli voiture affiche.' : cfg ? 'Activée dans Android, en attente…' : 'À activer une fois dans Accessibilité › Accueil Clio.', on ? '<b style="color:#3FB950">Activée</b>' : chipBtn(p, 'lc:acc', 'Activer', true))}
+  ${setRow(p, 'Lecture de l\'appli voiture', on ? 'Activée ✓ : l\'appli lit ce que l\'appli voiture affiche.' : cfg ? 'Activée dans Android, en attente…' : 'À activer une fois dans Accessibilité › Lanceur Hakan.', on ? '<b style="color:#3FB950">Activée</b>' : chipBtn(p, 'lc:acc', 'Activer', true))}
   <div style="${box(p, 'padding:14px 16px;margin-top:10px')}"><div style="font-size:17px;font-weight:700">Apprendre l'ordinateur de bord</div>
     <div style="font-size:13.5px;color:${p.mut};line-height:1.45;margin:4px 0 10px">L'autoradio a sa propre appli « voiture » (CAN). Montre une fois à l'accueil où elle affiche le carburant, l'autonomie, le kilométrage… il les lira ensuite tout seul. 2 minutes, contact mis.<br>
     1. L'accueil ouvre l'appli voiture avec une barre en haut. 2. Va jusqu'à la page qui affiche les infos. 3. Touche « Capturer » (et d'autres pages si besoin), puis « Terminer ».</div>
@@ -1348,7 +1339,7 @@ function learnPage(p) {
 }
 function mapPage(p) {
   const rows = learnRows || [];
-  return `<div style="position:absolute;inset:0;z-index:1650;background:#000b;display:flex;align-items:center;justify-content:center"><div data-act="ge:noop" style="width:1100px;max-height:640px;${card(p, 'padding:18px 22px;display:flex;flex-direction:column;gap:10px')};background:${hex7(p.card)}">
+  return `<div style="position:absolute;top:0;right:0;bottom:0;left:0;z-index:1650;background:#000b;display:flex;align-items:center;justify-content:center"><div data-act="ge:noop" style="width:1100px;max-height:640px;${card(p, 'padding:18px 22px;display:flex;flex-direction:column;gap:10px')};background:${hex7(p.card)}">
     <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:20px;font-weight:700">${rows.length} données reconnues dans l'appli voiture</div>${smallBtn(p, 'lc:save', 'Enregistrer', true)}</div>
     <div style="font-size:13.5px;color:${p.mut}">Vérifie chaque ligne : touche ce qu'elle représente, ou « Ignorer ». Les valeurs sont celles affichées au moment de la capture.</div>
     <div class="scroll" style="flex:1;min-height:0">${rows.length ? rows.map((r, i) => `<div style="display:grid;grid-template-columns:200px 1fr;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid ${p.card2}"><div><div style="font-size:18px;font-weight:700">${esc(r.txt)}</div><div style="font-size:12px;color:${p.mut}">${esc(r.lab || '—')}</div></div>

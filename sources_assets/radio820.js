@@ -144,7 +144,7 @@
  function shareQR(r) {
   const old = document.getElementById('rq820'); if (old) old.remove(); if (!r) return;
   const svg = safe(() => { const q = qrcode(0, 'M'); q.addData(r.url); q.make(); return q.createSvgTag({ cellSize: 7, margin: 0 }); }, '');
-  const o = document.createElement('div'); o.id = 'rq820'; o.style.cssText = 'position:absolute;inset:0;z-index:80;background:#05080bf0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;text-align:center;padding:20px';
+  const o = document.createElement('div'); o.id = 'rq820'; o.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;z-index:80;background:#05080bf0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;text-align:center;padding:20px';
   o.innerHTML = `<div style="font-size:26px;font-weight:800">📻 ${e(r.name)}</div><div style="background:#fff;padding:16px;border-radius:16px">${svg}</div><div style="font-size:17px;max-width:620px">Le passager scanne : la radio s’ouvre dans le navigateur de son téléphone, avec ses écouteurs.</div><button data-act="rd820:qrx" style="height:56px;padding:0 26px;border-radius:14px;background:#ffffff22;color:#fff;font-size:18px;font-weight:700">Fermer</button>`;
   (document.getElementById('screen') || document.body).appendChild(o);
  }

@@ -59,7 +59,7 @@
  const carH = () => SIZES[store.get('v3dCar798', 'm')] || SIZES.m;
  function carCss() {
   let st = document.getElementById('css798'); if (!st) { st = document.createElement('style'); st.id = 'css798'; document.head.appendChild(st); }
-  const css = `[data-roadbox][data-v3d798] [data-car360]{left:50%!important;right:auto!important;top:auto!important;bottom:${CAR_BOTTOM}%!important;height:${carH()}%!important;width:auto!important;aspect-ratio:503/300!important;transform:translateX(-50%)!important;background-position:52.174% 0!important;z-index:3}`;
+  const css = `[data-roadbox][data-v3d798] [data-car360]{left:50%!important;right:auto!important;top:auto!important;bottom:${CAR_BOTTOM}%!important;height:${carH()}%!important;width:auto!important;width:220px!important;transform:translateX(-50%)!important;background-position:52.174% 0!important;z-index:3}`;
   if (st.textContent !== css) st.textContent = css;
  }
  // Hauteur, depuis le haut du widget, du point où les roues touchent la route.
@@ -74,9 +74,9 @@
  }
  function create() {
   const l = here(), eng = engineWanted();
-  const el = document.createElement('div'); el.className = 'v3d793'; el.style.cssText = 'position:absolute;inset:0;z-index:0;pointer-events:none';
-  const inner = document.createElement('div'); inner.style.cssText = 'position:absolute;inset:0';
-  const shade = document.createElement('div'); shade.style.cssText = 'position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.18) 32%,transparent 48%,transparent 82%,rgba(0,0,0,.35))';   // lisibilité de la vitesse et de la météo
+  const el = document.createElement('div'); el.className = 'v3d793'; el.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;z-index:0;pointer-events:none';
+  const inner = document.createElement('div'); inner.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0';
+  const shade = document.createElement('div'); shade.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.18) 32%,transparent 48%,transparent 82%,rgba(0,0,0,.35))';   // lisibilité de la vitesse et de la météo
   el.appendChild(inner); el.appendChild(shade);
   V.el = el; V.ok = false; V.loadedAt = 0; V.engine = eng;
   const center = l ? [l.lon, l.lat] : [7.75, 48.58];

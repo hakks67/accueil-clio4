@@ -25,7 +25,7 @@
  }
  function place(box, V) {
   if (!L.cv || L.cv.parentNode !== box) {
-   L.cv = document.createElement('canvas'); L.cv.setAttribute('data-phares800', ''); L.cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;mix-blend-mode:screen';
+   L.cv = document.createElement('canvas'); L.cv.setAttribute('data-phares800', ''); L.cv.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2;mix-blend-mode:screen';
    const front = box.querySelector('[data-ciel799="front"]'); (front || V.el).after(L.cv);
    L.tail = document.createElement('div'); L.tail.setAttribute('data-feux800', ''); L.tail.style.cssText = 'position:absolute;pointer-events:none;z-index:4'; L.tail.innerHTML = '<i></i><i></i>'; box.appendChild(L.tail);
   }
@@ -55,7 +55,7 @@
   const tl = L.tail, show = li.on || br; tl.style.display = show ? 'block' : 'none'; if (!show) return;
   tl.style.left = (cr.left - bx.left) + 'px'; tl.style.top = (cr.top - bx.top) + 'px'; tl.style.width = cr.width + 'px'; tl.style.height = cr.height + 'px';
   const a = br ? 1 : .6, r = br ? .2 : .1;
-  [...tl.children].forEach((e, i) => { e.style.cssText = `position:absolute;display:block;left:${i ? 70 : 30}%;top:55%;width:${r * 100}%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,${br ? 90 : 40},${br ? 70 : 30},${a}) 0%,rgba(255,30,20,${a * .55}) 35%,rgba(255,20,10,0) 70%);mix-blend-mode:screen`; });
+  [...tl.children].forEach((e, i) => { e.style.cssText = `position:absolute;display:block;left:${i ? 70 : 30}%;top:55%;width:${r * 100}%;height:44px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,${br ? 90 : 40},${br ? 70 : 30},${a}) 0%,rgba(255,30,20,${a * .55}) 35%,rgba(255,20,10,0) 70%);mix-blend-mode:screen`; });
  }
  function frame() {
   L.raf = 0;

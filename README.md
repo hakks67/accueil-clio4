@@ -1,6 +1,6 @@
 # Lanceur Hakan
 
-**Lanceur Android pour autoradio · Version 1.00 en préparation · Renault Clio 4, 2013, 1.5 dCi 90 ch diesel**
+**Lanceur Android pour autoradio · Version 1.0.1 · Renault Clio 4, 2013, 1.5 dCi 90 ch diesel**
 
 Lanceur Hakan (anciennement « Accueil Clio » en préparation, logo Renault fourni par Hakan : `sources_assets/icon-lanceur-hakan.png`, `logo-renault.png`, `logo-renault-blanc.png`) est l'adaptation, pour la Clio 4 de Hakan et son autoradio
 Android, d'un lanceur repris avec l'accord de son auteur d'origine. Le dépôt
@@ -8,9 +8,7 @@ de référence est `hakks67/accueil-clio4` ; les mises à jour, les pages
 téléphone (QR) et les rapports de diagnostic pointent vers ce dépôt et vers
 `hakks67.github.io/accueil-clio4`.
 
-**État actuel : version 1.00 pas encore publiée.** Aucun APK Lanceur Hakan
-n'est encore proposé au téléchargement, et `version.json` n'annonce aucun
-lien. L'adaptation se fait par étapes : indépendance vis-à-vis du dépôt
+**État actuel : version 1.0.1** (parité totale avec la version test, en attente du verdict de Hakan sur son autoradio). L'adaptation se fait par étapes : indépendance vis-à-vis du dépôt
 d'origine (faite), clés et secrets propres à Hakan, adaptation du contenu
 à la Clio, puis publication et tests.
 
@@ -58,3 +56,17 @@ OpenStreetMap sont sous ODbL ; les prix des carburants, horaires et radios
 proviennent des sources publiques citées dans le code.
 
 Ce n'est pas une application officielle Renault, Waze ou Google.
+
+## Numérotation des versions (règle de Hakan, 17 décembre 2026)
+
+- Pendant la phase test : **+1 au dernier chiffre** à chaque mise à jour
+  issue de la version test : **1.0.1, 1.0.2, 1.0.3…** (pas 1.01).
+- Une fois tout clôturé : **1.1, 1.2…**
+- `versionCode` Android correspondant (simple et toujours croissant) :
+  `majeur.mineur.correctif` → `majeur×100 + mineur×50 + correctif + 1`
+  (1.0.1 → 102, 1.0.2 → 103… ; le +1 passe après l'ancienne 1.01 = 101) ;
+  `majeur.mineur` → `majeur×100 + mineur×50` (1.1 → 150, 1.2 → 200,
+  supérieur à tous les 1.0.x tant que correctif ≤ 48).
+  Historique : 1.00 → 100, 1.01 → 101.
+- Partout en même temps : `APP_VERSION`, journal, `version.json`,
+  tag `v<version>`, APK `LanceurHakan_v<version>.apk`, `versionName`.

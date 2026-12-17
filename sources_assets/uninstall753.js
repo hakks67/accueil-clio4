@@ -15,8 +15,8 @@
   const b = (act, t, st) => `<button data-act="${act}" style="height:56px;border-radius:14px;font-size:16px;font-weight:700;${st}">${t}</button>`;
   menu = document.createElement('div');
   menu.setAttribute('data-noswipe', '1'); menu.setAttribute('data-act', 'un753:x'); menu.id = 'un753';
-  menu.style.cssText = 'position:absolute;inset:0;z-index:6000;background:#000000b3;display:flex;align-items:center;justify-content:center';
-  menu.innerHTML = `<div data-act="un753:noop" style="width:min(460px,92vw);${card(p, 'padding:20px;display:flex;flex-direction:column;gap:10px')}"><div style="font-size:20px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(nm)}</div>
+  menu.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;z-index:6000;background:#000000b3;display:flex;align-items:center;justify-content:center';
+  menu.innerHTML = `<div data-act="un753:noop" style="width:460px;max-width:92vw;${card(p, 'padding:20px;display:flex;flex-direction:column;gap:10px')}"><div style="font-size:20px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(nm)}</div>
    ${b('un753:del:' + pk, '🗑 Désinstaller', 'background:#c62828;color:#fff')}${b('un753:dock:' + pk, 'Ajouter à la barre du bas', `background:${p.card2};color:${p.txt}`)}${typeof amOpen === 'function' && p.layout === 'custom' ? b('un753:home:' + pk, 'Mettre sur l’accueil…', `background:${p.card2};color:${p.txt}`) : ''}${b('un753:x', 'Annuler', `background:${p.card2};color:${p.txt}`)}</div>`;
   $('stage').appendChild(menu);
  }

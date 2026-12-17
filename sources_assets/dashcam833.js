@@ -268,8 +268,8 @@
   return `${head(p, '🎥 Dashcam — ' + camName(V.main) + ' en grand', '')}${msgBox(p)}
   <div style="display:grid;grid-template-columns:minmax(0,1.25fr) 360px;gap:10px;flex:none">
    <div data-dc833wrap style="position:relative;height:212px;border-radius:16px;overflow:hidden;background:#000;border:3px solid ${V.main === 'front' ? '#2fbf71' : '#3b82f6'}">
-    <div data-dc833slot style="position:absolute;inset:0"></div>
-    ${empty ? `<div style="position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;padding:20px;color:#fff">
+    <div data-dc833slot style="position:absolute;top:0;right:0;bottom:0;left:0"></div>
+    ${empty ? `<div style="position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;padding:20px;color:#fff">
       <div style="font-size:44px">🎥</div><b style="font-size:20px">${/^rtsp:/i.test(url) ? 'Lien RTSP gardé' : 'Pas encore d’image'}</b>
       <span style="font-size:15.5px;color:#c9c9d1;max-width:520px">${/^rtsp:/i.test(url)
         ? 'Le navigateur ne lit pas le RTSP : ce lien servira au pont natif. En attendant, un lien vidéo HTTP du modèle peut s’afficher ici.'
@@ -279,7 +279,7 @@
    </div>
    <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
     <button data-act="dc833:swap" aria-label="Inverser avant et arrière" style="position:relative;height:98px;border-radius:16px;overflow:hidden;background:#000;border:3px solid ${other === 'front' ? '#2fbf71' : '#3b82f6'};padding:0">
-     <span data-dc833pip style="position:absolute;inset:0;display:block"></span>
+     <span data-dc833pip style="position:absolute;top:0;right:0;bottom:0;left:0;display:block"></span>
      <span style="position:absolute;left:10px;bottom:8px;background:#000a;color:#fff;padding:4px 10px;border-radius:999px;font-size:15px;font-weight:800;white-space:nowrap">${camName(other)} — toucher pour inverser</span>
     </button>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
@@ -346,7 +346,7 @@
    style="position:absolute;left:0;right:0;top:-8px;width:100%;height:44px;opacity:0;touch-action:none">
  </div>`;
  const videoBox = (p, h) => `<div data-dc833wrap style="position:relative;height:${h}px;max-width:760px;margin:0 auto;width:100%;border-radius:16px;overflow:hidden;background:#000;flex:none">
-  <div data-dc833slot style="position:absolute;inset:0"></div>
+  <div data-dc833slot style="position:absolute;top:0;right:0;bottom:0;left:0"></div>
   <div data-dc833box style="display:none;position:absolute;border:4px solid #F5C542;border-radius:8px;box-shadow:0 0 0 2px #0008;pointer-events:none">
    <span style="position:absolute;left:-4px;top:-30px;background:#F5C542;color:#111;padding:2px 10px;border-radius:8px;font-size:15px;font-weight:900;white-space:nowrap">PLAQUE ${e(V.plate || '')}</span></div>
   ${V.cur && V.cur.label ? `<span style="position:absolute;left:12px;top:10px;background:#b91c1c;color:#fff;padding:5px 12px;border-radius:999px;font-size:15px;font-weight:900">${e(V.cur.label)}</span>` : ''}

@@ -33,10 +33,11 @@ while p < len(b):
                 if aname == iCode:
                     print('versionCode', data, '->', sys.argv[4]); struct.pack_into('<I', b, a + 16, int(sys.argv[4])); done += 1
                 if aname == iName:
-                    s, sp, enc = getstr(raw); print('versionName', s)
-                    assert len(s) == len(sys.argv[3]), s
-                    new = sys.argv[3]
-                    b[sp:sp+len(new)*(1 if enc=='u8' else 2)] = new.encode('utf8' if enc=='u8' else 'utf-16le'); done += 1
+                    s, sp, enc = getstr(raw); print('versionName', s, '->', sys.argv[3])
+                    # 1.0.1 (5 car.) vs ancien 7.26 (4 car.) : pas d'ecriture en
+                    # place, la chaine est remplacee lors de la reconstruction
+                    # du pool ci-dessous (par index, pas par valeur).
+                    globals()['iVersionNameValue'] = raw; done += 1
             break
     p += csz
 assert done == 2
@@ -47,7 +48,7 @@ REPL = {'android.permission.INJECT_EVENTS': 'android.permission.REQUEST_DELETE_P
         'Accueil 2008 GT (musique)': 'Lanceur Hakan (musique)',
         "Accueil 2008 GT - lecture de l'ordinateur de bord": "Lanceur Hakan - lecture de l'ordinateur de bord"}
 if not utf8 and any(k in strs for k in REPL):
-    new_strs = [REPL.get(getstr(i)[0], getstr(i)[0]) for i in range(cnt)]  # relu : versionName déjà modifié
+    new_strs = [sys.argv[3] if i == globals().get('iVersionNameValue') else REPL.get(getstr(i)[0], getstr(i)[0]) for i in range(cnt)]
     data = bytearray(); new_offs = []
     for x in new_strs:
         new_offs.append(len(data)); data += struct.pack('<H', len(x)) + x.encode('utf-16le') + b'\0\0'

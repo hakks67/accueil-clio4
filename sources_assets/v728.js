@@ -1,12 +1,12 @@
 /* Intégration stable 7.28 : widget, alignement et paramètres rangés. */
 (()=>{'use strict';
  const tile=(p)=>`<div data-roadbox data-road728 style="position:relative;width:100%;height:100%;border-radius:${p.r}px;overflow:hidden;min-height:0;background:#24418f;color:#fff">
-  <canvas data-road="v" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
+  <canvas data-road="v" style="position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%"></canvas>
   <div class="roadHud728">
    <div class="roadSpeed728"><div class="roadSpeedRow728"><span data-k="speed" data-overcol="1" class="speed728">--</span><span class="limit728">${limitSign(52)}</span></div><span class="unit728">KM/h</span></div>
    <button data-act="wxDetail" class="roadWeather728" aria-label="Voir la météo détaillée"><div class="weatherCity728"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2f8dff"/><path d="M7 12.5 17 7l-4.5 10-1.5-4z" fill="#fff"/></svg><span data-k="wCity">—</span></div><div class="weatherTemp728"><span data-k="wTemp">--°</span><span data-k="wIcon" data-size="44"></span></div><div data-k="wMinMax" class="weatherMin728">—</div></button>
   </div>
-  <div data-car360 role="img" aria-label="La Clio sur sa voie" style="position:absolute;left:50%;bottom:8%;width:64%;aspect-ratio:503/300;transform:translateX(-50%);background:transparent;filter:drop-shadow(0 6px 6px #0008)"></div>
+  <div data-car360 role="img" aria-label="La Clio sur sa voie" style="position:absolute;left:50%;bottom:8%;width:64%;width:220px;transform:translateX(-50%);background:transparent;filter:drop-shadow(0 6px 6px #0008)"></div>
   <div class="driverState728" data-driver-state aria-live="polite"></div>
  </div>`;
  const full=GBLOCKS.carfull.r;GBLOCKS.carfull.r=function(p){return store.get('carView','road')==='road'?tile(p):full.apply(this,arguments);};
@@ -45,7 +45,7 @@
  if(!store.get('align728Migrated',false)){store.set('align728Backup',{x:store.get('gbOffX',0),y:store.get('gbOffY',0)});store.set('gbOffX',0);store.set('gbOffY',0);store.set('align728Migrated',true);}
  Settings720.index=null;
  function bind(){const file=$('driverGPXFile');if(!file)return;file.onchange=()=>{const f=file.files&&file.files[0];if(!f)return;if(f.size>2000000){toast('GPX trop volumineux (2 Mo maximum).');return;}const reader=new FileReader();reader.onload=()=>{try{Driver728.loadGPX(String(reader.result));}catch(e){toast(e.message);}};reader.readAsText(f);};}
- function preview(p){return `<div data-driver728-preview style="position:absolute;inset:0;z-index:4300;background:${hex7(p.card)};padding:18px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:center;justify-content:space-between"><b>Aperçu fictif des courbes · sans lien avec Waze</b>${chipBtn(p,'driver728:close','Fermer')}</div><div data-roadbox data-decor721-preview data-driver728-preview style="position:relative;flex:1;min-height:100px;overflow:hidden;border-radius:14px"><canvas data-road="v" style="position:absolute;inset:0;width:100%;height:100%"></canvas><div data-car360 style="position:absolute;left:50%;bottom:8%;width:64%;aspect-ratio:503/300;transform:translateX(-50%);background:transparent;"></div></div></div>`;}
+ function preview(p){return `<div data-driver728-preview style="position:absolute;top:0;right:0;bottom:0;left:0;z-index:4300;background:${hex7(p.card)};padding:18px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:center;justify-content:space-between"><b>Aperçu fictif des courbes · sans lien avec Waze</b>${chipBtn(p,'driver728:close','Fermer')}</div><div data-roadbox data-decor721-preview data-driver728-preview style="position:relative;flex:1;min-height:100px;overflow:hidden;border-radius:14px"><canvas data-road="v" style="position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%"></canvas><div data-car360 style="position:absolute;left:50%;bottom:8%;width:64%;width:220px;transform:translateX(-50%);background:transparent;"></div></div></div>`;}
  const renderBefore=window.render;window.render=function(){const out=renderBefore.apply(this,arguments);if(Driver728.preview){$('screen').insertAdjacentHTML('beforeend',preview(curP||palette()));RoadLoop725.refresh();try{Frame710.sync();}catch(e){}}bind();return out;};
  const actBefore=window.act;window.act=function(a){
   if(a==='align728:auto'){align();return;}if(a==='open728:weather'){openSet('Météo','Actualisation');return;}

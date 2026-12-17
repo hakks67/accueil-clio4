@@ -121,7 +121,7 @@
     if (!G.morpion) newMorpion785();const m = G.morpion,s = store.get('morpionScores785', { X: 0, O: 0, draw: 0 });
     return `<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><b style="font-size:24px">Morpion à deux joueurs</b><span>X : ${s.X} · O : ${s.O} · Égalités : ${s.draw}</span></div>
   <div style="text-align:center;font-size:21px;margin:12px">${m.winner ? 'Victoire de ' + m.winner + ' !' : m.done ? 'Match nul !' : 'Au tour de ' + m.turn}</div>
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(100%,360px);margin:auto">${m.cells.map((v, i) => `<button data-act="gx785:cell:${i}" aria-label="Case ${i + 1}${v ? ', ' + v : ''}" style="min-height:78px;border-radius:14px;background:${m.line.includes(i) ? '#276d59' : p.card2};color:${v === 'X' ? p.acc : p.txt};font-size:44px;font-weight:800;border:1px solid ${p.line || '#ffffff22'}">${v || '·'}</button>`).join('')}</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:360px;max-width:100%;margin:auto">${m.cells.map((v, i) => `<button data-act="gx785:cell:${i}" aria-label="Case ${i + 1}${v ? ', ' + v : ''}" style="min-height:78px;border-radius:14px;background:${m.line.includes(i) ? '#276d59' : p.card2};color:${v === 'X' ? p.acc : p.txt};font-size:44px;font-weight:800;border:1px solid ${p.line || '#ffffff22'}">${v || '·'}</button>`).join('')}</div>
   <div style="text-align:center;margin-top:12px">${chipBtn(p, 'gx785:new', 'Nouvelle manche', true)}</div>`;
   }
 

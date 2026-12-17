@@ -203,7 +203,7 @@
   const secs = Math.max(4, Math.min(14, mins(t) / 6)) / (speed || 1);
   const old = document.getElementById('rp818'); if (old) old.remove();
   const o = document.createElement('div'); o.id = 'rp818';
-  o.style.cssText = 'position:absolute;inset:0;z-index:70;background:#05080bee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px';
+  o.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;z-index:70;background:#05080bee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px';
   o.innerHTML = `<div style="display:flex;align-items:center;gap:12px;width:${w}px;color:#fff"><div style="flex:1;min-width:0"><div style="font-size:22px;font-weight:800">${e(place(t.from) || 'Départ')} → ${e(place(t.to) || 'Arrivée')}</div><div style="font-size:15px;color:#9aa">${new Date(t.start).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} · ${n1(+t.km || 0)} km · ${dur(mins(t))}</div></div>
    <button data-act="st818:replay:${e(id)}:2" style="height:48px;padding:0 16px;border-radius:14px;background:#ffffff1a;color:#fff;font-size:16px;font-weight:700">Rejouer ×2</button><button data-act="st818:rpx" style="height:48px;padding:0 16px;border-radius:14px;background:#ffffff1a;color:#fff;font-size:16px;font-weight:700">✕ Fermer</button></div>
    <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="background:#1d2a33;border-radius:18px"><path d="${d}" fill="none" stroke="#ffffff22" stroke-width="5" stroke-linejoin="round"/><path id="rpl818" d="${d}" fill="none" stroke="${p.acc || '#61b1ff'}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
@@ -239,7 +239,7 @@
   const url = cv.toDataURL('image/jpeg', 0.9), name = 'souvenir-' + String(t.id).replace(/[^a-z0-9-]/gi, '') + '.html';
   const html = `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Souvenir de trajet</title><body style="margin:0;background:#111;color:#eee;font-family:sans-serif;text-align:center"><img src="${url}" alt="Carte souvenir du trajet" style="max-width:100%;display:block;margin:0 auto"><p>Appui long sur l’image → « Enregistrer l’image ».</p><a download="souvenir.jpg" href="${url}" style="color:#7cf">Télécharger l’image</a></body></html>`;
   const p = curP || palette(), old = document.getElementById('rp818'); if (old) old.remove();
-  const o = document.createElement('div'); o.id = 'rp818'; o.style.cssText = 'position:absolute;inset:0;z-index:70;background:#05080bee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px';
+  const o = document.createElement('div'); o.id = 'rp818'; o.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;z-index:70;background:#05080bee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px';
   o.innerHTML = `<img src="${url}" alt="" style="width:840px;border-radius:16px;box-shadow:0 20px 50px #000"><div style="display:flex;gap:10px"><button data-act="st818:send:${e(id)}" style="height:52px;padding:0 20px;border-radius:14px;background:${p.acc};color:${p.onAcc};font-size:17px;font-weight:700">📱 Sur le téléphone (QR)</button><button data-act="st818:rpx" style="height:52px;padding:0 20px;border-radius:14px;background:#ffffff1a;color:#fff;font-size:17px;font-weight:700">✕ Fermer</button></div>`;
   (document.getElementById('screen') || document.body).appendChild(o);
   souvenir.last = { name, html };

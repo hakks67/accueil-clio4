@@ -102,3 +102,17 @@ il lit `APP_VERSION` dans `sources_assets/v4.js`, construit l'APK
 `version.json` et `distribution/release<version>.json`. L'appli compagnon
 est publiée par `.github/workflows/compagnon.yml` dans la release
 `compagnon-1` (`AccueilClioMasque.apk`), sans écraser une release existante.
+
+## Numérotation des versions (règle de Hakan, 17 décembre 2026)
+
+- Pendant la phase test : **+1 au dernier chiffre** à chaque mise à jour
+  issue de la version test : **1.0.1, 1.0.2, 1.0.3…** (pas 1.01).
+- Une fois tout clôturé : **1.1, 1.2…**
+- `versionCode` Android correspondant (simple et toujours croissant) :
+  `majeur.mineur.correctif` → `majeur×100 + mineur×50 + correctif + 1`
+  (1.0.1 → 102, 1.0.2 → 103… ; le +1 passe après l'ancienne 1.01 = 101) ;
+  `majeur.mineur` → `majeur×100 + mineur×50` (1.1 → 150, 1.2 → 200,
+  supérieur à tous les 1.0.x tant que correctif ≤ 48).
+  Historique : 1.00 → 100, 1.01 → 101.
+- Partout en même temps : `APP_VERSION`, journal, `version.json`,
+  tag `v<version>`, APK `LanceurHakan_v<version>.apk`, `versionName`.

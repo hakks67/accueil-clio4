@@ -62,7 +62,7 @@
  }
  function viewBills(id) {
   const L = (bills()[id] || []), p = curP || palette(), old = document.getElementById('bv818'); if (old) old.remove();
-  const o = document.createElement('div'); o.id = 'bv818'; o.style.cssText = 'position:absolute;inset:0;z-index:70;background:#05080bf2;display:flex;flex-direction:column;gap:10px;padding:20px;overflow:auto';
+  const o = document.createElement('div'); o.id = 'bv818'; o.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;z-index:70;background:#05080bf2;display:flex;flex-direction:column;gap:10px;padding:20px;overflow:auto';
   o.innerHTML = `<div style="display:flex;justify-content:flex-end"><button data-act="ds818:vx" style="height:52px;padding:0 20px;border-radius:14px;background:#ffffff1a;color:#fff;font-size:17px;font-weight:700">✕ Fermer</button></div>` + L.map(n => { const t = thumb(n); return t ? `<img src="${t}" alt="" style="max-width:100%;max-height:560px;margin:0 auto;border-radius:12px">` : `<div style="color:#fff;text-align:center;padding:20px;font-size:18px">📄 ${e(n)} (PDF : à ouvrir sur le téléphone, Réglages › Transfert)</div>`; }).join('');
   (document.getElementById('screen') || document.body).appendChild(o);
  }
@@ -149,7 +149,7 @@
    `Trajets : ${L.length}`, `Distance : ${n1(n.km || 0)} km`, `Au volant : ${h} h ${String(Math.round((n.minutes || 0) % 60)).padStart(2, '0')}`,
    n.knownCost ? `Carburant (estimé) : ${Math.round(n.euros)} €` : '', k && k.cons ? `Consommation moyenne : ${n1(k.cons)} L/100 km` : '',
    idle ? `Moteur au ralenti : ${Math.round(idle / 60)} min` : '', svc.length ? `Entretien : ${svc.map(s => s.type + (s.cost ? ' (' + s.cost + ' €)' : '')).join(', ')}` : 'Entretien : rien ce mois-ci',
-   data ? `Données 4G de l’appli : ${mo(data)}` : '', '', 'Envoyé depuis Accueil Clio.'].filter((x, i, A) => x !== '' || (A[i - 1] !== '' && i)).join('\n');
+   data ? `Données 4G de l’appli : ${mo(data)}` : '', '', 'Envoyé depuis Lanceur Hakan.'].filter((x, i, A) => x !== '' || (A[i - 1] !== '' && i)).join('\n');
  }
  function sendReport(y, m) {
   const to = store.get('journeyEmail733', '') || '';

@@ -43,7 +43,7 @@
  }
  function placesPage(p) {
   const list = places(), st = safe(() => moving(), false);
-  if (!list.length) return `<div style="${box(p)}"><b style="font-size:20px">Mes endroits</b><div style="color:${p.mut};margin-top:8px;font-size:16px;line-height:1.5">Touche l’étoile ⭐ en bas à droite du widget route pour garder l’endroit où tu es : un parking gratuit, un nid-de-poule, un bon garage… Tu le retrouves ici, avec un bouton pour y aller avec Waze.</div></div>`;
+  if (!list.length) return `<div style="${box(p)}"><b style="font-size:20px">Mes endroits</b><div style="color:${p.mut};margin-top:8px;font-size:16px;line-height:1.5">Appui long sur l’étoile ⭐ en bas à droite du widget route pour garder l’endroit où tu es (appui court sur le micro ou l’étoile : l’adresse s’affiche 12 secondes) : un parking gratuit, un nid-de-poule, un bon garage… Tu le retrouves ici, avec un bouton pour y aller avec Waze.</div></div>`;
   return `<div style="display:flex;flex-direction:column;gap:10px">${list.map(it => { const c = CATS.find(x => x[0] === it.cat) || CATS[4], d = safe(() => hav(loc.lat, loc.lon, it.lat, it.lon), null);
    return `<div style="${box(p, 'display:flex;gap:14px;align-items:center;flex-wrap:wrap')}"><div style="font-size:30px">${c[1]}</div><div style="flex:1;min-width:220px">${st ? `<b style="font-size:18px">${esc(it.name)}</b>` : inp(p, 'pl:name:' + it.id, it.name, 'Nom', 320)}<div style="font-size:13px;color:${p.mut};margin-top:4px">${esc(c[2])} · ${dateFr(it.at)}${d != null ? ' · à ' + (d < 1 ? Math.round(d * 1000) + ' m' : d.toFixed(1).replace('.', ',') + ' km') : ''}</div>${st ? (it.note ? `<div style="font-size:14px;margin-top:4px">${esc(it.note)}</div>` : '') : `<div style="margin-top:6px">${inp(p, 'pl:note:' + it.id, it.note, 'Petite note (à l’arrêt)', 320)}</div>`}</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap">${st ? '' : CATS.map(x => chipBtn(p, 'pl805:cat:' + it.id + ':' + x[0], x[1], it.cat === x[0])).join('')}${chipBtn(p, 'pl805:go:' + it.id, 'Y aller', true)}${st ? '' : chipBtn(p, 'pl805:del:' + it.id, 'Effacer')}</div></div>`; }).join('')}</div>`;
@@ -52,16 +52,28 @@
  acts.pl805 = a => {
   const [op, id, v] = a.split(':');
   if (op === 'save') { savePlace(); return; }
+  if (op === 'show') { const bx = document.querySelector('#screen [data-roadbox] [data-place805]'); if (!bx) return;
+   const addr = safe(() => (document.querySelector('[data-k="roadAddr"]') || {}).textContent, '') || safe(() => trkPlace(), '') || safe(() => place, '');
+   bx.textContent = '📍 ' + (addr && !/Recherche/.test(addr) ? addr : 'Position en cours de recherche…');
+   bx.style.display = 'block'; clearTimeout(bx._t805); bx._t805 = setTimeout(() => { bx.style.display = 'none'; }, 12000); return; }
   const l = places(), it = l.find(x => x.id === id); if (!it) return;
   if (op === 'go') { if (!A || !A.openUrl(`https://waze.com/ul?ll=${it.lat},${it.lon}&navigate=yes`)) toast('Waze introuvable'); return; }
   if (op === 'cat') { it.cat = v; store.set('places805', l); render(); return; }
   if (op === 'del') { store.set('places805', l.filter(x => x.id !== id)); render(); }
  };
- after.push(() => {   // ⭐ sur le widget route
+ after.push(() => {   // micro bas gauche + étoile bas droite + encadré lieu 12 s au-dessus du micro (parité test, 1.0.1)
   if (typeof tab !== 'undefined' && tab !== 'home') return;
   const box2 = document.querySelector('#screen [data-roadbox]'); if (!box2 || box2.querySelector('[data-star805]')) return;
-  const p = P(); if (getComputedStyle(box2).position === 'static') box2.style.position = 'relative';
-  box2.insertAdjacentHTML('beforeend', `<button data-star805 data-act="pl805:save" aria-label="Mémoriser cet endroit" style="position:absolute;right:10px;bottom:10px;z-index:6;width:46px;height:46px;border-radius:50%;background:#0008;color:#FFFFFF;padding:0;border:1px solid #fff3;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button>`);
+  if (getComputedStyle(box2).position === 'static') box2.style.position = 'relative';
+  const btn = 'position:absolute;bottom:10px;z-index:6;width:46px;height:46px;border-radius:50%;background:#0008;color:#FFFFFF;padding:0;border:1px solid #fff3;display:flex;align-items:center;justify-content:center';
+  box2.insertAdjacentHTML('beforeend',
+   `<div data-place805 style="display:none;position:absolute;left:10px;bottom:66px;z-index:6;max-width:78%;padding:10px 14px;border-radius:14px;background:#0b1d55d9;color:#fff;font-size:15px;font-weight:600;line-height:1.35;pointer-events:none"></div>`
+   + `<button data-mic805 data-act="pl805:show" aria-label="Où suis-je ?" style="${btn};left:10px"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>`
+   + `<button data-star805 data-act="pl805:show" aria-label="Lieu actuel (appui long : mémoriser cet endroit)" style="${btn};right:10px"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button>`);
+  const star = box2.querySelector('[data-star805]'); let lpT = null, lpDone = false;
+  star.addEventListener('pointerdown', () => { lpDone = false; lpT = setTimeout(() => { lpDone = true; savePlace(); }, 650); });
+  ['pointerup','pointercancel','pointerleave'].forEach(ev => star.addEventListener(ev, () => { if (lpT) clearTimeout(lpT); lpT = null; }));
+  star.addEventListener('click', e => { if (lpDone) { e.stopPropagation(); e.preventDefault(); lpDone = false; } }, true);
  });
 
  // ======================= 2. Coût réel de la 2008 (sur 12 mois) =======================
@@ -169,7 +181,7 @@
   const t = pad.mode === 'set' ? 'Choisis un code à 4 chiffres' : pad.mode === 'confirm' ? 'Retape le code' : 'Ton code pour tout retrouver';
   const dots = [0, 1, 2, 3].map(i => `<div style="width:54px;height:62px;border-radius:12px;background:#ffffff22;font-size:32px;line-height:62px;text-align:center">${i < pad.code.length ? '•' : ''}</div>`).join('');
   const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'x', '0', '<'].map(k => k === 'x' ? `<button data-act="lock805:pad:cancel" style="height:62px;border-radius:14px;background:#ffffff14;color:#fff;font-size:16px">Annuler</button>` : `<button data-act="lock805:pad:${k}" style="height:62px;border-radius:14px;background:#ffffff22;color:#fff;font-size:26px;font-weight:700">${k === '<' ? '⌫' : k}</button>`).join('');
-  return `<div data-lock805 style="position:absolute;inset:0;z-index:4200;background:#05081acc;display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif;color:#fff"><div style="width:420px;background:#1b2550;border-radius:24px;padding:24px;text-align:center;box-shadow:0 20px 60px #000a"><div style="font-size:44px">🔒</div><div style="font-size:21px;font-weight:800;margin:6px 0 14px">${t}</div><div style="display:flex;gap:10px;justify-content:center;margin-bottom:16px">${dots}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${keys}</div>${pad.err ? `<div style="color:#FF8A80;margin-top:10px">${pad.err}</div>` : ''}</div></div>`;
+  return `<div data-lock805 style="position:absolute;top:0;right:0;bottom:0;left:0;z-index:4200;background:#05081acc;display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif;color:#fff"><div style="width:420px;background:#1b2550;border-radius:24px;padding:24px;text-align:center;box-shadow:0 20px 60px #000a"><div style="font-size:44px">🔒</div><div style="font-size:21px;font-weight:800;margin:6px 0 14px">${t}</div><div style="display:flex;gap:10px;justify-content:center;margin-bottom:16px">${dots}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${keys}</div>${pad.err ? `<div style="color:#FF8A80;margin-top:10px">${pad.err}</div>` : ''}</div></div>`;
  }
  acts.lock805 = a => {
   const [op, k] = a.split(':');

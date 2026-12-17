@@ -75,7 +75,7 @@
  }
  function paperView(p, x) {
   const ph = photoUrl(x.photo), T = DOCS.find(t => t[0] === x.type) || DOCS[5];
-  return `<div style="position:absolute;inset:0;background:#000d;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px" data-act="ap818:close">
+  return `<div style="position:absolute;top:0;right:0;bottom:0;left:0;background:#000d;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px" data-act="ap818:close">
    <div style="${card(p, 'max-width:1000px;width:100%;max-height:100%;overflow:auto')}" onclick="event.stopPropagation()"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:24px;font-weight:800;flex:1">${T[2]} ${e(x.label || T[1])}</div>${bigBtn(p, 'ap818:edit:' + e(x.id), 'Modifier')}${bigBtn(p, 'ap818:close', '✕ Fermer')}</div>
    <div style="font-size:17px;color:${p.mut};margin:6px 0 10px">${x.num ? 'N° ' + e(x.num) : ''}${x.date ? ' · échéance ' + new Date(x.date + 'T12:00:00').toLocaleDateString('fr-FR') : ''}${x.note ? '<br>' + e(x.note) : ''}</div>
    ${ph ? `<img src="${ph}" alt="" style="display:block;max-width:100%;max-height:470px;margin:auto;border-radius:12px">` : `<div style="text-align:center;padding:30px;color:${p.mut}">Pas de photo.</div>`}</div></div>`;

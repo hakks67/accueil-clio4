@@ -500,20 +500,20 @@
     la rangée Retour et la barre de mini-appli (‹ Route, titre) disparaissent
     sur cet écran, le ‹ Retour est dans la ligne Stations. Carte et liste
     remontent donc collées sous les onglets, sans grand vide. */
- #screen:has(.st830) #retour830bar{display:none!important}
- #screen>div:has(>#retour830bar):has(.st830){grid-template-rows:auto 0px minmax(0,1fr)!important}
- #screen div:has(>.nav830-bar):has(.st830){grid-template-rows:0px minmax(0,1fr)!important}
- #screen:has(.st830) .nav830-bar{display:none!important}
- #stage:has(.st830) #retour830float{display:none!important}
+ #screen.has74-st830 #retour830bar{display:none!important}
+ #screen>div.has74-retour830bar.has74-st830{grid-template-rows:auto 0px minmax(0,1fr)!important}
+ #screen div.has74-nav830-bar.has74-st830{grid-template-rows:0px minmax(0,1fr)!important}
+ #screen.has74-st830 .nav830-bar{display:none!important}
+ #stage.has74-st830 #retour830float{display:none!important}
  /* Hauteur pleine jusqu'aux bords : le flex d'origine (.j733 → panneau →
     grille) remplit déjà l'écran ; ne pas forcer height:100% ici, la
     structure Stations (.j733 scroll) s'effondrerait. */
- #stage.r830-short:has(.st830) .dock830{display:none!important}
- #stage.r830-short #screen>div>div:has(.dock830):has(.st830){grid-template-rows:minmax(0,1fr) 0px!important}
- #screen .j733:has(>.st830){padding:0;gap:0;flex:none;height:auto}
+ #stage.r830-short.has74-st830 .dock830{display:none!important}
+ #stage.r830-short #screen>div>div.has74-dock830.has74-st830{grid-template-rows:minmax(0,1fr) 0px!important}
+ #screen .j733.has74-st830{padding:0;gap:0;flex:none;height:auto}
  #screen .j733>.st830{flex:none;height:auto}
  .st830{position:relative;padding:0!important;overflow:hidden;background:#0b0d12!important;color:#f2f2f4;display:flex;flex-direction:column;gap:0;min-width:0;max-width:100%;width:100%;flex:none;height:auto}
- #screen .j733:has(>.st830),#screen div:has(>.j733>.st830){min-width:0!important;max-width:100%!important;width:100%}
+ #screen .j733.has74-st830,#screen div.has74-st830{min-width:0!important;max-width:100%!important;width:100%}
  .st830-head{display:flex;width:100%;max-width:100%;align-items:center;gap:10px;flex:none;min-height:52px;padding:4px 10px;background:#0b0d12;color:#f2f2f4;min-width:0}
  .st830-back{flex:none;height:46px;min-width:118px;padding:0 16px;border-radius:12px;background:#1c212b;color:#f2f2f4;font:600 16px Inter,system-ui,sans-serif;border:1px solid #ffffff2a;display:flex;align-items:center;justify-content:center}
  #stage.r830-compact .st830-back{min-width:104px;height:42px;font-size:15px}
@@ -532,9 +532,9 @@
  #stage.r830-short .st830 .st830-grid{height:calc(var(--lh830,540px) - 152px);flex:none}
  /* Écran bas : neutraliser les anciennes règles plein écran de l'index
     (height:100% sur .j733/.st738) qui écrasaient le panneau remonté. */
- #stage.r830-short #screen .j733:has(>.st830){height:auto;max-height:none}
+ #stage.r830-short #screen .j733.has74-st830{height:auto;max-height:none}
  #stage.r830-short #screen .j733>.st830{height:auto;max-height:none}
- #stage.r830-short #screen div:has(>.j733>.st830){height:auto;min-height:0}
+ #stage.r830-short #screen div.has74-st830{height:auto;min-height:0}
  .st830-grid>*{min-width:0;min-height:0}
  .st830 .st738-mapwrap{height:100%;min-height:0}
  .st830 .st738-map{height:100%!important;min-height:0}
@@ -562,9 +562,9 @@
  .st830-src{flex:none;margin:0;padding:6px 12px 8px;font-size:12px;color:#8b94a3;background:#0b0d12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;width:100%}
  #stage.r830-short .st830-src{display:none}
  #stage.r830-short .st830-head{min-height:44px}
- .st830-logo{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;aspect-ratio:1/1;background:#fff;border-radius:8px;padding:0;overflow:hidden;vertical-align:middle;box-shadow:inset 0 0 0 1px #0002}
+ .st830-logo{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;height:44px;background:#fff;border-radius:8px;padding:0;overflow:hidden;vertical-align:middle;box-shadow:inset 0 0 0 1px #0002}
  /* Initiales TOUJOURS dessous, sur la couleur de la marque : la case n'est jamais blanche. */
- .st830-logo-fb{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;letter-spacing:.4px;line-height:1}
+ .st830-logo-fb{position:absolute;top:0;right:0;bottom:0;left:0;z-index:1;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;letter-spacing:.4px;line-height:1}
  /* Logo réduit à ~82 % du carré, blanc autour, contain strict : le logo entier et ses
     écritures restent visibles, jamais coupés. Les !important et le sélecteur Leaflet sont
     indispensables sur la carte : leaflet.css impose width:auto + max-width:none !important
@@ -584,7 +584,7 @@
  .st738-bub.st830-bub:after{border-top-color:var(--c)}
  .st738-bub.st830-bub.on{background:var(--c);outline:3px solid #1a73e8;outline-offset:1px}
  .st738-bub.st830-bub .st830-logo{display:flex;margin:0 auto;width:48px!important;height:48px!important;border-radius:7px}
- .st830-drawer{position:absolute;top:0;left:0;bottom:0;z-index:1400;width:min(430px,94%);background:#11151d;color:#f2f2f4;border-right:1px solid #ffffff2a;box-shadow:12px 0 32px #000a;padding:18px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;animation:st830in .18s ease-out}
+ .st830-drawer{position:absolute;top:0;left:0;bottom:0;z-index:1400;width:430px;max-width:94%;background:#11151d;color:#f2f2f4;border-right:1px solid #ffffff2a;box-shadow:12px 0 32px #000a;padding:18px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;animation:st830in .18s ease-out}
  @keyframes st830in{from{transform:translateX(-40px);opacity:.4}to{transform:none;opacity:1}}
  @media (prefers-reduced-motion:reduce){.st830-drawer{animation:none}}
  .st830-drawer-h{display:flex;align-items:center;justify-content:space-between}

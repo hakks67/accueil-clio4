@@ -264,7 +264,7 @@
   }
   function settingsTraffic(p) {
     const key = tomtomKey();
-    return `<p style="line-height:1.5">Aucune clé TomTom n'est fournie avec Accueil Clio. Crée ta clé gratuite sur developer.tomtom.com, puis colle-la ci-dessous : elle reste enregistrée uniquement sur cet appareil. Sans clé, la circulation, les adresses et les limitations TomTom sont inactives, et le reste de l'application fonctionne normalement.</p>` +
+    return `<p style="line-height:1.5">Aucune clé TomTom n'est fournie avec Lanceur Hakan. Crée ta clé gratuite sur developer.tomtom.com, puis colle-la ci-dessous : elle reste enregistrée uniquement sur cet appareil. Sans clé, la circulation, les adresses et les limitations TomTom sont inactives, et le reste de l'application fonctionne normalement.</p>` +
     setRow(p, 'Clé TomTom', key ? 'Clé personnelle enregistrée sur cet appareil.' : 'Aucune clé : circulation et adresses TomTom inactives.', `<span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input id="tomtom740" type="password" autocomplete="off" spellcheck="false" aria-label="Clé API TomTom" value="${esc(key)}" placeholder="colle ta clé ici" style="width:330px;height:40px;border-radius:10px;padding:0 10px;font-size:14px;background:${p.card2};color:inherit;border:1px solid ${p.mut}55">${chipBtn(p, 'v740:tomtomSave', 'Enregistrer', true)}${chipBtn(p, 'v740:tomtomTest', 'Tester la clé')}</span>`) +
     setRow(p, 'Message « Bouchon devant toi »', 'Quand tu roules, la vitesse est vérifiée à 2 km et 5 km devant toi toutes les 2 minutes. Si elle est moitié moins rapide que d’habitude, un message apparaît dans le widget.', onoff(p, 'v740:traffic', store.get('traffic740', true) !== false)) +
     setRow(p, 'Couleurs de circulation sur les cartes', 'Routes en vert, orange ou rouge selon la circulation, sur la carte de l’accueil, des trajets et des stations.', onoff(p, 'v740:trafficMap', store.get('trafficMap740', true) !== false)) + (
@@ -287,12 +287,12 @@
   }
   const css = document.createElement('style');
   css.textContent = `.alert740{position:absolute;left:3%;right:3%;top:27%;z-index:6;display:flex;gap:6px;align-items:stretch;pointer-events:auto}
- .alert740-main{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:#0b1a3ce6;color:#fff;border-radius:12px;padding:8px 12px;font-weight:600;font-size:clamp(13px,2.2vh,19px);text-align:left;box-shadow:0 4px 12px #0006}
+ .alert740-main{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:#0b1a3ce6;color:#fff;border-radius:12px;padding:8px 12px;font-weight:600;font-size:16px;text-align:left;box-shadow:0 4px 12px #0006}
  .alert740-ic{flex:none;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px}
  .alert740-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .alert740-x{flex:none;width:44px;border-radius:12px;background:#0b1a3ce6;color:#fff;font-size:24px;line-height:1;box-shadow:0 4px 12px #0006}
- .alert740-pop{position:absolute;inset:0;z-index:6100;display:flex;align-items:center;justify-content:center;background:#0006}
- .alert740-card{width:min(640px,90%);background:#fff;color:#1d2733;border-radius:18px;padding:18px;box-shadow:0 10px 30px #0008;display:flex;flex-direction:column;gap:12px}
+ .alert740-pop{position:absolute;top:0;right:0;bottom:0;left:0;z-index:6100;display:flex;align-items:center;justify-content:center;background:#0006}
+ .alert740-card{width:640px;max-width:90%;background:#fff;color:#1d2733;border-radius:18px;padding:18px;box-shadow:0 10px 30px #0008;display:flex;flex-direction:column;gap:12px}
  .alert740-head{display:flex;justify-content:space-between;align-items:center}.alert740-head b{color:#2b6cb0;font-size:16px}
  .alert740-head button,.alert740-foot button{background:#e4e9ef;color:#1d2733;border-radius:10px;padding:10px 16px;font-weight:600;font-size:15px}
  .alert740-boxes{display:flex;border-radius:10px;overflow:hidden;text-align:center}.alert740-box{flex:1;background:#dbe8f6;padding:10px 6px;display:flex;flex-direction:column;gap:2px}

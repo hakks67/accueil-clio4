@@ -138,8 +138,8 @@ window.roadPlace = () => Place710.roadPlace();
 }; }
 
 { const style = document.createElement('style'); style.textContent = `
-  .roadAddress722{position:absolute;left:4px;right:4px;bottom:2px;z-index:8;color:#fff;background:transparent;border:0;padding:0;text-align:center;font:600 clamp(9px,1vw,12px)/1.15 Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000,0 0 3px #000;pointer-events:none}
-  .place710{position:absolute;left:auto;right:3%;top:38%;bottom:auto;width:28%;min-height:28px;padding:4px 6px;display:flex;align-items:center;justify-content:center;background:#fff;color:#161616;border:3px solid #d4202a;outline:2px solid #fff;border-radius:4px;font:700 clamp(11px,1.2vw,17px)/1.15 Inter,sans-serif;text-align:center;overflow-wrap:anywhere;pointer-events:none;z-index:4;box-shadow:0 2px 7px #0006}
+  .roadAddress722{position:absolute;left:4px;right:4px;bottom:2px;z-index:8;color:#fff;background:transparent;border:0;padding:0;text-align:center;font:600 12px/1.15 Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000,0 0 3px #000;pointer-events:none}
+  .place710{position:absolute;left:auto;right:3%;top:38%;bottom:auto;width:28%;min-height:28px;padding:4px 6px;display:flex;align-items:center;justify-content:center;background:#fff;color:#161616;border:3px solid #d4202a;outline:2px solid #fff;border-radius:4px;font:700 15px/1.15 Inter,sans-serif;text-align:center;overflow-wrap:anywhere;pointer-events:none;z-index:4;box-shadow:0 2px 7px #0006}
   .place710::before,.place710::after{content:"";position:absolute;top:calc(100% + 3px);width:3px;height:22px;background:#d9dee6;box-shadow:0 1px 2px #0005}
   .place710::before{left:14%}.place710::after{right:14%}
   .place710.highway710{background:#1554b4;color:#fff;border:2px solid #fff;outline:3px solid #1554b4}

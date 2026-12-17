@@ -2338,18 +2338,18 @@
   css.textContent = `
  /* Une seule ligne en haut : la rangée Retour et la barre de mini-appli (‹ Route, titre,
     sous-onglets) disparaissent sur cet écran, le ‹ Retour est dans la ligne de recherche. */
- #screen:has(.am830) #retour830bar{display:none!important}
- #screen>div:has(>#retour830bar):has(.am830){grid-template-rows:auto 0px minmax(0,1fr)!important}
- #screen div:has(>.nav830-bar):has(.am830){grid-template-rows:0px minmax(0,1fr)!important}
- #screen:has(.am830) .nav830-bar{display:none!important}
- #stage:has(.am830) #retour830float{display:none!important}
+ #screen.has74-am830 #retour830bar{display:none!important}
+ #screen>div.has74-retour830bar.has74-am830{grid-template-rows:auto 0px minmax(0,1fr)!important}
+ #screen div.has74-nav830-bar.has74-am830{grid-template-rows:0px minmax(0,1fr)!important}
+ #screen.has74-am830 .nav830-bar{display:none!important}
+ #stage.has74-am830 #retour830float{display:none!important}
  /* Hauteur pleine, comme Stations : la carte et la liste prennent tout l'écran. */
- #screen>div:has(.am830){height:100%;min-height:0}
- #screen>div>div:has(.am830){height:100%;min-height:0}
- #screen div:has(>.nav830-bar):has(.am830){height:100%;min-height:0}
- #screen div:has(>.am830){height:100%;min-height:0}
- #stage.r830-short:has(.am830) .dock830{display:none!important}
- #stage.r830-short #screen>div>div:has(.dock830):has(.am830){grid-template-rows:minmax(0,1fr) 0px!important}
+ #screen>div.has74-am830{height:100%;min-height:0}
+ #screen>div>div.has74-am830{height:100%;min-height:0}
+ #screen div.has74-nav830-bar.has74-am830{height:100%;min-height:0}
+ #screen div.has74-am830{height:100%;min-height:0}
+ #stage.r830-short.has74-am830 .dock830{display:none!important}
+ #stage.r830-short #screen>div>div.has74-dock830.has74-am830{grid-template-rows:minmax(0,1fr) 0px!important}
  .am830{position:relative;flex:none;height:auto;min-height:0;display:flex;flex-direction:column;gap:8px;color:var(--am-txt);min-width:0;max-width:100%}
  .am830-head{display:flex;align-items:center;gap:10px;flex:none;min-height:52px;min-width:0}
  .am830-back{flex:none;height:46px;min-width:118px;padding:0 16px;border-radius:12px;background:var(--am-card2);color:var(--am-txt);font:600 16px Inter,system-ui,sans-serif;border:1px solid #ffffff2a;display:flex;align-items:center;justify-content:center}
@@ -2382,7 +2382,7 @@
  #stage.r830-narrow .am830-grid{grid-template-columns:minmax(0,1.55fr) minmax(225px,1fr)}
  #stage.r830-short .am830-grid{height:calc(var(--lh830,540px) - 152px)}
  .am830-mapwrap{position:relative;min-width:0;min-height:0;height:100%;width:100%;border-radius:16px;overflow:hidden;background:#1b2430}
- .am830-map{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+ .am830-map{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;touch-action:none}
  .am830-map .leaflet-container{width:100%;height:100%}
  .am830-maperr{padding:22px;font-size:16px;line-height:1.5;color:#dbe2ec}
  .am830-me{display:none}
@@ -2436,7 +2436,7 @@
  .am830-fiche-btns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
  .am830-yaller{width:100%;min-height:60px;border-radius:14px;background:#1e9e4a;color:#fff;font-size:19px;font-weight:800;margin-top:6px}
  .am830-gpsnote{display:block;font-size:12.5px;color:var(--am-mut);margin-top:7px;line-height:1.4}
- .am830-drawer{position:absolute;top:0;left:0;bottom:0;z-index:1400;width:min(430px,94%);background:#11151d;color:#f2f2f4;border-right:1px solid #ffffff2a;box-shadow:12px 0 32px #000a;padding:18px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;animation:am830in .18s ease-out}
+ .am830-drawer{position:absolute;top:0;left:0;bottom:0;z-index:1400;width:430px;max-width:94%;background:#11151d;color:#f2f2f4;border-right:1px solid #ffffff2a;box-shadow:12px 0 32px #000a;padding:18px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;animation:am830in .18s ease-out}
  @keyframes am830in{from{transform:translateX(-40px);opacity:.4}to{transform:none;opacity:1}}
  @media (prefers-reduced-motion:reduce){.am830-drawer{animation:none}}
  .am830-drawer>*{flex:none}
@@ -2521,7 +2521,7 @@
  .am830-fiche-contact a{display:inline-flex;align-items:center;min-height:48px;padding:8px 14px;border-radius:12px;font-size:16px;font-weight:800;text-decoration:none}
  .am830-fiche .am830-yaller{margin-top:8px}
  .am830-qr{margin:12px 0;padding:14px;border-radius:16px;background:var(--am-card2);text-align:center}
- .am830-qrbox{background:#fff;border-radius:14px;padding:12px;width:min(260px,80%);margin:0 auto}
+ .am830-qrbox{background:#fff;border-radius:14px;padding:12px;width:260px;max-width:80%;margin:0 auto}
  .am830-qrbox svg{display:block;width:100%;height:auto}
  /* --- Comparer / étape --- */
  .am830-cmp{width:44px;height:40px;border-radius:10px;background:#ffffff1a;font-size:19px}

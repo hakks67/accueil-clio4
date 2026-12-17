@@ -134,7 +134,7 @@
     const px = (v) => v === undefined || v === null || v === '' ? null : v + ' px';
     const insetNatif = (flat, nested) => {var _n$flat;return px((_n$flat = n[flat]) !== null && _n$flat !== void 0 ? _n$flat : nIns[nested]);};
     const lignes = [
-    'DIAGNOSTIC AUTORADIO — Accueil Clio',
+    'DIAGNOSTIC AUTORADIO — Lanceur Hakan',
     'But : trouver comment enlever la barre du haut (heure…) si le plein écran immersif ne suffit pas.',
     'Aucune donnée personnelle : pas de mot de passe, pas de position, pas d\'identifiant personnel.',
     '',
@@ -216,9 +216,9 @@
       ov.id = 'diag835';
       ov.setAttribute('role', 'dialog');
       ov.setAttribute('aria-label', 'Diagnostic autoradio');
-      ov.style.cssText = 'position:fixed;inset:0;z-index:100003;display:none;background:rgba(0,0,0,.78);font-family:Inter,system-ui,sans-serif;color:#f2f2f4';
+      ov.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:100003;display:none;background:rgba(0,0,0,.78);font-family:Inter,system-ui,sans-serif;color:#f2f2f4';
       ov.innerHTML =
-      '<div style="position:absolute;inset:max(10px,env(safe-area-inset-top)) 10px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) 10px;max-width:820px;margin:0 auto;background:#14151a;border:2px solid rgba(255,255,255,.2);border-radius:20px;padding:20px;overflow-y:auto;-webkit-overflow-scrolling:touch">' +
+      '<div style="position:absolute;top:10px;right:10px;bottom:10px;left:10px;max-width:820px;margin:0 auto;background:#14151a;border:2px solid rgba(255,255,255,.2);border-radius:20px;padding:20px;overflow-y:auto;-webkit-overflow-scrolling:touch">' +
       '<button type="button" id="diag835x" aria-label="Fermer" style="position:absolute;top:12px;right:12px;width:52px;height:52px;border-radius:14px;background:#1e2027;color:#fff;font-size:24px">✕</button>' +
       '<h1 style="font-size:25px;margin:0 60px 8px 0">🩺 Diagnostic autoradio</h1>' +
       '<p style="font-size:16px;line-height:1.5;color:#d7d7de;margin:0 0 6px">Voici les informations techniques de ton poste. <b>Rien n\'est envoyé tout seul.</b> Le rapport est <b>collecté automatiquement</b>. Touche <b>Envoyer sur GitHub</b> : ton dépôt s\'ouvre avec le rapport <b>déjà rempli</b>, tu confirmes l\'envoi connecté à ton compte, et on regarde pour te dire s\'il y a une solution <b>sans root</b> depuis l\'application. Partager et Copier restent là en secours.</p>' +
@@ -245,7 +245,7 @@
       };
       document.getElementById('diag835share').onclick = async () => {
         if (safe(() => !!navigator.share, false)) {
-          const ok = await safe(async () => {await navigator.share({ title: 'Diagnostic autoradio — Accueil Clio', text: rapportActuel });return true;}, false);
+          const ok = await safe(async () => {await navigator.share({ title: 'Diagnostic autoradio — Lanceur Hakan', text: rapportActuel });return true;}, false);
           msg(ok ? '✅ Rapport partagé.' : 'Partage annulé : rien n\'a été envoyé.');
         } else {
           document.getElementById('diag835copy').click();

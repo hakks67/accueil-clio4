@@ -1442,17 +1442,17 @@
  /* Une seule ligne en haut : la rangée Retour et la barre de mini-appli
     (‹ Route, titre, sous-onglets) disparaissent sur cet écran, le
     ‹ Retour est dans la ligne du haut, comme Tram et bus. */
- #screen:has(.vy830) #retour830bar{display:none!important}
- #screen>div:has(>#retour830bar):has(.vy830){grid-template-rows:auto 0px minmax(0,1fr)!important}
- #screen div:has(>.nav830-bar):has(.vy830){grid-template-rows:0px minmax(0,1fr)!important}
- #screen:has(.vy830) .nav830-bar{display:none!important}
- #stage:has(.vy830) #retour830float{display:none!important}
- #screen>div:has(.vy830){height:100%;min-height:0}
- #screen>div>div:has(.vy830){height:100%;min-height:0}
- #screen div:has(>.nav830-bar):has(.vy830){height:100%;min-height:0}
- #screen div:has(>.vy830){height:100%;min-height:0}
- #stage.r830-short:has(.vy830) .dock830{display:none!important}
- #stage.r830-short #screen>div>div:has(.dock830):has(.vy830){grid-template-rows:minmax(0,1fr) 0px!important}
+ #screen.has74-vy830 #retour830bar{display:none!important}
+ #screen>div.has74-retour830bar.has74-vy830{grid-template-rows:auto 0px minmax(0,1fr)!important}
+ #screen div.has74-nav830-bar.has74-vy830{grid-template-rows:0px minmax(0,1fr)!important}
+ #screen.has74-vy830 .nav830-bar{display:none!important}
+ #stage.has74-vy830 #retour830float{display:none!important}
+ #screen>div.has74-vy830{height:100%;min-height:0}
+ #screen>div>div.has74-vy830{height:100%;min-height:0}
+ #screen div.has74-nav830-bar.has74-vy830{height:100%;min-height:0}
+ #screen div.has74-vy830{height:100%;min-height:0}
+ #stage.r830-short.has74-vy830 .dock830{display:none!important}
+ #stage.r830-short #screen>div>div.has74-dock830.has74-vy830{grid-template-rows:minmax(0,1fr) 0px!important}
  .vy830{position:relative;flex:none;height:auto;min-height:0;display:flex;flex-direction:column;gap:8px;color:var(--vy-txt);min-width:0;max-width:100%}
  .vy830-head{display:flex;align-items:center;gap:10px;flex:none;min-height:52px;min-width:0}
  .vy830-back{flex:none;height:46px;min-width:118px;padding:0 16px;border-radius:12px;background:var(--vy-card2);color:var(--vy-txt);font:600 16px Inter,system-ui,sans-serif;border:1px solid #ffffff2a;display:flex;align-items:center;justify-content:center}
@@ -1469,7 +1469,7 @@
  #stage.r830-narrow .vy830-grid{grid-template-columns:minmax(0,1.25fr) minmax(245px,1fr)}
  #stage.r830-short .vy830-grid{height:calc(var(--lh830,540px) - 152px)}
  .vy830-mapwrap{position:relative;min-width:0;min-height:0;height:100%;width:100%;border-radius:16px;overflow:hidden;background:#1b2430}
- .vy830-map{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+ .vy830-map{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;touch-action:none}
  .vy830-map .leaflet-container{width:100%;height:100%}
  .vy830-maperr{padding:22px;font-size:16px;line-height:1.5;color:#dbe2ec}
  .vy830-mapwrap.night .leaflet-tile-pane{filter:invert(92%) hue-rotate(185deg) brightness(.88) contrast(.92)}
@@ -1939,7 +1939,7 @@
  .vy830-searchtoggle.open{border-color:#e8c34a}
  .vy830-searchchev{flex:none;font-size:18px;font-weight:800;line-height:1;transition:transform .22s ease}
  .vy830-searchtoggle.open .vy830-searchchev{transform:rotate(180deg)}
- .vy830-drawer{position:absolute;top:0;left:0;bottom:0;z-index:1400;width:min(430px,94%);background:linear-gradient(170deg,#1a2338,#0d1322);color:#f5eeda;--vy-txt:#f5eeda;--vy-mut:#b8b09a;--vy-card2:#182136;--vy-line:#c9a22744;--vy-soft:#ffffff0d;border-right:1.5px solid #c9a22777;box-shadow:12px 0 32px #000a;padding:18px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;animation:vy830in .18s ease-out}
+ .vy830-drawer{position:absolute;top:0;left:0;bottom:0;z-index:1400;width:430px;max-width:94%;background:linear-gradient(170deg,#1a2338,#0d1322);color:#f5eeda;--vy-txt:#f5eeda;--vy-mut:#b8b09a;--vy-card2:#182136;--vy-line:#c9a22744;--vy-soft:#ffffff0d;border-right:1.5px solid #c9a22777;box-shadow:12px 0 32px #000a;padding:18px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;animation:vy830in .18s ease-out}
  .vy830-drawer>*{flex:none}
  .vy830-drawer-h{display:flex;align-items:center;justify-content:space-between}
  .vy830-drawer-h b{font-size:21px}

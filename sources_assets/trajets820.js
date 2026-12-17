@@ -100,7 +100,7 @@
  }
  async function showProfile(id) {
   const p = curP || palette(), o0 = document.getElementById('alt820'); if (o0) o0.remove();
-  const o = document.createElement('div'); o.id = 'alt820'; o.style.cssText = 'position:absolute;inset:0;z-index:75;background:#05080bf2;display:flex;flex-direction:column;gap:12px;padding:24px;color:#fff';
+  const o = document.createElement('div'); o.id = 'alt820'; o.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;z-index:75;background:#05080bf2;display:flex;flex-direction:column;gap:12px;padding:24px;color:#fff';
   o.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:24px">⛰️ Profil d’altitude</b><button data-act="tr820:altx" style="height:52px;padding:0 20px;border-radius:14px;background:#ffffff1a;color:#fff;font-size:17px;font-weight:700">✕ Fermer</button></div><div id="altb820" style="font-size:18px">Calcul des altitudes…</div>`;
   (document.getElementById('screen') || document.body).appendChild(o);
   try { const r = await altitude(id), b = document.getElementById('altb820'); if (!b) return; b.innerHTML = r ? `<div style="display:flex;gap:22px;flex-wrap:wrap;font-size:20px;margin-bottom:10px"><span>↗ Montée <b>${n0(r.up)} m</b></span><span>↘ Descente <b>${n0(r.down)} m</b></span><span>⛰️ Plus haut <b>${n0(r.max)} m</b></span><span>Plus bas <b>${n0(r.min)} m</b></span></div><div style="background:#ffffff0d;border-radius:14px;padding:10px">${profileSvg(Object.assign({}, p, { mut: '#b9c3cf' }), r)}</div><div style="font-size:13px;opacity:.7;margin-top:8px">Altitudes du terrain (Open-Meteo, maille 90 m) sur 100 points du tracé : les ponts et tunnels peuvent fausser un peu.</div>` : 'Tracé GPS trop court ou altitudes indisponibles (4G ?).'; }
@@ -134,7 +134,7 @@
  function cutPanel(id) {
   const o0 = document.getElementById('cut820'); if (o0) o0.remove(); if (!id) return; CUT.id = id;
   const P = pts(id), t = rows().find(x => x.id === id); if (!t) return;
-  const o = document.createElement('div'); o.id = 'cut820'; o.style.cssText = 'position:absolute;inset:0;z-index:75;background:#05080bf2;display:flex;flex-direction:column;gap:14px;padding:24px;color:#fff';
+  const o = document.createElement('div'); o.id = 'cut820'; o.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;z-index:75;background:#05080bf2;display:flex;flex-direction:column;gap:14px;padding:24px;color:#fff';
   const draw = () => { const k = Math.round(P.length * CUT.f / 100), q = P[Math.max(0, Math.min(P.length - 1, k))]; const box = o.querySelector('#cutb820'); if (box) box.innerHTML = `Coupure à <b>${CUT.f} %</b> du tracé${q ? ` (≈ ${q[0].toFixed(4)}, ${q[1].toFixed(4)})` : ''}. <div style="display:flex;gap:10px">${ptsSvg(P.slice(0, k + 1), 380, 220, '#5BC07A')}${ptsSvg(P.slice(k), 380, 220, '#F0A030')}</div>`; };
   o.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:24px">✂️ Couper ou recoller</b><button data-act="tr820:cutx" style="height:52px;padding:0 20px;border-radius:14px;background:#ffffff1a;color:#fff;font-size:17px;font-weight:700">✕ Fermer</button></div>
    <div style="font-size:17px">${e(place(t.from))} → ${e(place(t.to))} · ${n1(t.km)} km · ${new Date(t.start).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</div>
@@ -211,7 +211,7 @@
   const km = {}; monthRows(y, m - 1).forEach(t => { const d = new Date(t.start).getDate(); km[d] = (km[d] || 0) + (+t.km || 0); }); const mx = Math.max(1, ...Object.values(km));
   const prev = ym(new Date(y, m - 2, 1)), next = ym(new Date(y, m, 1));
   return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">${chipBtn(p, 'tr820:cal:' + prev, '‹')}<b style="font-size:18px">${MOIS[m - 1]} ${y} · ${n0(Object.values(km).reduce((a, b) => a + b, 0))} km</b>${chipBtn(p, 'tr820:cal:' + next, '›')}</div>
-   <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(d => `<div style="text-align:center;font-size:13px;color:${p.mut}">${d}</div>`).join('')}${'<div></div>'.repeat(off)}${[...Array(nd)].map((_, i) => { const v = km[i + 1] || 0, a = v ? .25 + .75 * v / mx : 0; return `<div title="${n0(v)} km" style="aspect-ratio:1.3;border-radius:8px;background:${v ? `rgba(224,49,43,${a.toFixed(2)})` : p.card2};display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px"><b>${i + 1}</b>${v ? `<span style="font-size:11px">${n0(v)}</span>` : ''}</div>`; }).join('')}</div>`;
+   <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(d => `<div style="text-align:center;font-size:13px;color:${p.mut}">${d}</div>`).join('')}${'<div></div>'.repeat(off)}${[...Array(nd)].map((_, i) => { const v = km[i + 1] || 0, a = v ? .25 + .75 * v / mx : 0; return `<div title="${n0(v)} km" style="height:36px;border-radius:8px;background:${v ? `rgba(224,49,43,${a.toFixed(2)})` : p.card2};display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px"><b>${i + 1}</b>${v ? `<span style="font-size:11px">${n0(v)}</span>` : ''}</div>`; }).join('')}</div>`;
  }
 
  // ======================= 434. Villes les plus visitées =======================

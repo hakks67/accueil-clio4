@@ -173,7 +173,7 @@
   const L = arApps(), k = L[menu]; if (!k) { menu = null; return ''; }
   const [, nm] = window.arTile(k, 40, p), isApp = k.indexOf('a:') === 0;
   const it = (a, ic, t, red) => `<button data-act="ar811:m:${a}" style="display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:0 16px;border-radius:10px;text-align:left;font-size:17px;font-weight:600;color:${red ? '#FF6B61' : p.txt}">${svg(SVG[ic], 22)}${t}</button>`;
-  return `<div data-noswipe style="position:absolute;inset:0;z-index:6000;background:#0008;display:flex;align-items:center;justify-content:center" data-act="ar811:m:close">
+  return `<div data-noswipe style="position:absolute;top:0;right:0;bottom:0;left:0;z-index:6000;background:#0008;display:flex;align-items:center;justify-content:center" data-act="ar811:m:close">
    <div data-noswipe data-act="arapp:noop" onclick="event.stopPropagation()" style="width:340px;padding:8px;border-radius:16px;font-family:Inter,system-ui,sans-serif;background:${p.light ? '#fff' : '#202127'};box-shadow:inset 0 0 0 1px #FFFFFF18,0 20px 50px #000b">
     <div style="padding:10px 16px;color:${p.mut};font-size:14px">${esc(nm)}</div>
     ${isApp ? it('cadre', 'open', 'Ouvrir dans le cadre GPS') + it('full', 'full', 'Plein écran') : it('run', 'full', 'Ouvrir')}
@@ -223,7 +223,7 @@
  }
  function searchHtml(p) {
   if (!srch) return '';
-  return `<div data-noswipe data-search811 style="position:absolute;inset:0;z-index:6100;background:${p.light ? '#f2f3f6f2' : '#0B0C0Fee'};display:flex;justify-content:center;padding-top:40px;font-family:Inter,system-ui,sans-serif">
+  return `<div data-noswipe data-search811 style="position:absolute;top:0;right:0;bottom:0;left:0;z-index:6100;background:${p.light ? '#f2f3f6f2' : '#0B0C0Fee'};display:flex;justify-content:center;padding-top:40px;font-family:Inter,system-ui,sans-serif">
    <div style="width:820px;display:flex;flex-direction:column;min-height:0">
     <div style="display:flex;gap:10px"><label style="flex:1;display:flex;align-items:center;gap:12px;height:58px;padding:0 18px;border-radius:14px;background:${p.light ? '#fff' : '#202127'};box-shadow:inset 0 0 0 1px ${p.txt}22;color:${p.txt}">${svg(SVG.search, 24)}
      <input data-q811 value="${esc(srch.q)}" placeholder="Applis, pages, réglages, contacts" autocomplete="off" style="flex:1;min-width:0;height:100%;background:none;border:0;outline:0;color:${p.txt};font-size:20px"></label>

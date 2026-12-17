@@ -96,7 +96,7 @@ function fItemHtml(p, it, edit, mapState) {
   const sel = edit && fSel === it.id;
   if (it.t === 'a' || it.t === 'f') {
     const inner = it.t === 'a' ? fAppHtml(p, it.p, edit, edit ? `h2:del:${it.id}` : '') : fFolderTile(p, it, edit, edit ? `h2:del:${it.id}` : '');
-    const ov = edit ? `<div data-fdrag="${it.id}" style="position:absolute;inset:0;z-index:700;border-radius:16px;${sel ? `background:${p.acc}33;outline:3px solid ${p.acc}` : ''}"></div>` : '';
+    const ov = edit ? `<div data-fdrag="${it.id}" style="position:absolute;top:0;right:0;bottom:0;left:0;z-index:700;border-radius:16px;${sel ? `background:${p.acc}33;outline:3px solid ${p.acc}` : ''}"></div>` : '';
     return `<div data-fitem="${it.id}" class="${edit ? 'fj' : ''}" style="${pos}position:relative;min-width:0;min-height:0;display:grid;${faded}">${inner}${ov}</div>`;
   }
   const n = it.b.length, cur = Math.min(stackIdx[it.id] || 0, n - 1), id = it.b[cur], B = GBLOCKS[id];
@@ -106,7 +106,7 @@ function fItemHtml(p, it, edit, mapState) {
   if (id === 'map') { if (mapState.used) inner = `<div style="${card(p, 'display:flex;align-items:center;justify-content:center;color:' + p.mut + '')}">Une seule carte par page</div>`; else { mapState.used = true; inner = B.r(p, w6, h4); } }
   else inner = B.r(p, w6, h4);
   const dots = n > 1 ? `<div style="position:absolute;left:50%;bottom:4px;transform:translateX(-50%);display:flex;gap:6px;z-index:600">${it.b.map((_, j) => `<button data-act="h2:stk:${it.id}:${j}" aria-label="Élément ${j + 1}" style="width:${j === cur ? 18 : 8}px;height:8px;border-radius:4px;background:${j === cur ? p.acc : (p.light ? '#0004' : '#fff6')}"></button>`).join('')}</div>` : '';
-  const ov = edit ? `<div data-fdrag="${it.id}" style="position:absolute;inset:0;z-index:700;border-radius:${p.r}px;background:${sel ? '#00000059' : '#00000026'};border:${sel ? `3px solid ${p.acc}` : `2px dashed ${p.acc}`};display:flex;align-items:center;justify-content:center"><span style="background:#000c;color:#fff;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${it.b.map(fWName).join(' · ')}${n > 1 ? ' (groupe)' : ''} · <span data-fsize>${it.w}×${it.h}</span></span></div>
+  const ov = edit ? `<div data-fdrag="${it.id}" style="position:absolute;top:0;right:0;bottom:0;left:0;z-index:700;border-radius:${p.r}px;background:${sel ? '#00000059' : '#00000026'};border:${sel ? `3px solid ${p.acc}` : `2px dashed ${p.acc}`};display:flex;align-items:center;justify-content:center"><span style="background:#000c;color:#fff;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${it.b.map(fWName).join(' · ')}${n > 1 ? ' (groupe)' : ''} · <span data-fsize>${it.w}×${it.h}</span></span></div>
     <button data-act="h2:del:${it.id}" class="fdel" style="top:6px;left:6px" aria-label="Retirer">−</button><div data-fh="${it.id}" class="fhandle" aria-label="Taille"></div>` : '';
   const anim = fStackAnim && fStackAnim.id === it.id ? ` class="fslide${fStackAnim.d}"` : '';
   return `<div data-fitem="${it.id}" ${n > 1 && !edit ? `data-stack="${it.id}"` : ''} style="${pos}position:relative;min-width:0;min-height:0;display:grid;overflow:hidden;border-radius:${p.r}px;${faded}"><div${anim} style="display:grid;min-width:0;min-height:0">${inner}</div>${dots}${ov}</div>`;
@@ -141,7 +141,7 @@ editBar = function (p) {
 // fenêtres par-dessus l'accueil : ajout, dossier, question
 function fOverlays(p) {
   let h = '';
-  const panel = (inner, w = 1060) => `<div data-act="h2:pickx" data-noswipe="1" style="position:absolute;inset:0;z-index:950;background:#000000a6;display:flex;align-items:center;justify-content:center"><div data-act="h2:noop" style="width:${w}px;max-height:96%;${card(p, 'padding:16px 18px;display:flex;flex-direction:column;gap:12px')};background:${hex7(p.card)};color:${p.txt}">${inner}</div></div>`;
+  const panel = (inner, w = 1060) => `<div data-act="h2:pickx" data-noswipe="1" style="position:absolute;top:0;right:0;bottom:0;left:0;z-index:950;background:#000000a6;display:flex;align-items:center;justify-content:center"><div data-act="h2:noop" style="width:${w}px;max-height:96%;${card(p, 'padding:16px 18px;display:flex;flex-direction:column;gap:12px')};background:${hex7(p.card)};color:${p.txt}">${inner}</div></div>`;
   if (fPick) {
     const c = fCfg(); const on = appsOnScreen(c);
     const tb = (k, t) => `<button data-act="h2:ptab:${k}" style="height:42px;padding:0 16px;border-radius:10px;font-size:15px;font-weight:600;${fPickTab === k ? `background:${p.acc};color:${p.onAcc}` : `background:${p.card2};color:${p.txt}`}">${t}</button>`;
@@ -165,7 +165,7 @@ function fOverlays(p) {
       const title = fFolderEdit ? `<div style="display:flex;gap:8px;align-items:center"><input id="fName" value="${esc(it.n || 'Dossier')}" maxlength="24" style="${fld(p, 'flex:1;height:48px;font-size:18px;font-weight:600')}"><button data-act="h2:fren" style="height:48px;padding:0 16px;border-radius:10px;background:${p.acc};color:${p.onAcc};font-weight:600">Renommer</button><button data-act="h2:fclose" style="height:48px;padding:0 16px;border-radius:10px;background:${p.card2};color:${p.txt};font-weight:600">Fermer</button></div>` : `<div style="font-size:22px;font-weight:600;text-align:center">${esc(it.n || 'Dossier')}</div>`;
       const grid = `<div data-folder="${it.id}" data-noswipe="1" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:110px;gap:8px;--ics:62px;min-height:${Math.min(3, Math.ceil(list.length / 6)) * 118}px">${list.map((pk) => `<div style="display:grid">${fAppHtml(Object.assign({}, p, { ontxt: p.txt }), pk, false, fFolderEdit ? `h2:frm:${pk}` : '')}</div>`).join('')}</div>`;
       const dots = nP > 1 ? `<div style="display:flex;justify-content:center;gap:9px">${Array.from({ length: nP }, (_, i) => `<button data-act="h2:fpg:${i}" style="width:${i === fFolderPg ? 22 : 9}px;height:9px;border-radius:5px;background:${i === fFolderPg ? p.acc : '#8888'}"></button>`).join('')}</div>` : '';
-      h += `<div data-act="h2:fclose" data-noswipe="1" style="position:absolute;inset:0;z-index:950;background:#000000b3;display:flex;align-items:center;justify-content:center"><div data-act="h2:noop" style="width:820px;${card(p, 'padding:18px 22px;display:flex;flex-direction:column;gap:14px')};background:${hex7(p.card)};color:${p.txt}">${title}${grid}${dots}${fFolderEdit ? `<div style="font-size:13px;color:${p.mut}">Touche « − » pour sortir une appli du dossier.</div>` : ''}</div></div>`;
+      h += `<div data-act="h2:fclose" data-noswipe="1" style="position:absolute;top:0;right:0;bottom:0;left:0;z-index:950;background:#000000b3;display:flex;align-items:center;justify-content:center"><div data-act="h2:noop" style="width:820px;${card(p, 'padding:18px 22px;display:flex;flex-direction:column;gap:14px')};background:${hex7(p.card)};color:${p.txt}">${title}${grid}${dots}${fFolderEdit ? `<div style="font-size:13px;color:${p.mut}">Touche « − » pour sortir une appli du dossier.</div>` : ''}</div></div>`;
     }
   }
   if (fAsk) h += panel(`<div style="font-size:20px;font-weight:600">Personnaliser l'accueil ?</div><div style="font-size:15px;color:${p.mut};line-height:1.5">L'accueil passe en « écran libre » : tu places tes widgets et tes applis où tu veux, sur plusieurs pages. Ton thème garde ses couleurs. Tu peux revenir à la disposition du thème dans l'onglet Thèmes.</div><div style="display:flex;gap:10px;justify-content:flex-end"><button data-act="h2:ask:no" style="height:48px;padding:0 18px;border-radius:10px;background:${p.card2};color:${p.txt};font-weight:600">Non</button><button data-act="h2:ask:yes" style="height:48px;padding:0 18px;border-radius:10px;background:${p.acc};color:${p.onAcc};font-weight:600">Oui, personnaliser</button></div>`, 620);
@@ -367,7 +367,7 @@ function fStartGhost() {
   el.style.opacity = '.25';
 }
 function fPlaceGhost(e) {
-  const d = fDrag, st = $('stage').getBoundingClientRect(), s = st.width / 1280;
+  const d = fDrag, st = $('stage').getBoundingClientRect(), s = st.width / (window.__logical830 ? window.__logical830.w : 1280);
   if (d.ghost) { d.ghost.style.left = ((e.clientX - st.left - d.offX) / s) + 'px'; d.ghost.style.top = ((e.clientY - st.top - d.offY) / s) + 'px'; }
 }
 function fPh(m) {
@@ -472,14 +472,14 @@ function fSetupLongPress() {
     lp = { x: e.clientX, y: e.clientY, id: it ? it.dataset.fitem : null, t: setTimeout(() => { if (!lp) return; const id = lp.id; lp = null; if (press) { clearTimeout(press.timer); press = null; } swipe = null; fEnterEdit(id); }, it ? (e.target.closest('[data-act]') ? 950 : 600) : 750) };
   }, true);
   const cancel = () => { if (lp) { clearTimeout(lp.t); lp = null; } };
-  st.addEventListener('pointermove', (e) => { if (lp && Math.abs(e.clientX - lp.x) + Math.abs(e.clientY - lp.y) > 14) cancel(); }, true);
+  st.addEventListener('pointermove', (e) => { if (lp && Math.abs(e.clientX - lp.x) + Math.abs(e.clientY - lp.y) > 14 * (window.__scale830 || 1)) cancel(); }, true);
   st.addEventListener('pointerup', cancel, true);
   st.addEventListener('pointercancel', cancel, true);
   // glisser dans un dossier ouvert : pages du dossier
   let fs = null;
   st.addEventListener('pointerdown', (e) => { fs = e.target.closest('[data-folder]') ? { x: e.clientX, y: e.clientY } : null; }, true);
   st.addEventListener('pointerup', (e) => {
-    if (!fs || !fFolder) return; const s = $('stage').getBoundingClientRect().width / 1280; const dx = (e.clientX - fs.x) / s, dy = (e.clientY - fs.y) / s; fs = null;
+    if (!fs || !fFolder) return; const s = window.__scale830 || ($('stage').getBoundingClientRect().width / (window.__logical830 ? window.__logical830.w : 1280)); const dx = (e.clientX - fs.x) / s, dy = (e.clientY - fs.y) / s; fs = null;
     if (Math.abs(dx) > 60 && Math.abs(dy) < 80) { const f = fFind(fCfg(), fFolder); if (!f) return; const nP = Math.ceil(f.it.apps.length / 18); const n = Math.max(0, Math.min(nP - 1, fFolderPg + (dx < 0 ? 1 : -1))); if (n !== fFolderPg) { fFolderPg = n; render(); } }
   }, true);
 }
@@ -510,7 +510,7 @@ function gpsCard(p, opts = {}) {
   const nm = (GPS_APPS.find((x) => x[0] === gpsLastPk()) || [0, 'GPS'])[1];
   if (!gpsEmbed()) {      // juste la carte (elle suit la voiture) ; « Recentrer » n'apparaît que si on l'a déplacée au doigt
     const g = p.light ? '#FFFFFFEB' : '#0E1116E0', gt = p.light ? '#16171A' : '#F2F2F4';
-    return `<div style="position:relative;overflow:hidden;background:${p.map};${opts.bleed ? '' : card(p, `background:${p.map};`)}${opts.style || ''};min-height:0;min-width:0"><div class="mapslot" data-noswipe="1" style="position:absolute;inset:0"></div>
+    return `<div style="position:relative;overflow:hidden;background:${p.map};${opts.bleed ? '' : card(p, `background:${p.map};`)}${opts.style || ''};min-height:0;min-width:0"><div class="mapslot" data-noswipe="1" style="position:absolute;top:0;right:0;bottom:0;left:0"></div>
     <button data-act="recenter" data-show="recenter" style="position:absolute;bottom:${opts.bottom || 12}px;right:12px;z-index:500;display:none;background:${g};color:${gt};border-radius:12px;height:44px;padding:0 14px;font-size:14px;font-weight:600;box-shadow:0 2px 10px #0005">Recentrer</button></div>`;
   }
   const inner = gpsEmbed() ? `<div>Chargement de ${nm}…</div>` : `<button data-act="gps:open:${gpsLastPk()}" style="background:#1F6FD1;color:#fff;border-radius:14px;padding:14px 22px;font-size:17px;font-weight:700">Ouvrir ${nm}</button><div style="font-size:12px;opacity:.75;margin-top:10px">Changer de GPS : appui long sur « GPS » en bas, ou Paramètres → Appli GPS.</div>`;
@@ -522,7 +522,7 @@ function gpsMenuHtml(p) {
   if (!gpsMenu) return '';
   const cur = gpsLastPk();
   const row = ([pk, n]) => `<button data-act="gps:set:${pk}" style="display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 14px;border-radius:12px;background:${p.card2};color:${p.txt};font-size:17px;font-weight:600;${cur === pk ? 'outline:3px solid #1F6FD1' : ''}"><span class="fic" style="--ics:40px;background:${hashCol(pk)}">${n.charAt(0)}<img data-icon="${pk}" alt=""></span>${n}<span style="margin-left:auto">${cur === pk ? '✓' : ''}</span></button>`;
-  return `<div data-act="gps:menux" data-noswipe="1" style="position:absolute;inset:0;z-index:960;background:#00000099;display:flex;align-items:center;justify-content:center"><div data-act="h2:noop" style="width:380px;${card(p, 'padding:16px;display:flex;flex-direction:column;gap:10px')};background:${hex7(p.card)};color:${p.txt}"><b style="font-size:18px">Appli GPS</b>${GPS_APPS.map(row).join('')}<div style="font-size:13px;color:${p.mut}">${gpsEmbed() ? 'Elle se lance toute seule dans le cadre au démarrage.' : 'Elle s\'ouvre en grand quand tu touches « GPS » en bas.'}</div></div></div>`;
+  return `<div data-act="gps:menux" data-noswipe="1" style="position:absolute;top:0;right:0;bottom:0;left:0;z-index:960;background:#00000099;display:flex;align-items:center;justify-content:center"><div data-act="h2:noop" style="width:380px;${card(p, 'padding:16px;display:flex;flex-direction:column;gap:10px')};background:${hex7(p.card)};color:${p.txt}"><b style="font-size:18px">Appli GPS</b>${GPS_APPS.map(row).join('')}<div style="font-size:13px;color:${p.mut}">${gpsEmbed() ? 'Elle se lance toute seule dans le cadre au démarrage.' : 'Elle s\'ouvre en grand quand tu touches « GPS » en bas.'}</div></div></div>`;
 }
 const _fOverlays = fOverlays;
 fOverlays = function (p) { return _fOverlays(p) + gpsMenuHtml(p); };

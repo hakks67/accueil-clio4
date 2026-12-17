@@ -42,7 +42,7 @@
       b.setAttribute('role', 'status');
       host.appendChild(b);
     }
-    b.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:118px;z-index:2950;max-width:88%;min-width:min(520px,80%);background:#000e;color:#fff;border:2px solid #ffffff44;border-radius:18px;padding:14px 26px;text-align:center;pointer-events:none;font-family:Inter,system-ui,sans-serif;box-shadow:0 10px 34px #000c';
+    b.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:118px;z-index:2950;max-width:88%;min-width:520px;background:#000e;color:#fff;border:2px solid #ffffff44;border-radius:18px;padding:14px 26px;text-align:center;pointer-events:none;font-family:Inter,system-ui,sans-serif;box-shadow:0 10px 34px #000c';
     b.innerHTML = '<b style="display:block;font-size:27px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escHtml(title) + '</b>' +
       (sub ? '<span style="display:block;font-size:18px;color:#86efac;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escHtml(sub) + '</span>' : '');
     b.style.display = 'block';
