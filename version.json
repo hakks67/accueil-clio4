@@ -1,6 +1,6 @@
 {
-  "version": "1.01",
-  "apk": "https://github.com/hakks67/accueil-clio4/releases/download/v1.01/LanceurHakan_v1.01.apk",
-  "sha256": "ffec5c2f4ad406e0deedb215f3b5e8c567dab7759bbd5765e9d2980d0bd07d01",
-  "notes": "Lanceur Hakan 1.01 : correctif plein écran sur autoradio 1280x720 (WebView 74) et gros bouton Mise à jour en haut des Réglages. Dans la voiture : Réglages › bouton « Mise à jour », puis « Installer » quand Android le demande."
+  "version": "1.0.1",
+  "apk": "https://github.com/hakks67/accueil-clio4/releases/download/v1.0.1/LanceurHakan_v1.0.1.apk",
+  "sha256": "3d2a60d756a3888d1c61d8a338593fc5ce31c4e18e98386ad5b39c9be9cca38c",
+  "notes": "Version 1.0.1 Lanceur Hakan : parite totale avec la version test (Reglages deux colonnes, bouton Mise a jour en haut des Reglages, bienvenue dans la scene, micro et encadre du lieu, image YouTube Music sans lecture), correctifs WebView 74 et touches. Dans la voiture : Reglages > bouton Mise a jour, telechargement depuis les releases de hakks67/accueil-clio4, verification de l'empreinte, puis Android demande d'appuyer sur Installer."
 }
