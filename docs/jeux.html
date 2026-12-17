@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Jeux Accueil Clio</title>
+<style>
+ *{box-sizing:border-box}
+ body{margin:0;font:17px/1.45 -apple-system,system-ui,sans-serif;background:#0f1622;color:#eef2f7}
+ main{max-width:520px;margin:0 auto;padding:18px 14px 50px;display:flex;flex-direction:column;gap:14px}
+ h1{font-size:22px;margin:0}
+ .card{background:#1a2433;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+ .tabs{display:flex;gap:8px}.tabs button{flex:1}
+ button{font:inherit;border:0;border-radius:12px;padding:12px;background:#2a3648;color:#eef2f7;font-weight:700}
+ button.on{background:#e0312b;color:#fff}
+ .grid{display:flex;flex-wrap:wrap;gap:6px}.grid button{min-width:54px;padding:10px 4px}
+ .petit{font-size:13px;color:#9fb0c4}
+ input{font:inherit;padding:12px;border-radius:12px;border:0;width:100%}
+ .bar{height:10px;border-radius:5px;background:#2a3648;overflow:hidden}.bar i{display:block;height:100%;background:#e0312b}
+ [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+ <h1>Jeux de la 2008 🚗</h1>
+ <div class="card" id="nom"><label>Ton prénom<input id="n" maxlength="20" placeholder="Prénom"></label><button id="go" class="on">Jouer</button></div>
+ <div id="jeux" hidden>
+  <div class="tabs" style="flex-wrap:wrap"><button id="t1" class="on">Plaques</button><button id="t2">Villes</button><button id="t3">Panneaux</button><button id="t4">Pendu</button><button id="t5">🎵 Musique</button><button id="t6">🎛 Télécommande</button><button id="t7">📍 Le coin</button><button id="t8">📻 Radio</button><button id="t9">🎲 À deux</button><button id="t10">📝 Petit bac</button><button id="t11">🖥 Écran</button></div>
+  <div class="card" id="plaques"></div>
+  <div class="card" id="ville" hidden></div>
+  <div class="card" id="quiz" hidden></div>
+  <div class="card" id="pendu" hidden></div>
+  <div class="card" id="musique" hidden><b>Proposer une musique</b><div class="petit">Le titre s’affiche sur l’autoradio. Le conducteur choisit s’il la lance.</div><input id="song" maxlength="80" placeholder="Titre et artiste, ex. Bella - Gims"><button id="envoi" class="on">Proposer</button><div class="petit" id="mstat"></div></div>
+  <div class="card" id="tele" hidden><b>Télécommande de la musique</b><div class="petit" id="now">Morceau en cours : en attente de l’autoradio…</div>
+   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px"><button data-cmd="prev" style="font-size:26px;padding:16px 0">⏮</button><button data-cmd="toggle" style="font-size:26px;padding:16px 0" class="on">⏯</button><button data-cmd="next" style="font-size:26px;padding:16px 0">⏭</button><button data-cmd="vol-" style="font-size:20px;padding:14px 0">🔉 Moins</button><span></span><button data-cmd="vol+" style="font-size:20px;padding:14px 0">🔊 Plus</button></div>
+   <div class="petit" id="tstat" style="margin-top:10px">Le conducteur peut verrouiller la télécommande et limiter le volume.</div></div>
+  <div class="card" id="coin" hidden><b>📍 Le coin</b><div class="petit">Les lieux près de la voiture, d’après Wikipédia. Ils arrivent tout seuls pendant le trajet.</div><div id="coinList" style="margin-top:10px"></div></div>
+  <div class="card" id="radio" hidden><b>📻 Choisir la radio de la voiture</b><div class="petit">Cherche une radio et touche-la : elle se lance sur l’autoradio (si le conducteur a ouvert la télécommande).</div>
+   <select id="rcc" style="font:inherit;padding:12px;border-radius:12px"><option value="FR">🇫🇷 France</option><option value="">🌍 Monde</option><option value="MA">🇲🇦 Maroc</option><option value="DZ">🇩🇿 Algérie</option><option value="TN">🇹🇳 Tunisie</option><option value="BE">🇧🇪 Belgique</option><option value="CH">🇨🇭 Suisse</option><option value="DE">🇩🇪 Allemagne</option><option value="ES">🇪🇸 Espagne</option><option value="IT">🇮🇹 Italie</option><option value="GB">🇬🇧 Royaume-Uni</option><option value="US">🇺🇸 États-Unis</option></select>
+   <div style="display:flex;gap:8px"><input id="rq" placeholder="Nom (facultatif) : Skyrock, NRJ…"><button id="rgo" class="on">🔎</button></div><div class="petit" id="rstat"></div><div id="rlist" style="display:flex;flex-direction:column;gap:6px"></div></div>
+  <div class="card" id="duel" hidden></div>
+  <div class="card" id="bac" hidden></div>
+  <div class="card" id="ecran" hidden><b>🖥 L’écran des jeux de la voiture</b><div class="petit">Touche un bouton ici : c’est comme si tu touchais l’écran de l’autoradio. Le conducteur n’a rien à faire. En roulant, les jeux qui se jouent au doigt restent en pause sur l’écran.</div>
+   <button id="eshow" class="on" style="margin-top:10px">Afficher les jeux sur l’autoradio</button><div id="ebody" style="margin-top:12px"><div class="petit">En attente de l’autoradio…</div></div><div class="petit" id="estat" style="margin-top:8px"></div></div>
+  <p class="petit" id="etat"></p>
+ </div>
+</main>
+<script src="jeux800-data.js"></script>
+<script>
+(() => {
+ 'use strict';
+ // Départements : [numéro, nom, région].
+ const DEPS = [['01','Ain','ARA'],['02','Aisne','HDF'],['03','Allier','ARA'],['04','Alpes-de-Haute-Provence','PACA'],['05','Hautes-Alpes','PACA'],['06','Alpes-Maritimes','PACA'],['07','Ardèche','ARA'],['08','Ardennes','GE'],['09','Ariège','OCC'],['10','Aube','GE'],['11','Aude','OCC'],['12','Aveyron','OCC'],['13','Bouches-du-Rhône','PACA'],['14','Calvados','NOR'],['15','Cantal','ARA'],['16','Charente','NA'],['17','Charente-Maritime','NA'],['18','Cher','CVL'],['19','Corrèze','NA'],['2A','Corse-du-Sud','COR'],['2B','Haute-Corse','COR'],['21','Côte-d’Or','BFC'],['22','Côtes-d’Armor','BRE'],['23','Creuse','NA'],['24','Dordogne','NA'],['25','Doubs','BFC'],['26','Drôme','ARA'],['27','Eure','NOR'],['28','Eure-et-Loir','CVL'],['29','Finistère','BRE'],['30','Gard','OCC'],['31','Haute-Garonne','OCC'],['32','Gers','OCC'],['33','Gironde','NA'],['34','Hérault','OCC'],['35','Ille-et-Vilaine','BRE'],['36','Indre','CVL'],['37','Indre-et-Loire','CVL'],['38','Isère','ARA'],['39','Jura','BFC'],['40','Landes','NA'],['41','Loir-et-Cher','CVL'],['42','Loire','ARA'],['43','Haute-Loire','ARA'],['44','Loire-Atlantique','PDL'],['45','Loiret','CVL'],['46','Lot','OCC'],['47','Lot-et-Garonne','NA'],['48','Lozère','OCC'],['49','Maine-et-Loire','PDL'],['50','Manche','NOR'],['51','Marne','GE'],['52','Haute-Marne','GE'],['53','Mayenne','PDL'],['54','Meurthe-et-Moselle','GE'],['55','Meuse','GE'],['56','Morbihan','BRE'],['57','Moselle','GE'],['58','Nièvre','BFC'],['59','Nord','HDF'],['60','Oise','HDF'],['61','Orne','NOR'],['62','Pas-de-Calais','HDF'],['63','Puy-de-Dôme','ARA'],['64','Pyrénées-Atlantiques','NA'],['65','Hautes-Pyrénées','OCC'],['66','Pyrénées-Orientales','OCC'],['67','Bas-Rhin','GE'],['68','Haut-Rhin','GE'],['69','Rhône','ARA'],['70','Haute-Saône','BFC'],['71','Saône-et-Loire','BFC'],['72','Sarthe','PDL'],['73','Savoie','ARA'],['74','Haute-Savoie','ARA'],['75','Paris','IDF'],['76','Seine-Maritime','NOR'],['77','Seine-et-Marne','IDF'],['78','Yvelines','IDF'],['79','Deux-Sèvres','NA'],['80','Somme','HDF'],['81','Tarn','OCC'],['82','Tarn-et-Garonne','OCC'],['83','Var','PACA'],['84','Vaucluse','PACA'],['85','Vendée','PDL'],['86','Vienne','NA'],['87','Haute-Vienne','NA'],['88','Vosges','GE'],['89','Yonne','BFC'],['90','Territoire de Belfort','BFC'],['91','Essonne','IDF'],['92','Hauts-de-Seine','IDF'],['93','Seine-Saint-Denis','IDF'],['94','Val-de-Marne','IDF'],['95','Val-d’Oise','IDF'],['971','Guadeloupe','OM'],['972','Martinique','OM'],['973','Guyane','OM'],['974','La Réunion','OM'],['976','Mayotte','OM']];
+ const REGIONS = { GE: 'Grand Est', HDF: 'Hauts-de-France', IDF: 'Île-de-France', NOR: 'Normandie', BRE: 'Bretagne', PDL: 'Pays de la Loire', CVL: 'Centre-Val de Loire', BFC: 'Bourgogne-Franche-Comté', ARA: 'Auvergne-Rhône-Alpes', NA: 'Nouvelle-Aquitaine', OCC: 'Occitanie', PACA: 'Provence-Alpes-Côte d’Azur', COR: 'Corse', OM: 'Outre-mer' };
+ // Villes d'Europe : [ville, pays, indice 1, indice 2, indice 3].
+ const CITIES = [['Paris','France','Capitale au bord de la Seine','Une tour de fer de 330 m','Le Louvre'],['Rome','Italie','Ville aux sept collines','Le Colisée','Fontaine de Trevi'],['Londres','Royaume-Uni','Traversée par la Tamise','Big Ben','Bus rouges à deux étages'],['Berlin','Allemagne','Un mur la coupait en deux','Porte de Brandebourg','Capitale fédérale'],['Madrid','Espagne','Au centre du pays','Musée du Prado','Le Real joue au Bernabéu'],['Barcelone','Espagne','Au bord de la Méditerranée','La Sagrada Família','Gaudí'],['Amsterdam','Pays-Bas','Des canaux partout','Vélos par milliers','Maison d’Anne Frank'],['Bruxelles','Belgique','Siège de l’Union européenne','L’Atomium','Manneken-Pis'],['Lisbonne','Portugal','Sur le Tage','Tramway jaune n° 28','Pastéis de nata'],['Vienne','Autriche','Sur le Danube','Valses et Mozart','Palais de Schönbrunn'],['Prague','Tchéquie','La ville aux cent clochers','Pont Charles','Horloge astronomique'],['Venise','Italie','Pas de voitures','Gondoles','Place Saint-Marc'],['Athènes','Grèce','Berceau de la démocratie','L’Acropole','Le Parthénon'],['Dublin','Irlande','Sur la Liffey','Trèfle vert','Une bière noire célèbre'],['Copenhague','Danemark','La Petite Sirène','Tivoli','Capitale nordique des vélos'],['Stockholm','Suède','Bâtie sur 14 îles','Remise des prix Nobel','Musée Vasa'],['Budapest','Hongrie','Deux villes réunies par le Danube','Parlement au bord de l’eau','Bains thermaux'],['Strasbourg','France','Siège du Parlement européen','Cathédrale de grès rose','Marché de Noël'],['Marseille','France','Le Vieux-Port','Notre-Dame-de-la-Garde','La bouillabaisse'],['Lyon','France','Rhône et Saône','Fête des Lumières','Bouchons et quenelles'],['Bordeaux','France','Port de la Lune','Le miroir d’eau','Capitale du vin'],['Nice','France','Promenade des Anglais','Baie des Anges','Carnaval'],['Genève','Suisse','Au bout d’un grand lac','Jet d’eau de 140 m','Siège de nombreuses organisations'],['Munich','Allemagne','Capitale de la Bavière','Oktoberfest','BMW'],['Milan','Italie','Capitale de la mode','Le Duomo','La Scala'],['Florence','Italie','Berceau de la Renaissance','Le Ponte Vecchio','Le David de Michel-Ange'],['Édimbourg','Royaume-Uni','Capitale de l’Écosse','Château sur un volcan','Festival d’été'],['Cracovie','Pologne','Ancienne capitale royale','Château du Wawel','Grande place du marché'],['Séville','Espagne','Flamenco','La Giralda','Orangers dans les rues'],['Luxembourg','Luxembourg','Capitale d’un grand-duché','Casemates du Bock','Une des plus riches d’Europe']];
+ const topic = (location.hash.match(/t=(a08j-[0-9a-f]{8,40})/) || [])[1] || '';
+ const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+ const ls = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+ let name = ls('j751n', ''), found = ls('j751f', []), city = ls('j751c', 0), cur = null;
+ $('n').value = name;
+ let timer = 0;
+ function send() { clearTimeout(timer); timer = setTimeout(() => { if (!topic) { $('etat').textContent = 'QR incomplet : rescanne le QR de l’autoradio.'; return; } fetch('https://ntfy.sh/' + topic, { method: 'POST', body: JSON.stringify({ name, found, city }) }).then(r => { $('etat').textContent = r.ok ? 'Score envoyé à l’autoradio ✓' : 'Envoi impossible, on réessaie au prochain point.'; }).catch(() => { $('etat').textContent = 'Pas de réseau : le score partira au prochain point.'; }); }, 800); }
+ function plaques() {
+  const n = found.length;
+  $('plaques').innerHTML = `<b>${n} / ${DEPS.length} départements</b><div class="bar"><i style="width:${Math.round(n / DEPS.length * 100)}%"></i></div><div class="petit">Touche le numéro que tu vois sur une plaque.</div>` + Object.keys(REGIONS).map(g => `<div class="petit">${REGIONS[g]}</div><div class="grid">${DEPS.filter(d => d[2] === g).map(d => `<button data-d="${d[0]}" class="${found.includes(d[0]) ? 'on' : ''}" title="${esc(d[1])}">${d[0]}</button>`).join('')}</div>`).join('');
+ }
+ $('plaques').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; const k = b.dataset.d; found = found.includes(k) ? found.filter(x => x !== k) : found.concat(k); save('j751f', found); plaques(); send(); });
+ function nouvelle() { const i = Math.floor(Math.random() * CITIES.length), o = CITIES.map((c, k) => k).filter(k => k !== i).sort(() => Math.random() - .5).slice(0, 3); cur = { i, clue: 1, ch: [i, ...o].sort(() => Math.random() - .5), pick: null }; ville(); }
+ function ville() {
+  const C = CITIES[cur.i], done = cur.pick != null;
+  $('ville').innerHTML = `<b>Score : ${city}</b>` + [C[2], C[3], C[4]].slice(0, cur.clue).map((t, k) => `<div>Indice ${k + 1} : <b>${esc(t)}</b></div>`).join('') + (!done && cur.clue < 3 ? '<button id="ind">Un autre indice</button>' : '') + `<div class="grid">${cur.ch.map(k => `<button data-v="${k}" style="flex:1 1 45%;${done ? (k === cur.i ? 'background:#2f9e44' : k === cur.pick ? 'background:#c62828' : '') : ''}">${esc(CITIES[k][0])}</button>`).join('')}</div>` + (done ? `<div>${cur.pick === cur.i ? '✓ Bravo !' : '✗ C’était ' + esc(C[0])}</div><button id="suiv" class="on">Ville suivante</button>` : '');
+ }
+ $('ville').addEventListener('click', e => { if (e.target.id === 'ind') { cur.clue++; ville(); return; } if (e.target.id === 'suiv') { nouvelle(); return; } const b = e.target.closest('[data-v]'); if (!b || cur.pick != null) return; cur.pick = +b.dataset.v; if (cur.pick === cur.i) { city += 4 - cur.clue; save('j751c', city); send(); } ville(); });
+ // 8.00 : quiz des panneaux, pendu, musique (données communes avec l'autoradio : jeux800-data.js)
+ const J = window.Jeux800, mix = a => a.map(x => [Math.random(), x]).sort((m, n) => m[0] - n[0]).map(x => x[1]);
+ let Q = null, P = null;
+ function quiz() {
+  if (!J) { $('quiz').textContent = 'Jeu indisponible (fichier manquant).'; return; }
+  if (!Q || Q.i >= 10 && Q.restart) Q = { ids: mix(J.SIGNS.map(s => s[0])).slice(0, 10), i: 0, score: 0, pick: null, opts: null };
+  if (Q.i >= 10) { const best = Math.max(ls('q800b', 0), Q.score); save('q800b', best); $('quiz').innerHTML = `<b style="font-size:24px">${Q.score} / 10</b><div class="petit">Record : ${best} / 10</div><button id="qre" class="on">Rejouer</button>`; return; }
+  const s = J.SIGNS.find(x => x[0] === Q.ids[Q.i]); if (!Q.opts) Q.opts = mix([s[2], ...s[3]]); const done = Q.pick != null;
+  $('quiz').innerHTML = `<b>Question ${Q.i + 1} / 10 · score ${Q.score}</b><div style="display:flex;justify-content:center">${J.sign(s[0], 150)}</div>` + Q.opts.map((o, k) => `<button data-q="${k}" style="text-align:left;${done ? (o === s[2] ? 'background:#2f9e44' : k === Q.pick ? 'background:#c62828' : '') : ''}">${esc(o)}</button>`).join('') + (done ? `<div class="petit">💡 ${esc(s[4])}</div><button id="qn" class="on">${Q.i < 9 ? 'Suivante' : 'Voir le score'}</button>` : '');
+ }
+ $('quiz').addEventListener('click', e => { if (e.target.id === 'qn') { Q.i++; Q.pick = null; Q.opts = null; quiz(); return; } if (e.target.id === 'qre') { Q = null; quiz(); return; } const b = e.target.closest('[data-q]'); if (!b || Q.pick != null) return; Q.pick = +b.dataset.q; const s = J.SIGNS.find(x => x[0] === Q.ids[Q.i]); if (Q.opts[Q.pick] === s[2]) Q.score++; quiz(); });
+ function pendu(theme) {
+  if (!J) { $('pendu').textContent = 'Jeu indisponible (fichier manquant).'; return; }
+  if (!P || theme) { const th = theme || Object.keys(J.WORDS)[0], l = J.WORDS[th]; P = { th, w: l[Math.floor(Math.random() * l.length)], tried: [], err: 0 }; }
+  const w = J.plain(P.w), L = [...new Set(w.replace(/[^A-Z]/g, ''))], won = L.every(x => P.tried.includes(x)), lost = P.err >= J.MAX;
+  $('pendu').innerHTML = `<div class="grid">${Object.keys(J.WORDS).map(t => `<button data-t="${esc(t)}" class="${t === P.th ? 'on' : ''}" style="flex:1 1 45%">${esc(t)}</button>`).join('')}</div>`
+   + `<div class="petit">Pannes : ${J.BREAK.slice(0, P.err).join(' · ') || 'aucune'} (${P.err} / ${J.MAX})</div>`
+   + `<div style="font-size:28px;font-weight:800;letter-spacing:6px;text-align:center;word-break:break-word">${[...w].map(c => /[A-Z]/.test(c) ? (P.tried.includes(c) || lost ? c : '_') : c === ' ' ? '&nbsp;' : c).join('')}</div>`
+   + (won || lost ? `<b style="text-align:center">${won ? '🎉 Trouvé !' : '🚨 En panne ! C’était ' + esc(P.w)}</b><button id="pn" class="on">Nouveau mot</button>` : `<div class="grid">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c => `<button data-l="${c}" style="${P.tried.includes(c) ? (w.includes(c) ? 'background:#2f9e44' : 'background:#c62828;opacity:.6') : ''}">${c}</button>`).join('')}</div>`);
+ }
+ $('pendu').addEventListener('click', e => { if (e.target.id === 'pn') { pendu(P.th); return; } const t = e.target.closest('[data-t]'); if (t) { pendu(t.dataset.t); return; } const b = e.target.closest('[data-l]'); if (!b) return; const c = b.dataset.l, w = J.plain(P.w); if (P.tried.includes(c) || P.err >= J.MAX) return; P.tried.push(c); if (!w.includes(c)) P.err++; pendu(); });
+ $('envoi').onclick = () => {
+  const song = $('song').value.trim().slice(0, 80); if (!song) return;
+  if (!topic) { $('mstat').textContent = 'QR incomplet : rescanne le QR de l’autoradio.'; return; }
+  fetch('https://ntfy.sh/' + topic, { method: 'POST', body: JSON.stringify({ name, song }) }).then(r => { $('mstat').textContent = r.ok ? '✓ Proposé : ' + song : 'Envoi impossible, réessaie.'; if (r.ok) $('song').value = ''; }).catch(() => { $('mstat').textContent = 'Pas de réseau, réessaie.'; });
+ };
+ // 8.05 : télécommande et « Le coin » : la voiture publie sur la même boîte aux lettres ({from:'car'}).
+ let car = { since: Math.floor(Date.now() / 1000) - 600, seen: {}, coin: ls('j805c', []) };
+ function cmd(c) {
+  if (!topic) { $('tstat').textContent = 'QR incomplet : rescanne le QR de l’autoradio.'; return; }
+  fetch('https://ntfy.sh/' + topic, { method: 'POST', body: JSON.stringify({ name: name || 'Passager', cmd: c }) }).then(r => { $('tstat').textContent = r.ok ? '✓ Envoyé' : 'Envoi impossible, réessaie.'; }).catch(() => { $('tstat').textContent = 'Pas d’Internet sur le téléphone.'; });
+ }
+ document.querySelectorAll('[data-cmd]').forEach(b => { b.onclick = () => cmd(b.dataset.cmd); });
+ function showCoin() { $('coinList').innerHTML = car.coin.length ? car.coin.map(c => `<div style="padding:10px 0;border-top:1px solid #8883"><b>${esc(c.title)}</b>${c.dist ? ` <span class="petit">· ${c.dist < 1000 ? Math.round(c.dist) + ' m' : (c.dist / 1000).toFixed(1).replace('.', ',') + ' km'}</span>` : ''}<div style="margin-top:4px;line-height:1.45">${esc(c.text || '')}</div>${/^https:\/\/[a-z]+\.m?\.?wikipedia\.org\//.test(c.url || '') ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">Lire sur Wikipédia</a>` : ''}</div>`).join('') : '<div class="petit">Rien pour l’instant : un lieu arrive dès que la voiture passe près de quelque chose d’intéressant.</div>'; }
+ async function poll() {
+  if (!topic || document.hidden) return;
+  try {
+   const r = await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=${car.since}`); if (!r.ok) return;
+   for (const line of (await r.text()).split('\n')) {
+    let m = null; try { m = JSON.parse(line); } catch (e) { continue; }
+    if (!m || m.event !== 'message' || car.seen[m.id]) continue; car.seen[m.id] = 1; car.since = Math.max(car.since, m.time || 0);
+    let d = null; try { d = JSON.parse(m.message); } catch (e) { continue; }
+    if (!d || d.from !== 'car') continue;
+    if (d.type === 'now') { $('now').textContent = (d.title ? 'En cours : ' + d.title + (d.artist ? ' — ' + d.artist : '') + (d.playing ? '' : ' (en pause)') : 'Pas de musique en cours.') + (d.locked ? ' · 🔒 verrouillée par le conducteur' : ''); }
+    if (d.type === 'coin' && d.title && !car.coin.some(c => c.title === d.title)) { car.coin.unshift({ title: String(d.title).slice(0, 120), text: String(d.text || '').slice(0, 900), dist: +d.dist || 0, url: String(d.url || '') }); car.coin = car.coin.slice(0, 30); save('j805c', car.coin); showCoin(); }
+   }
+  } catch (e) { /* hors ligne */ }
+ }
+ setInterval(poll, 5000); showCoin();
+ // ===== 8.20 : la radio choisie par le passager (512), jeux à deux (317, 324, 503), petit bac (308) =====
+ const post = o => topic ? fetch('https://ntfy.sh/' + topic, { method: 'POST', body: JSON.stringify(Object.assign({ name: name || 'Passager' }, o)) }).then(r => r.ok).catch(() => false) : Promise.resolve(false);
+ // -- Radio : l'annuaire radio-browser.info est lu directement par le téléphone --
+ const RB = ['de1.api.radio-browser.info', 'nl1.api.radio-browser.info', 'at1.api.radio-browser.info'];
+ async function rb(path) { for (const h of RB) { try { const r = await fetch('https://' + h + path); if (r.ok) return await r.json(); } catch (e) { /* suivant */ } } return []; }
+ let RL = [];
+ async function radioSearch() {
+  const q = $('rq').value.trim(), cc = $('rcc').value; $('rstat').textContent = 'Recherche…';
+  const L = await rb('/json/stations/search?limit=40&hidebroken=true&order=clickcount&reverse=true' + (cc ? '&countrycode=' + cc : '') + (q ? '&name=' + encodeURIComponent(q) : ''));
+  RL = (Array.isArray(L) ? L : []).filter(s => /^https:\/\//.test(s.url_resolved || '') && /^(MP3|AAC|AAC\+|OGG|OPUS)$/i.test(s.codec || '') && !s.hls).map(s => ({ name: String(s.name || '').trim().slice(0, 60), url: s.url_resolved, logo: /^https:\/\//.test(s.favicon || '') ? s.favicon : '', tags: (s.tags || '').split(',').slice(0, 2).join(', '), kbps: +s.bitrate || 128 }));
+  $('rstat').textContent = RL.length ? RL.length + ' radios · touche pour la lancer sur l’autoradio' : 'Aucune radio trouvée.';
+  $('rlist').innerHTML = RL.map((r, i) => `<button data-r="${i}" style="display:flex;align-items:center;gap:10px;text-align:left;width:100%">${r.logo ? `<img src="${esc(r.logo)}" alt="" style="width:36px;height:36px;object-fit:contain;background:#fff;border-radius:8px" onerror="this.remove()">` : '📻'}<span><b>${esc(r.name)}</b><br><span class="petit">${esc(r.tags)}</span></span></button>`).join('');
+ }
+ $('rgo').onclick = radioSearch; $('rq').addEventListener('keydown', e => { if (e.key === 'Enter') radioSearch(); });
+ $('rlist').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; const r = RL[+b.dataset.r]; if (!r) return; post({ radio: r }).then(ok => { $('rstat').textContent = ok ? '✓ Demandé : ' + r.name + ' (si le conducteur a ouvert la télécommande)' : 'Envoi impossible, réessaie.'; }); });
+ // -- Jeux à deux : chaque téléphone publie l'état complet de la partie ; le plus récent gagne --
+ const me = ls('j820id', '') || Math.random().toString(36).slice(2, 10); save('j820id', me);
+ const DU = { g: '', lobby: {}, gid: '', seat: -1, opp: '', st: null, n: 0, since: Math.floor(Date.now() / 1000) - 60, seen: {}, my: null, shots: null };
+ const G2 = { p4: 'Puissance 4', dames: 'Dames', pfc: 'Pierre-feuille-ciseaux', naval: 'Bataille navale' };
+ function duelSend(o) { return post({ duel: Object.assign({ g: DU.g, id: me, gid: DU.gid }, o) }); }
+ function newState(g) {
+  if (g === 'p4') return { b: Array(42).fill(-1), turn: 0, win: -1 };
+  if (g === 'dames') { const b = Array(64).fill(null); for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if ((r + c) % 2 === 1) { if (r < 3) b[r * 8 + c] = { s: 1, k: 0 }; else if (r > 4) b[r * 8 + c] = { s: 0, k: 0 }; } return { b, turn: 0, win: -1, chain: -1 }; }
+  if (g === 'pfc') return { round: 1, picks: {}, sc: [0, 0], last: null };
+  if (g === 'naval') return { turn: 0, win: -1, hits: [[], []] };
+  return {};
+ }
+ function join(g) { DU.g = g; DU.gid = ''; DU.seat = -1; DU.st = null; DU.n = 0; DU.lobby = {}; DU.lobby[me] = Date.now(); duelSend({ op: 'join', at: Date.now() }); duel(); }
+ function pair() {   // les deux premiers arrivés jouent ensemble ; la partie porte leurs deux identifiants
+  const L = Object.entries(DU.lobby).filter(([, t]) => Date.now() - t < 10 * 60000).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+  if (DU.gid || L.length < 2 || !L.slice(0, 2).includes(me)) return;
+  DU.gid = L[0] + '-' + L[1]; DU.seat = L[0] === me ? 0 : 1; DU.st = newState(DU.g); DU.n = 0;
+  if (DU.g === 'naval') { DU.my = fleet(); DU.shots = Array(100).fill(0); }
+ }
+ function push() { DU.n++; duelSend({ op: 'state', n: DU.n, s: DU.st }); duel(); }
+ function over(w) { if (w === DU.seat) post({ duelWin: { g: DU.g, vs: DU.opp || '' } }); }
+ // Puissance 4
+ function p4win(b) { const at = (r, c) => r >= 0 && r < 6 && c >= 0 && c < 7 ? b[r * 7 + c] : -2; for (let r = 0; r < 6; r++) for (let c = 0; c < 7; c++) { const v = at(r, c); if (v < 0) continue; for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) if ([1, 2, 3].every(k => at(r + dr * k, c + dc * k) === v)) return v; } return b.every(x => x >= 0) ? 2 : -1; }
+ // Dames : pions en diagonale vers l'avant, prise en sautant ; une dame va d'une case en diagonale dans tous les sens.
+ function dMoves(b, i, s) {
+  const p = b[i]; if (!p || p.s !== s) return []; const r = i >> 3, c = i & 7, dirs = p.k ? [-1, 1] : [s === 0 ? -1 : 1], out = [];
+  for (const dr of [-1, 1]) for (const dc of [-1, 1]) {
+   const r1 = r + dr, c1 = c + dc, r2 = r + 2 * dr, c2 = c + 2 * dc;
+   if (r2 >= 0 && r2 < 8 && c2 >= 0 && c2 < 8) { const m = b[r1 * 8 + c1]; if (m && m.s !== s && !b[r2 * 8 + c2]) out.push({ to: r2 * 8 + c2, cap: r1 * 8 + c1 }); }
+   if (dirs.includes(dr) && r1 >= 0 && r1 < 8 && c1 >= 0 && c1 < 8 && !b[r1 * 8 + c1]) out.push({ to: r1 * 8 + c1, cap: -1 });
+  }
+  return out;
+ }
+ let dSel = -1;
+ // Bataille navale : flotte placée au hasard sur 10×10 (5, 4, 3, 3, 2)
+ function fleet() { const g = Array(100).fill(0); let id = 1; for (const n of [5, 4, 3, 3, 2]) { for (let t = 0; t < 500; t++) { const h = Math.random() < .5, r = Math.floor(Math.random() * (h ? 10 : 11 - n)), c = Math.floor(Math.random() * (h ? 11 - n : 10)), cells = [...Array(n)].map((_, k) => (r + (h ? 0 : k)) * 10 + c + (h ? k : 0)); if (cells.every(x => !g[x])) { cells.forEach(x => { g[x] = id; }); break; } } id++; } return g; }
+ function duel() {
+  const el = $('duel'); if (!DU.g) { el.innerHTML = `<b>Jeux à deux</b><div class="petit">Deux passagers ouvrent cette page et choisissent le même jeu. Le score arrive sur l’autoradio.</div><div class="grid">${Object.entries(G2).map(([k, l]) => `<button data-j="${k}" style="flex:1 1 45%">${l}</button>`).join('')}</div>`; return; }
+  pair();
+  const head = `<div style="display:flex;justify-content:space-between;align-items:center"><b>${G2[DU.g]}</b><button data-j="">‹ Jeux</button></div>`;
+  if (!DU.gid) { el.innerHTML = head + `<div class="petit">En attente d’un adversaire… Il doit choisir « ${G2[DU.g]} » sur son téléphone.</div>`; return; }
+  const S = DU.st, mine = DU.seat, vs = esc(DU.opp || 'adversaire');
+  if (DU.g === 'p4') {
+   const w = S.win, msg = w === 2 ? 'Match nul !' : w >= 0 ? (w === mine ? '🎉 Gagné !' : '😕 Perdu') : S.turn === mine ? 'À toi de jouer' : 'Au tour de ' + vs;
+   el.innerHTML = head + `<div>${msg} · tu as les ${mine === 0 ? '🔴' : '🟡'}</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:#1f4fb8;padding:6px;border-radius:12px">${S.b.map((v, i) => `<button data-p4="${i % 7}" style="aspect-ratio:1;border-radius:50%;padding:0;background:${v === 0 ? '#e0312b' : v === 1 ? '#f5c518' : '#0f1622'}"></button>`).join('')}</div>${w >= 0 ? '<button data-again class="on">Rejouer</button>' : ''}`; return;
+  }
+  if (DU.g === 'dames') {
+   const flip = mine === 1, idx = k => flip ? 63 - k : k, w = S.win;
+   const msg = w >= 0 ? (w === mine ? '🎉 Gagné !' : '😕 Perdu') : S.turn === mine ? (S.chain >= 0 ? 'Continue la prise !' : 'À toi : touche un pion puis sa case') : 'Au tour de ' + vs;
+   const tg = dSel >= 0 ? dMoves(S.b, dSel, mine).map(m => m.to) : [];
+   el.innerHTML = head + `<div>${msg} · tu as les ${mine === 0 ? '⚪ blancs' : '⚫ noirs'}</div><div style="display:grid;grid-template-columns:repeat(8,1fr);border-radius:8px;overflow:hidden">${[...Array(64)].map((_, k) => { const i = idx(k), r = i >> 3, c = i & 7, p = S.b[i], dark = (r + c) % 2 === 1; return `<button data-dm="${i}" style="aspect-ratio:1;border-radius:0;padding:0;font-size:22px;background:${dSel === i ? '#e0312b' : tg.includes(i) ? '#2f9e44' : dark ? '#7a5230' : '#e8d3a8'}">${p ? (p.s === 0 ? (p.k ? '♕' : '⚪') : (p.k ? '♛' : '⚫')) : ''}</button>`; }).join('')}</div>${w >= 0 ? '<button data-again class="on">Rejouer</button>' : ''}`; return;
+  }
+  if (DU.g === 'pfc') {
+   const my = S.picks[mine], his = S.picks[1 - mine], E = { p: '✊', f: '✋', c: '✌️' };
+   el.innerHTML = head + `<div style="font-size:20px">Toi ${S.sc[mine]} – ${S.sc[1 - mine]} ${vs}</div>${S.last ? `<div>Manche précédente : toi ${E[S.last[mine]]} · ${vs} ${E[S.last[1 - mine]]}</div>` : ''}<div class="petit">Manche ${S.round} : ${my ? 'tu as choisi ' + E[my] + (his ? '' : ', on attend ' + vs + '…') : 'choisis'}</div><div class="grid">${Object.entries(E).map(([k, v]) => `<button data-pf="${k}" style="flex:1;font-size:36px" ${my ? 'disabled' : ''}>${v}</button>`).join('')}</div>`; return;
+  }
+  if (DU.g === 'naval') {
+   const w = S.win, hitsOnMe = S.hits[1 - mine] || [], msg = w >= 0 ? (w === mine ? '🎉 Toute sa flotte est coulée !' : '😕 Ta flotte est coulée') : S.turn === mine ? 'À toi de tirer (grille du haut)' : vs + ' tire…';
+   const cell = (bg, t, at) => `<button ${at || ''} style="aspect-ratio:1;border-radius:3px;padding:0;font-size:12px;background:${bg}">${t || ''}</button>`;
+   el.innerHTML = head + `<div>${msg}</div><div class="petit">Ses eaux</div><div style="display:grid;grid-template-columns:repeat(10,1fr);gap:2px">${DU.shots.map((v, i) => cell(v === 2 ? '#e0312b' : v === 1 ? '#3a4a60' : '#123a6b', v === 2 ? '💥' : v === 1 ? '·' : '', `data-nv="${i}"`)).join('')}</div><div class="petit">Ta flotte</div><div style="display:grid;grid-template-columns:repeat(10,1fr);gap:2px">${DU.my.map((v, i) => cell(hitsOnMe.includes(i) ? (v ? '#e0312b' : '#3a4a60') : v ? '#8a96a8' : '#123a6b', hitsOnMe.includes(i) && v ? '💥' : '')).join('')}</div>${w >= 0 ? '<button data-again class="on">Rejouer</button>' : ''}`;
+  }
+ }
+ $('duel').addEventListener('click', e => {
+  const j = e.target.closest('[data-j]'); if (j) { if (j.dataset.j) join(j.dataset.j); else { DU.g = ''; duel(); } return; }
+  if (e.target.closest('[data-again]')) { join(DU.g); return; }
+  const S = DU.st; if (!S || !DU.gid) return; const mine = DU.seat;
+  const c4 = e.target.closest('[data-p4]');
+  if (c4 && S.turn === mine && S.win < 0) { const c = +c4.dataset.p4; for (let r = 5; r >= 0; r--) if (S.b[r * 7 + c] < 0) { S.b[r * 7 + c] = mine; S.win = p4win(S.b); S.turn = 1 - mine; push(); over(S.win); return; } return; }
+  const dm = e.target.closest('[data-dm]');
+  if (dm && S.turn === mine && S.win < 0) {
+   const i = +dm.dataset.dm, p = S.b[i];
+   if (p && p.s === mine && (S.chain < 0 || S.chain === i)) { dSel = i; duel(); return; }
+   if (dSel >= 0) { const m = dMoves(S.b, dSel, mine).find(x => x.to === i); if (!m) return; S.b[i] = S.b[dSel]; S.b[dSel] = null; if (m.cap >= 0) S.b[m.cap] = null; if ((mine === 0 && i < 8) || (mine === 1 && i > 55)) S.b[i].k = 1;
+    const again = m.cap >= 0 && dMoves(S.b, i, mine).some(x => x.cap >= 0); S.chain = again ? i : -1; dSel = again ? i : -1; if (!again) S.turn = 1 - mine;
+    const left = s => S.b.some((q, k) => q && q.s === s && dMoves(S.b, k, s).length); if (!left(1 - mine)) S.win = mine; push(); over(S.win); }
+   return;
+  }
+  const pf = e.target.closest('[data-pf]');
+  if (pf && !S.picks[mine]) { S.picks[mine] = pf.dataset.pf; resolvePfc(S); push(); return; }
+  const nv = e.target.closest('[data-nv]');
+  if (nv && S.turn === mine && S.win < 0) { const i = +nv.dataset.nv; if (DU.shots[i]) return; DU.shots[i] = 3; DU.pend = i; duelSend({ op: 'shot', i }); duel(); }
+ });
+ function resolvePfc(S) { const a = S.picks[0], b = S.picks[1]; if (!a || !b) return; const beat = { p: 'c', f: 'p', c: 'f' }; if (beat[a] === b) S.sc[0]++; else if (beat[b] === a) S.sc[1]++; S.last = { 0: a, 1: b }; S.picks = {}; S.round++; if (S.sc[DU.seat] === 3) over(DU.seat); }
+ function onDuel(d, from) {
+  if (!d || d.g !== DU.g || d.id === me) return;
+  if (d.op === 'join') { DU.lobby[d.id] = +d.at || Date.now(); DU.names = DU.names || {}; DU.names[d.id] = from; if (!DU.gid) { pair(); if (DU.gid) duelSend({ op: 'join', at: DU.lobby[me] }); } if (DU.gid && DU.gid.split('-').includes(d.id)) DU.opp = from; duel(); return; }
+  if (d.gid !== DU.gid) return; DU.opp = from;
+  if (d.op === 'state' && d.s && +d.n >= DU.n) {
+   if (DU.g === 'pfc' && DU.st) { const mine = DU.seat, keep = DU.st.picks[mine]; DU.st = d.s; if (keep && !DU.st.picks[mine] && DU.st.round === d.s.round) DU.st.picks[mine] = keep; resolvePfc(DU.st); if (keep && DU.st.picks[mine] === keep && DU.st.picks[1 - mine]) push(); }
+   else if (DU.g === 'naval') { DU.st.turn = d.s.turn; DU.st.win = d.s.win; }
+   else DU.st = d.s;
+   DU.n = Math.max(DU.n, +d.n); duel(); return;
+  }
+  if (d.op === 'shot' && DU.g === 'naval') { const i = +d.i, hit = DU.my[i] > 0; DU.st.hits[1 - DU.seat] = (DU.st.hits[1 - DU.seat] || []).concat([i]); const all = DU.my.every((v, k) => !v || DU.st.hits[1 - DU.seat].includes(k)); if (all) DU.st.win = 1 - DU.seat; if (!hit) DU.st.turn = DU.seat; duelSend({ op: 'res', i, hit, win: DU.st.win, turn: DU.st.turn }); duel(); return; }
+  if (d.op === 'res' && DU.g === 'naval') { DU.shots[+d.i] = d.hit ? 2 : 1; DU.st.win = d.win; DU.st.turn = d.turn; if (d.win === DU.seat) over(DU.seat); duel(); }
+ }
+ // -- Petit bac : l'autoradio tire la lettre et les catégories ; chacun répond ici --
+ let BAC = ls('j820bac', null);
+ function bac() {
+  const el = $('bac'); if (!BAC) { el.innerHTML = '<b>Petit bac</b><div class="petit">Le conducteur lance une manche depuis l’autoradio (Jeux › Plus de jeux › Petit bac). Elle apparaît ici toute seule.</div>'; return; }
+  const left = Math.max(0, Math.round((BAC.until - Date.now()) / 1000)), sent = BAC.sent;
+  el.innerHTML = `<b>Manche ${BAC.round} · lettre <span style="font-size:30px;color:#e0312b">${esc(BAC.letter)}</span></b><div class="petit">${sent ? '✓ Réponses envoyées' : left ? left + ' s restantes' : 'Temps écoulé : envoie vite !'}</div>` + BAC.cats.map((c, i) => `<label>${esc(c)}<input data-b="${i}" value="${esc((BAC.ans || [])[i] || '')}" ${sent ? 'disabled' : ''}></label>`).join('') + (sent ? '' : '<button id="bsend" class="on">Envoyer mes réponses</button>');
+ }
+ $('bac').addEventListener('input', e => { const i = e.target.dataset && e.target.dataset.b; if (i == null || !BAC) return; BAC.ans = BAC.ans || []; BAC.ans[+i] = e.target.value.slice(0, 40); save('j820bac', BAC); });
+ $('bac').addEventListener('click', e => { if (e.target.id !== 'bsend' || !BAC) return; post({ bac: { round: BAC.round, a: BAC.cats.map((c, i) => String((BAC.ans || [])[i] || '').trim().slice(0, 40)) } }).then(ok => { if (ok) { BAC.sent = true; save('j820bac', BAC); bac(); } }); });
+ setInterval(() => { if (BAC && !BAC.sent && !$('bac').hidden) { const s = $('bac').querySelector('.petit'); if (s) { const l = Math.max(0, Math.round((BAC.until - Date.now()) / 1000)); s.textContent = l ? l + ' s restantes' : 'Temps écoulé : envoie vite !'; } } }, 1000);
+ async function poll2() {
+  if (!topic || document.hidden) return;
+  try {
+   const r = await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=${DU.since}`); if (!r.ok) return;
+   for (const line of (await r.text()).split('\n')) {
+    let m = null; try { m = JSON.parse(line); } catch (e) { continue; }
+    if (!m || m.event !== 'message' || DU.seen[m.id]) continue; DU.seen[m.id] = 1; DU.since = Math.max(DU.since, (m.time || 0) - 2);
+    let d = null; try { d = JSON.parse(m.message); } catch (e) { continue; }
+    if (d && d.duel) onDuel(d.duel, String(d.name || 'Passager').slice(0, 20));
+    if (d && d.from === 'car' && d.type === 'bac' && d.round && (!BAC || BAC.round !== d.round || BAC.letter !== d.letter)) { BAC = { round: d.round, letter: String(d.letter).slice(0, 1), cats: (d.cats || []).slice(0, 8).map(String), until: +d.until || Date.now() + 120000, ans: [], sent: false }; save('j820bac', BAC); bac(); }
+   }
+  } catch (e) { /* hors ligne */ }
+ }
+ setInterval(poll2, 3000);
+ // ===== 8.26 : piloter l'écran des jeux de la voiture depuis le téléphone =====
+ let SCR = null, eAt = 0;
+ const eOpen = () => !$('ecran').hidden;
+ function ecran() {
+  const b = $('ebody'); if (!SCR) { b.innerHTML = '<div class="petit">En attente de l’autoradio… (ça prend quelques secondes)</div>'; return; }
+  if (SCR.off) { b.innerHTML = '<div class="petit">' + esc(SCR.title || 'L’autoradio n’est pas sur les jeux') + ' : touche « Afficher les jeux sur l’autoradio ».</div>'; return; }
+  const btns = (SCR.btns || []).slice(0, 48);
+  b.innerHTML = '<b style="font-size:20px">' + esc(SCR.title || '') + '</b>' + (SCR.paused ? '<div class="petit" style="color:#f0b070;margin-top:6px">⏸ La voiture roule : ce jeu est en pause. Choisis un jeu autorisé en roulant (quiz musique, culture, petit bac, jeux à deux…).</div>' : '')
+   + (SCR.txt ? '<div style="margin:8px 0;line-height:1.45;white-space:pre-wrap">' + esc(SCR.txt) + '</div>' : '')
+   + '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px">' + btns.map(x => '<button data-tap="' + esc(x[0]) + '" style="padding:14px 8px;' + (/^#[0-9a-f]{3,8}$/i.test(x[2] || '') ? 'background:' + x[2] + ';color:#fff' : '') + '">' + esc(x[1]) + '</button>').join('') + '</div>';
+ }
+ $('ebody').addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-tap]'); if (!t) return; const tid = Date.now().toString(36) + Math.random().toString(36).slice(2, 7); t.style.opacity = '.5'; post({ tap826: t.dataset.tap, tid }).then(ok => { $('estat').textContent = ok ? '✓ Envoyé à l’autoradio' : 'Envoi impossible, réessaie.'; }); });
+ $('eshow').onclick = () => post({ show826: 1 }).then(ok => { $('estat').textContent = ok ? '✓ Demandé : les jeux s’affichent sur l’autoradio' : 'Envoi impossible, réessaie.'; });
+ async function poll3() {
+  if (!topic || document.hidden || !eOpen()) return;
+  if (Date.now() - eAt > 60000) { eAt = Date.now(); post({ open826: 1 }); }
+  try {
+   const r = await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=${SCRsince}`); if (!r.ok) return;
+   for (const line of (await r.text()).split('\n')) {
+    let m = null; try { m = JSON.parse(line); } catch (e) { continue; }
+    if (!m || m.event !== 'message') continue; SCRsince = Math.max(SCRsince, (m.time || 0) - 1);
+    let d = null; try { d = JSON.parse(m.message); } catch (e) { continue; }
+    if (d && d.from === 'car' && d.type === 'screen826' && (!SCR || (d.at || 0) >= (SCR.at || 0))) SCR = d;
+   }
+   ecran();
+  } catch (e) { /* hors ligne */ }
+ }
+ let SCRsince = Math.floor(Date.now() / 1000) - 30;
+ setInterval(poll3, 2000);
+ const PAGES = ['plaques', 'ville', 'quiz', 'pendu', 'musique', 'tele', 'coin', 'radio', 'duel', 'bac', 'ecran'];
+ function onglet(v) { PAGES.forEach((id, k) => { $('t' + (k + 1)).classList.toggle('on', k === v); $(id).hidden = k !== v; }); if (v === 1 && !cur) nouvelle(); if (v === 2 && !Q) quiz(); if (v === 3 && !P) pendu(); if (v === 5) { cmd('hello'); poll(); } if (v === 6) poll(); if (v === 7 && !RL.length) radioSearch(); if (v === 8) duel(); if (v === 9) bac(); if (v === 10) { eAt = Date.now(); post({ open826: 1 }); ecran(); poll3(); } }
+ PAGES.forEach((id, k) => { $('t' + (k + 1)).onclick = () => onglet(k); });
+ $('go').onclick = () => { name = $('n').value.trim().slice(0, 20) || 'Passager'; save('j751n', name); $('nom').hidden = true; $('jeux').hidden = false; plaques(); send(); };
+ if (!topic) $('etat').textContent = 'Ouvre cette page en scannant le QR de l’autoradio (onglet Jeux).';
+})();
+</script>
+<p style="display:none">Accueil Clio</p>
+</body>
+</html>

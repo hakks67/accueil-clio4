@@ -1,0 +1,11 @@
+LANCEUR HAKAN — lanceur Android pour autoradio
+Renault Clio 4, 2013, 1.5 dCi 90 ch diesel — version 1.00 en préparation
+Logo : losange Renault fourni par Hakan (sources_assets/icon-lanceur-hakan.png)
+
+Dépôt : hakks67/accueil-clio4
+Pages téléphone : hakks67.github.io/accueil-clio4
+Mise à jour dans la voiture : Réglages › Système › Mises à jour › « Mise à jour »
+
+Version pas encore publiée : aucun APK Lanceur Hakan n'est encore proposé
+au téléchargement. Voir README.md pour l'état d'avancement et GITHUB.md
+pour la publication.

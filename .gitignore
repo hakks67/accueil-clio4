@@ -1,0 +1,22 @@
+# Secrets — ne jamais committer (voir docs/SECRETS.md)
+*.p12
+*.jks
+*.keystore
+*keystore*
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+*base64*.txt
+accueil-clio*.txt
+secrets/
+
+*.apk
+node_modules/
+**/work/
+__pycache__/
+!distribution/base/base-7.26.apk
+
+# captures d’essai locales
+all/

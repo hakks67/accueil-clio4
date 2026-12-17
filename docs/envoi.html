@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Envoi Accueil Clio</title>
+<style>
+ *{box-sizing:border-box}
+ body{margin:0;font:17px/1.45 -apple-system,system-ui,sans-serif;background:#eef2f7;color:#14223a}
+ main{max-width:480px;margin:0 auto;padding:24px 18px 40px;display:flex;flex-direction:column;gap:16px}
+ h1{font-size:23px;margin:4px 0 0}
+ .card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 2px 10px #0001;display:flex;flex-direction:column;gap:12px}
+ .btn{display:block;text-align:center;border-radius:14px;padding:16px;font-weight:700;font-size:18px;background:#1f6fd1;color:#fff;cursor:pointer}
+ .btn.light{background:#e4e9ef;color:#14223a}
+ .petit{font-size:13px;color:#5a6676}
+ .ok{font-size:22px;font-weight:700;color:#2f9e44;text-align:center}
+ .err{background:#fdecea;color:#a12b20;border-radius:12px;padding:12px}
+ .spin{width:46px;height:46px;border-radius:50%;border:5px solid #cfd8e3;border-top-color:#1f6fd1;margin:6px auto;animation:t 1s linear infinite}
+ @keyframes t{to{transform:rotate(360deg)}}
+ .champ{display:block;width:100%;margin-top:4px;padding:12px;border-radius:12px;border:1px solid #cfd8e3;font:inherit;font-size:20px}
+ label{font-weight:600}
+ [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+ <h1 id="titre">Envoyer à ta 2008</h1>
+ <div class="card" id="choix">
+  <p id="info" style="margin:0"></p>
+  <label class="btn" id="bPhoto">Prendre la photo<input type="file" accept="image/*" capture="environment" hidden></label>
+  <label class="btn light" id="bGalerie">Choisir une photo<input type="file" accept="image/*" hidden></label>
+  <label class="btn" id="bFichier" hidden>Choisir le fichier<input type="file" hidden></label>
+ </div>
+ <div class="card" id="theme" hidden>
+  <b style="font-size:19px">Ton thème pour la 2008</b>
+  <label>Couleur principale<input id="tAcc" type="color" value="#1f6fd1" class="champ" style="height:56px;padding:4px"></label>
+  <label><input id="tAccOn" type="checkbox" checked> Envoyer cette couleur</label>
+  <label class="btn light">Choisir une photo de fond<input id="tWall" type="file" accept="image/*" hidden></label>
+  <p class="petit" id="tWallInfo" style="margin:0">Pas de photo (le fond ne change pas).</p>
+  <b style="font-size:17px;margin-top:6px">Contacts favoris (8 au plus)</b>
+  <div class="btn light" id="tPick">Choisir dans mes contacts</div>
+  <div id="tList"></div>
+  <div style="display:flex;gap:8px"><input id="tNom" class="champ" placeholder="Nom" style="flex:1"><input id="tTel" class="champ" placeholder="Numéro" inputmode="tel" style="flex:1"></div>
+  <div class="btn light" id="tAdd">Ajouter ce contact</div>
+  <div class="btn" id="tSend">Envoyer à la voiture</div>
+ </div>
+ <div class="card" id="lecture" hidden><div class="spin"></div><p style="text-align:center;margin:0" id="lectureTxt">Lecture du ticket…</p></div>
+ <div class="card" id="verif" hidden>
+  <b style="font-size:19px">Vérifie les chiffres lus</b>
+  <p class="petit" style="margin:0" id="verifInfo">Corrige-les si besoin : ils rempliront le plein sur l’autoradio.</p>
+  <label>Date du plein<input id="vD" type="date" class="champ"></label>
+  <label>Litres<input id="vL" inputmode="decimal" class="champ"></label>
+  <label>Prix au litre (€)<input id="vP" inputmode="decimal" class="champ"></label>
+  <label>Total payé (€)<input id="vE" inputmode="decimal" class="champ"></label>
+  <label>Compteur (km, facultatif)<input id="vK" inputmode="numeric" class="champ"></label>
+  <div class="btn" id="bEnvoyer">Envoyer à la voiture</div>
+  <div class="btn light" id="bSans">Envoyer la photo seule</div>
+ </div>
+ <div class="card" id="envoi" hidden><div class="spin"></div><p style="text-align:center;margin:0">Envoi vers l’autoradio…</p></div>
+ <div class="card" id="fini" hidden><div class="ok">✓ Envoyé</div><p style="margin:0;text-align:center">L’autoradio le reçoit dans quelques secondes.</p><label class="btn light">Envoyer autre chose<input type="file" hidden id="encore"></label></div>
+ <div class="err" id="erreur" hidden></div>
+ <p class="petit">Accueil Clio · Le fichier passe par une boîte aux lettres sur Internet (ntfy.sh) dont l’adresse est un code secret propre à ce QR. Il s’efface tout seul au bout de quelques heures. Ce lien est valable 15 minutes.</p>
+</main>
+<script>
+(() => {
+ 'use strict';
+ const q = new URLSearchParams(location.hash.slice(1));
+ const topic = q.get('t') || '', kind = q.get('k') || 'ticket', until = Number(q.get('x')) || 0;
+ const $ = id => document.getElementById(id);
+ const show = (id, on) => { $(id).hidden = !on; };
+ const fail = msg => { $('erreur').textContent = msg; show('erreur', true); show('envoi', false); show('choix', true); };
+ const titres = { ticket: 'Envoyer un ticket à ta 2008', gpx: 'Envoyer un trajet GPX à ta 2008', fichier: 'Envoyer un fichier à ta 2008' };
+ $('titre').textContent = titres[kind] || titres.fichier;
+ if (!/^a08-[0-9a-f]{24}$/.test(topic)) { fail('Ce lien n’est pas valable. Sur l’autoradio, affiche un nouveau QR et scanne-le.'); show('choix', false); return; }
+ if (until && Date.now() > until) { fail('Ce QR a expiré. Sur l’autoradio, affiche un nouveau QR et scanne-le.'); show('choix', false); return; }
+ if (kind === 'ticket') $('info').textContent = 'Prends le ticket en photo, bien à plat et lisible.';
+ else { show('bPhoto', false); show('bGalerie', false); show('bFichier', true); $('info').textContent = kind === 'gpx' ? 'Choisis le fichier .gpx du trajet.' : 'Choisis le fichier à envoyer (photo, PDF, GPX, sauvegarde ou thème).'; }
+ // Photo réduite à 1600 px : plus rapide en 4G, toujours lisible.
+ function shrink(file) {
+  if (!/^image\//.test(file.type)) return Promise.resolve(file);
+  return new Promise(resolve => {
+   const url = URL.createObjectURL(file), img = new Image();
+   img.onload = () => {
+    const s = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    c.toBlob(b => resolve(b || file), 'image/jpeg', .82);
+   };
+   img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+   img.src = url;
+  });
+ }
+ // ---------- Lecture du ticket sur le téléphone (tesseract.js, chargé seulement pour un ticket) ----------
+ const num = s => { const v = parseFloat(String(s == null ? '' : s).replace(/\s/g, '').replace(',', '.')); return Number.isFinite(v) ? v : null; };
+ function parseTicket(text) {
+  const t = String(text || '').replace(/\r/g, '').replace(/(\d)[Oo](?=\d)/g, '$10').replace(/[Oo](?=[,.]\d)/g, '0');
+  let litres = null, total = null, per = null, m;
+  if ((m = t.match(/(\d{1,3}[,.]\d{2,3})\s*(?:l\b|litres?|ltr)/i))) litres = num(m[1]);
+  if (!litres && (m = t.match(/(?:volume|quantit[eé]|qt[eé]|vol\.?)\D{0,14}(\d{1,3}[,.]\d{2,3})/i))) litres = num(m[1]);
+  if ((m = t.match(/(\d[,.]\d{3})\s*(?:€|eur|e)?\s*\/\s*l/i)) || (m = t.match(/(?:prix|p\.?\s?u\.?|tarif)\D{0,18}(\d[,.]\d{3})/i))) per = num(m[1]);
+  const tot = [...t.matchAll(/(?:total|ttc|montant|à payer|a payer|net|carte|cb|eur)\D{0,20}(\d{1,4}[,.]\d{2})(?!\d)/gi)].map(x => num(x[1])).filter(x => x > 1 && x < 2000);
+  if (tot.length) total = Math.max(...tot);
+  if (!total && litres && per) total = Math.round(litres * per * 100) / 100;
+  if (!per && litres && total) per = Math.round(total / litres * 1000) / 1000;
+  if (!litres && total && per) litres = Math.round(total / per * 100) / 100;
+  // Date du ticket : 26/11/2026, 26-11-26, 26.11.2026… (jamais dans le futur, au plus 2 ans en arrière).
+  let date = null;
+  for (const d of t.matchAll(/\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2}|\d{4})\b/g)) {
+   const dd = +d[1], mm = +d[2], yy = d[3].length === 2 ? 2000 + +d[3] : +d[3];
+   if (dd < 1 || dd > 31 || mm < 1 || mm > 12) continue;
+   const iso = yy + '-' + String(mm).padStart(2, '0') + '-' + String(dd).padStart(2, '0'), ms = Date.parse(iso + 'T12:00:00');
+   if (Number.isFinite(ms) && ms <= Date.now() + 864e5 && Date.now() - ms < 730 * 864e5) { date = iso; break; }
+  }
+  return { litres, total, per, date };
+ }
+ function loadOcr() {
+  if (window.Tesseract) return Promise.resolve();
+  return new Promise((ok, ko) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; sc.onload = ok; sc.onerror = () => ko(Error('lecture indisponible')); document.head.appendChild(sc); });
+ }
+ // Gris et contraste renforcé : le texte thermique pâle se lit mieux.
+ function prepare(blob) {
+  return new Promise(resolve => {
+   const url = URL.createObjectURL(blob), img = new Image();
+   img.onload = () => { const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const g = c.getContext('2d'); g.drawImage(img, 0, 0); URL.revokeObjectURL(url);
+    try { const d = g.getImageData(0, 0, c.width, c.height), a = d.data; for (let i = 0; i < a.length; i += 4) { const y = .3 * a[i] + .59 * a[i + 1] + .11 * a[i + 2], v = Math.max(0, Math.min(255, (y - 128) * 1.6 + 140)); a[i] = a[i + 1] = a[i + 2] = v; } g.putImageData(d, 0, 0); } catch (e) {}
+    resolve(c); };
+   img.onerror = () => { URL.revokeObjectURL(url); resolve(blob); };
+   img.src = url;
+  });
+ }
+ let pending = null;
+ async function readTicket(file) {
+  show('erreur', false); show('choix', false); show('fini', false); show('lecture', true);
+  if (/\.json$/i.test(file.name || '') || file.type === 'application/json') { const txt = await file.text(); if (!/"app"\s*:\s*"(?:accueil-clio4|accueil2008)"/.test(txt.slice(0, 2048))) { fail('Ce fichier JSON ne vient pas de l’appli Accueil Clio.'); return; } return upload(wrap805(txt), 'sauvegarde.gpx'); }
+  const data = await shrink(file);
+  pending = data;
+  let v = { litres: null, total: null, per: null, date: null };
+  try {
+   $('lectureTxt').textContent = 'Lecture du ticket… (la première fois, téléchargement d’environ 15 Mo)';
+   await loadOcr();
+   const r = await Tesseract.recognize(await prepare(data), 'fra', { logger: m => { if (m && m.status === 'recognizing text') $('lectureTxt').textContent = 'Lecture du ticket… ' + Math.round((m.progress || 0) * 100) + ' %'; } });
+   v = parseTicket(r && r.data && r.data.text);
+   $('verifInfo').textContent = v.litres || v.total ? 'Corrige-les si besoin : ils rempliront le plein sur l’autoradio.' : 'Ticket difficile à lire : tape les chiffres, ou envoie la photo seule.';
+  } catch (e) { $('verifInfo').textContent = 'Lecture impossible (' + (e && e.message || e) + ') : tape les chiffres, ou envoie la photo seule.'; }
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  $('vD').value = v.date || today; $('vD').max = today;
+  $('vL').value = v.litres != null ? String(v.litres).replace('.', ',') : '';
+  $('vP').value = v.per != null ? String(v.per).replace('.', ',') : '';
+  $('vE').value = v.total != null ? String(v.total).replace('.', ',') : '';
+  show('lecture', false); show('verif', true);
+ }
+ $('bEnvoyer').addEventListener('click', () => {
+  const L = num($('vL').value), P = num($('vP').value), E = num($('vE').value), K = num($('vK').value), D = /^\d{4}-\d{2}-\d{2}$/.test($('vD').value) ? $('vD').value.replace(/-/g, '') : '';
+  const ok = x => x != null && x > 0;
+  if (ok(L) && (L > 500)) { $('verifInfo').textContent = 'Les litres semblent faux (500 maximum).'; return; }
+  if (ok(E) && E > 5000) { $('verifInfo').textContent = 'Le total semble faux.'; return; }
+  // Les chiffres voyagent dans le nom du fichier : l'autoradio les lit sans rien d'autre.
+  const tag = (ok(L) ? '_L' + L.toFixed(2) : '') + (ok(P) ? '_P' + P.toFixed(3) : '') + (ok(E) ? '_E' + E.toFixed(2) : '') + (ok(K) && K < 3000000 ? '_K' + Math.round(K) : '') + (D ? '_D' + D : '');
+  show('verif', false); upload(pending, 'ticket' + tag + '.jpg');
+ });
+ $('bSans').addEventListener('click', () => { show('verif', false); upload(pending, 'ticket.jpg'); });
+ async function send(file) {
+  if (!file) return;
+  if (file.size > 15 * 1024 * 1024) { fail('Fichier trop gros (15 Mo maximum).'); return; }
+  if (kind === 'ticket' && /^image\//.test(file.type)) { readTicket(file); return; }
+  show('erreur', false); show('choix', false); show('fini', false); show('envoi', true);
+  const data = await shrink(file);
+  const name = /^image\//.test(file.type) ? (kind === 'ticket' ? 'ticket.jpg' : 'photo.jpg') : (file.name || 'fichier');
+  return upload(data, name);
+ }
+ async function upload(data, name) {
+  show('erreur', false); show('choix', false); show('fini', false); show('envoi', true);
+  // Corps en « text/plain » : envoi simple, sans demande préalable du navigateur.
+  const body = new Blob([data], { type: 'text/plain' });
+  try {
+   const r = await fetch('https://ntfy.sh/' + topic + '?filename=' + encodeURIComponent(name) + '&title=accueil2008', { method: 'POST', body });
+   if (!r.ok) throw Error('réponse ' + r.status);
+   show('envoi', false); show('fini', true);
+  } catch (e) {
+   if (navigator.onLine === false) { fail('Pas d’Internet sur le téléphone : réessaie.'); return; }
+   // Envoi parti mais réponse illisible : l'autoradio l'a sans doute reçu.
+   show('envoi', false); show('fini', true);
+   $('fini').querySelector('p').textContent = 'Envoi terminé : vérifie sur l’autoradio que le fichier est bien arrivé.';
+  }
+ }
+ // 8.05 : le serveur de l'autoradio accepte photo, PDF et GPX : un fichier JSON de l'appli voyage emballé dans un GPX.
+ const wrap805 = txt => '<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="accueil2008"><!--A08JSON:' + btoa(unescape(encodeURIComponent(txt))) + '--></gpx>';
+ // 8.05 : thème, fond et contacts favoris → un petit fichier JSON pour l'autoradio.
+ if (kind === 'theme') {
+  $('titre').textContent = 'Thème et contacts pour ta 2008'; show('choix', false); show('theme', true);
+  const T = { wall: '', contacts: [] };
+  const list = () => { $('tList').innerHTML = T.contacts.map((c, i) => `<p style="margin:6px 0;display:flex;justify-content:space-between;gap:8px"><span><b>${c.name.replace(/[<>&]/g, '')}</b> · ${c.tel.replace(/[<>&]/g, '')}</span><a href="#" data-i="${i}">retirer</a></p>`).join(''); $('tList').querySelectorAll('a').forEach(a => a.onclick = e => { e.preventDefault(); T.contacts.splice(+a.dataset.i, 1); list(); }); };
+  const add = (name, tel) => { name = String(name || '').trim().slice(0, 40); tel = String(tel || '').replace(/[^\d+]/g, ''); if (!name || tel.length < 4 || T.contacts.length >= 8) return false; T.contacts.push({ name, tel }); list(); return true; };
+  if (!('contacts' in navigator && navigator.contacts && navigator.contacts.select)) $('tPick').hidden = true;
+  $('tPick').onclick = async () => { try { const r = await navigator.contacts.select(['name', 'tel'], { multiple: true }); r.forEach(c => add((c.name || [])[0], (c.tel || [])[0])); } catch (e) {} };
+  $('tAdd').onclick = () => { if (add($('tNom').value, $('tTel').value)) { $('tNom').value = ''; $('tTel').value = ''; } };
+  $('tWall').addEventListener('change', () => { const f = $('tWall').files && $('tWall').files[0]; if (!f) return; const url = URL.createObjectURL(f), img = new Image(); img.onload = () => { const k = Math.min(1, 1280 / img.naturalWidth, 1280 / img.naturalHeight), c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); T.wall = c.toDataURL('image/jpeg', .82); $('tWallInfo').textContent = '✓ Photo prête (' + Math.round(T.wall.length / 1365) + ' Ko).'; }; img.src = url; $('tWall').value = ''; });
+  $('tSend').onclick = () => { const o = { app: 'accueil2008', type: 'theme805', acc: $('tAccOn').checked ? $('tAcc').value : '', contacts: T.contacts, wall: T.wall }; show('theme', false); upload(wrap805(JSON.stringify(o)), 'theme.gpx'); };
+ }
+ for (const input of document.querySelectorAll('input[type=file]')) input.addEventListener('change', () => { send(input.files && input.files[0]); input.value = ''; });
+})();
+</script>
+</body>
+</html>

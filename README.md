@@ -1,0 +1,60 @@
+# Lanceur Hakan
+
+**Lanceur Android pour autoradio · Version 1.00 en préparation · Renault Clio 4, 2013, 1.5 dCi 90 ch diesel**
+
+Lanceur Hakan (anciennement « Accueil Clio » en préparation, logo Renault fourni par Hakan : `sources_assets/icon-lanceur-hakan.png`, `logo-renault.png`, `logo-renault-blanc.png`) est l'adaptation, pour la Clio 4 de Hakan et son autoradio
+Android, d'un lanceur repris avec l'accord de son auteur d'origine. Le dépôt
+de référence est `hakks67/accueil-clio4` ; les mises à jour, les pages
+téléphone (QR) et les rapports de diagnostic pointent vers ce dépôt et vers
+`hakks67.github.io/accueil-clio4`.
+
+**État actuel : version 1.00 pas encore publiée.** Aucun APK Lanceur Hakan
+n'est encore proposé au téléchargement, et `version.json` n'annonce aucun
+lien. L'adaptation se fait par étapes : indépendance vis-à-vis du dépôt
+d'origine (faite), clés et secrets propres à Hakan, adaptation du contenu
+à la Clio, puis publication et tests.
+
+Point connu : l'application d'origine installée sur l'autoradio de Hakan
+(plateforme spm8666, Android 10 réel, MCU G6-TS, boîtier CAN RN) se ferme
+toute seule. La cause n'est pas encore déterminée ; plusieurs fonctions
+d'origine visent le firmware QF d'un autre autoradio et devront être
+vérifiées une par une sur ce poste.
+
+Limites techniques assumées :
+
+- L'identifiant de paquet Android interne reste `fr.gtline.accueil2008` :
+  le changer casserait la chaîne de construction actuelle (manifeste
+  binaire et code principal repris d'une base technique, voir
+  `distribution/README.md`). Le nom affiché dans l'application est
+  « Lanceur Hakan » ; le libellé et l'icône Android du manifeste binaire
+  sont à poser lors de la construction de l'APK (icône fournie :
+  `sources_assets/icon-lanceur-hakan.png`, fond sombre, losange blanc
+  non déformé ; variante claire `icon-lanceur-hakan-clair.png`).
+- Aucune valeur technique propre à la Clio (pressions, entretien,
+  consommation) n'est inventée : les contenus de l'ancienne voiture seront
+  remplacés à l'étape d'adaptation, avec les valeurs vérifiées de la Clio.
+
+## Structure
+
+- `sources_assets/` : interface WebView du lanceur.
+- `module_GPS_java/` : pont natif GPS/affichage (sources Java).
+- `compagnon/` : appli compagnon « Accueil Clio Masque » (nom interne conservé).
+- `docs/` : pages téléphone servies par GitHub Pages (`envoi.html`,
+  `jeux.html`, `notes.html`, `iptv.html`) et documentation.
+- `outils/` : préparation et validation de l'APK.
+- `distribution/` : base technique de construction et `off.json`
+  (voir `distribution/README.md`).
+- `tests/` : tests Node (`npm test --prefix tests`).
+
+## Licences et attributions
+
+Le lanceur d'origine est repris avec l'accord de son auteur. Les
+bibliothèques et données tierces gardent leurs licences respectives,
+conservées dans le dépôt (`sources_assets/lib/*LICENSE*`, polices) :
+notamment le modèle 3D de l'ancienne voiture (CC BY 4.0, attribution dans
+l'application tant qu'il est présent), Leaflet, MapLibre, Mapbox GL JS,
+three.js, pdf.js, hls.js, SunCalc et meshoptimizer. Les données
+OpenStreetMap sont sous ODbL ; les prix des carburants, horaires et radios
+proviennent des sources publiques citées dans le code.
+
+Ce n'est pas une application officielle Renault, Waze ou Google.
