@@ -1,0 +1,435 @@
+
+> test
+> node regression.cjs && node decor721.cjs && node native721.cjs && node address722.cjs && node features723.cjs
+
+OK chargement complet sans erreur
+OK version
+OK délai initial une minute
+OK ville à la position GPS
+OK panneau ville permanent
+OK une seule requête par service malgré appels concurrents
+OK pas de doublons dans la minute
+OK autoroute choisit le plus proche, même village derrière à moins de 500 m
+OK panneau bleu autoroute
+OK distance indiquée
+OK village précis au lieu de la commune englobante
+OK panneau village blanc rouge
+OK panneau village visible
+OK cache à l’arrêt évite les requêtes répétées
+OK réglage 30 secondes enregistré
+OK valeur de délai invalide ignorée
+OK nouvelle position au nouveau délai
+OK hors réseau les noms éloignés sont masqués
+OK indisponibilité annoncée
+OK échec réseau libère le verrou
+OK reprise réseau
+OK GPS périmé masqué
+OK priorité village à la ville administrative
+OK géométrie choisit la rue proche plutôt que l’autoroute voisine
+OK origine réelle WebView et bordure
+OK réglage descend réellement le rectangle
+OK écran haute densité
+OK intégration native appelée
+OK GPS natif suit un déplacement de 40 pixels
+OK GPS natif masqué dans les réglages
+OK GPS natif masqué pendant modification
+OK refus natif ne force pas une ouverture plein écran
+OK fenêtre existante reçoit une nouvelle position après déplacement
+OK coordonnées transmises à Android
+OK aucune requête avec une position GPS périmée
+OK options d’actualisation présentes dans les réglages
+OK aucune erreur de script après scénarios
+OK panneau unique par tuile route
+OK panneau sur le côté droit
+OK panneau fixe à la même hauteur
+OK aucun panneau en bas
+OK largeur du panneau limitée au bas-côté
+OK la vitesse et le temps ne déplacent pas le panneau
+OK barre Accueil descendue au démarrage
+OK espace réservé appliqué
+OK descendre la barre dans les réglages
+OK remonter la barre dans les réglages
+OK hauteur de barre non cumulée
+OK grande barre du poste prise en compte
+OK limite basse de l’écran respectée
+OK limite supérieure respectée
+OK retour à la hauteur conseillée
+OK panneau reste hors de la voiture sur trois passages et trois formats
+OK le panneau défile vers le bas-côté
+OK véhicule opposé se rapproche au lieu de s’éloigner
+OK perspective hors de la route et hors de la voiture pour trois formats
+OK panneau choisit un emplacement du même flux que les arbres
+OK panneau grandit et approche vers le bas-côté
+OK panneau réellement rapproché de la route
+OK décor mélangé conservé au fil des passages
+OK obstacles gênants filtrés à chaque passage
+OK alternance bâtiment espace panneau espace prévue dès le départ
+OK emplacements stables sur vingt tours
+OK aucun masquage dynamique dans le décor
+OK rapprochement visible par rapport à la 7.16
+OK espaces réservés divisés par deux
+OK transition rangée dans Décor de la route
+OK réglages panneaux dans Panneaux et localités
+OK durée sauvegardée
+OK taille sauvegardée
+OK écart sauvegardé
+OK fréquence sauvegardée
+OK valeur de taille invalide ignorée
+OK marge voiture pour toutes les tailles et distances
+OK soleil traverse le ciel du matin au soir
+OK soleil plus haut à midi
+OK lune traverse la nuit y compris minuit
+OK pas de soleil en pleine nuit en mode heure
+OK mode horaire local sans GPS
+OK mode GPS calcule localement
+OK soleil visible à midi en été
+OK GPS ancien revient au rythme horaire
+OK position invalide ne produit pas de coordonnées de dessin
+OK mode de ciel sauvegardé
+OK astres désactivables
+OK ciel progressif désactivable
+OK réglages ciel dans la catégorie Navigation
+OK positions des astres bornées dans le ciel
+OK recherche par mot à l’intérieur des réglages
+OK filtre par catégorie
+OK recherche sans sensibilité à la casse
+OK défilement du paramètre conservé après sélection
+OK défilement des catégories conservé
+OK texte de recherche conservé pendant le rendu
+OK focus conservé pendant la frappe
+OK résultat vocal alimente la recherche
+OK GPS étendu à cinq rangées
+OK barre applications ramenée à une rangée
+OK disposition normale restaurable
+OK lien de mise à jour du dépôt accepté
+OK lien externe de mise à jour refusé
+OK proposition avant téléchargement
+OK report de mise à jour sans téléchargement
+OK immeubles du premier plan conservés à gauche
+OK bâtiments rétablis à droite hors du panneau
+OK panneau maintenant dessiné dans le décor animé
+OK rendu Canvas sans erreur : village
+OK rendu Canvas sans erreur : autoroute
+OK début de transition conserve l’ancien décor
+OK fondu intermédiaire mélange les deux décors
+OK fin de transition affiche le nouveau décor
+OK canvas redimensionné quand seule la hauteur change
+OK dessin soleil et lune sans erreur Canvas
+
+113 vérifications réussies.
+OK 39 options correspondent exactement à la sélection
+OK aucune option activée sans choix utilisateur
+OK D4 activable et persisté
+OK D4 désactivable
+OK D13 activable et persisté
+OK D13 désactivable
+OK D14 activable et persisté
+OK D14 désactivable
+OK D15 activable et persisté
+OK D15 désactivable
+OK D16 activable et persisté
+OK D16 désactivable
+OK D17 activable et persisté
+OK D17 désactivable
+OK D18 activable et persisté
+OK D18 désactivable
+OK D19 activable et persisté
+OK D19 désactivable
+OK D20 activable et persisté
+OK D20 désactivable
+OK D21 activable et persisté
+OK D21 désactivable
+OK D22 activable et persisté
+OK D22 désactivable
+OK D23 activable et persisté
+OK D23 désactivable
+OK D24 activable et persisté
+OK D24 désactivable
+OK D25 activable et persisté
+OK D25 désactivable
+OK D26 activable et persisté
+OK D26 désactivable
+OK D27 activable et persisté
+OK D27 désactivable
+OK D28 activable et persisté
+OK D28 désactivable
+OK D29 activable et persisté
+OK D29 désactivable
+OK D30 activable et persisté
+OK D30 désactivable
+OK D31 activable et persisté
+OK D31 désactivable
+OK D32 activable et persisté
+OK D32 désactivable
+OK D33 activable et persisté
+OK D33 désactivable
+OK D34 activable et persisté
+OK D34 désactivable
+OK D35 activable et persisté
+OK D35 désactivable
+OK D36 activable et persisté
+OK D36 désactivable
+OK D37 activable et persisté
+OK D37 désactivable
+OK D38 activable et persisté
+OK D38 désactivable
+OK D39 activable et persisté
+OK D39 désactivable
+OK D40 activable et persisté
+OK D40 désactivable
+OK D41 activable et persisté
+OK D41 désactivable
+OK D42 activable et persisté
+OK D42 désactivable
+OK D43 activable et persisté
+OK D43 désactivable
+OK D44 activable et persisté
+OK D44 désactivable
+OK D45 activable et persisté
+OK D45 désactivable
+OK D46 activable et persisté
+OK D46 désactivable
+OK D47 activable et persisté
+OK D47 désactivable
+OK D48 activable et persisté
+OK D48 désactivable
+OK D49 activable et persisté
+OK D49 désactivable
+OK D50 activable et persisté
+OK D50 désactivable
+OK cinq rubriques de décor
+OK options présentes rubrique 0
+OK options présentes rubrique 1
+OK options présentes rubrique 2
+OK options présentes rubrique 3
+OK options présentes rubrique 4
+OK densité élevée sauvegardée
+OK densité invalide ignorée
+OK saison manuelle
+OK saison invalide ignorée
+OK aperçu ne modifie pas niveau sauvegardé
+OK aperçu contient la simulation et son canvas
+OK fermeture conserve ancien niveau
+OK application explicite du niveau
+OK modifications bloquées en roulant
+OK défilement conservé après nouveau réglage
+OK recherche trouve les nouveaux réglages
+OK panneau protégé sur tous les passages et formats
+OK identités des bâtiments stables, pas de suppression dynamique
+OK rendu ville/soleil/6 h
+OK rendu ville/soleil/14 h
+OK rendu ville/soleil/19 h
+OK rendu ville/soleil/23 h
+OK rendu ville/pluie/6 h
+OK rendu ville/pluie/14 h
+OK rendu ville/pluie/19 h
+OK rendu ville/pluie/23 h
+OK rendu ville/neige/6 h
+OK rendu ville/neige/14 h
+OK rendu ville/neige/19 h
+OK rendu ville/neige/23 h
+OK rendu ville/brouillard/6 h
+OK rendu ville/brouillard/14 h
+OK rendu ville/brouillard/19 h
+OK rendu ville/brouillard/23 h
+OK rendu village/soleil/6 h
+OK rendu village/soleil/14 h
+OK rendu village/soleil/19 h
+OK rendu village/soleil/23 h
+OK rendu village/pluie/6 h
+OK rendu village/pluie/14 h
+OK rendu village/pluie/19 h
+OK rendu village/pluie/23 h
+OK rendu village/neige/6 h
+OK rendu village/neige/14 h
+OK rendu village/neige/19 h
+OK rendu village/neige/23 h
+OK rendu village/brouillard/6 h
+OK rendu village/brouillard/14 h
+OK rendu village/brouillard/19 h
+OK rendu village/brouillard/23 h
+OK rendu campagne/soleil/6 h
+OK rendu campagne/soleil/14 h
+OK rendu campagne/soleil/19 h
+OK rendu campagne/soleil/23 h
+OK rendu campagne/pluie/6 h
+OK rendu campagne/pluie/14 h
+OK rendu campagne/pluie/19 h
+OK rendu campagne/pluie/23 h
+OK rendu campagne/neige/6 h
+OK rendu campagne/neige/14 h
+OK rendu campagne/neige/19 h
+OK rendu campagne/neige/23 h
+OK rendu campagne/brouillard/6 h
+OK rendu campagne/brouillard/14 h
+OK rendu campagne/brouillard/19 h
+OK rendu campagne/brouillard/23 h
+OK rendu foret/soleil/6 h
+OK rendu foret/soleil/14 h
+OK rendu foret/soleil/19 h
+OK rendu foret/soleil/23 h
+OK rendu foret/pluie/6 h
+OK rendu foret/pluie/14 h
+OK rendu foret/pluie/19 h
+OK rendu foret/pluie/23 h
+OK rendu foret/neige/6 h
+OK rendu foret/neige/14 h
+OK rendu foret/neige/19 h
+OK rendu foret/neige/23 h
+OK rendu foret/brouillard/6 h
+OK rendu foret/brouillard/14 h
+OK rendu foret/brouillard/19 h
+OK rendu foret/brouillard/23 h
+OK rendu autoroute/soleil/6 h
+OK rendu autoroute/soleil/14 h
+OK rendu autoroute/soleil/19 h
+OK rendu autoroute/soleil/23 h
+OK rendu autoroute/pluie/6 h
+OK rendu autoroute/pluie/14 h
+OK rendu autoroute/pluie/19 h
+OK rendu autoroute/pluie/23 h
+OK rendu autoroute/neige/6 h
+OK rendu autoroute/neige/14 h
+OK rendu autoroute/neige/19 h
+OK rendu autoroute/neige/23 h
+OK rendu autoroute/brouillard/6 h
+OK rendu autoroute/brouillard/14 h
+OK rendu autoroute/brouillard/19 h
+OK rendu autoroute/brouillard/23 h
+OK rendu isolé D4
+OK rendu isolé D13
+OK rendu isolé D14
+OK rendu isolé D15
+OK rendu isolé D16
+OK rendu isolé D17
+OK rendu isolé D18
+OK rendu isolé D19
+OK rendu isolé D20
+OK rendu isolé D21
+OK rendu isolé D22
+OK rendu isolé D23
+OK rendu isolé D24
+OK rendu isolé D25
+OK rendu isolé D26
+OK rendu isolé D27
+OK rendu isolé D28
+OK rendu isolé D29
+OK rendu isolé D30
+OK rendu isolé D31
+OK rendu isolé D32
+OK rendu isolé D33
+OK rendu isolé D34
+OK rendu isolé D35
+OK rendu isolé D36
+OK rendu isolé D37
+OK rendu isolé D38
+OK rendu isolé D39
+OK rendu isolé D40
+OK rendu isolé D41
+OK rendu isolé D42
+OK rendu isolé D43
+OK rendu isolé D44
+OK rendu isolé D45
+OK rendu isolé D46
+OK rendu isolé D47
+OK rendu isolé D48
+OK rendu isolé D49
+OK rendu isolé D50
+OK empreinte absente bloque avant téléchargement
+OK progression réelle du pont Android
+OK téléchargement valide transmis une fois
+OK aperçu nettoyage sans supprimer
+OK autre catégorie ne peut pas être nettoyée sans confirmation
+OK confirmation ne nettoie que la catégorie choisie
+OK annulation transmise au gestionnaire Android
+OK tests sans erreur JS
+
+226 vérifications 7.21 réussies.
+OK release officielle et empreinte valides
+OK empreinte absente refusée
+OK empreinte non hexadécimale refusée
+OK HTTP refusé
+OK domaine trompeur refusé
+OK autre dépôt refusé
+OK lien altéré refusé
+OK traversée par version refusée
+OK taille fichier cache réelle
+OK taille récursive réelle
+OK réglages hors cache protégés
+OK traversée hors cache bloquée
+OK lien symbolique ignoré
+OK cible du lien jamais supprimée
+OK boucle de liens sans récursion infinie
+OK aperçu exclut téléchargement actuel
+OK aperçu sans suppression
+OK seul ancien APK effacé
+OK APK actuel protégé
+OK fichier inconnu conservé
+OK cache choisi supprimé
+OK réglages toujours intacts après nettoyage
+22 vérifications natives réussies.
+OK adresse complète au bord de la route
+OK une seule adresse par route
+OK pas de doublon après recréation et actualisation
+OK position au plus bas avec marge de deux pixels
+OK pas de cartouche opaque
+OK adresse changée au délai configuré
+OK le texte réseau ne crée aucun élément HTML
+OK GPS périmé ne montre pas la dernière adresse
+OK ancienne adresse éloignée masquée
+
+9 vérifications adresse 7.22 réussies.
+OK GPS masqué hors Accueil : settings
+OK aucun masquage en boucle : settings
+OK GPS rétabli au retour de settings
+OK GPS masqué hors Accueil : trips
+OK aucun masquage en boucle : trips
+OK GPS rétabli au retour de trips
+OK GPS masqué hors Accueil : service
+OK aucun masquage en boucle : service
+OK GPS rétabli au retour de service
+OK GPS masqué hors Accueil : tracks
+OK aucun masquage en boucle : tracks
+OK GPS rétabli au retour de tracks
+OK GPS masqué hors Accueil : eco
+OK aucun masquage en boucle : eco
+OK GPS rétabli au retour de eco
+OK GPS masqué hors Accueil : apps
+OK aucun masquage en boucle : apps
+OK GPS rétabli au retour de apps
+OK GPS non ouvert ne se lance pas seul
+OK aucun retour forcé si application en arrière-plan
+OK refus système signalé sans faux succès
+OK autoroute choisie même à faible vitesse
+OK route urbaine sous la position prioritaire
+OK cap distingue les routes qui se croisent
+OK virage et nouveau cap changent la voie retenue
+OK sens unique distingue les chaussées opposées
+OK routes parallèles indiscernables indiquent une incertitude
+OK GPS imprécis rejeté
+OK GPS ancien rejeté
+OK route trop éloignée rejetée
+OK pas d’autoroute inventée par la seule vitesse
+OK autoroute cartographiée reconnue à l’arrêt
+OK ancienne correspondance routière abandonnée
+OK réponse réseau appliquée
+OK cache évite une seconde recherche au même endroit
+OK verrou réseau libéré
+OK échec réseau ne conserve pas une ancienne autoroute
+OK échec réseau libère le verrou
+OK callback réseau absent libère le verrou après délai
+OK toutes les pages de paramètres parcourues
+OK informations ajoutées à plus de 100 réglages
+OK fenêtre d’aide ouverte
+OK aucune commande active dans l’illustration
+OK focus conservé dans la fenêtre
+OK aide ne change pas les réglages
+OK aide fermée
+OK 39 exemples de décor dessinés sans changer les préférences
+OK noms de panneaux longs répartis sur deux lignes
+OK panneaux 20 % plus grands par défaut
+OK taille personnelle conservée
+OK syntaxe de tous les scripts applicatifs valide
+OK aucune erreur JavaScript pendant les scénarios
+
+52 vérifications 7.23 réussies.

@@ -1,0 +1,6 @@
+{
+  "version": "1.00",
+  "apk": "",
+  "sha256": "",
+  "notes": "Version 1.00 Lanceur Hakan : nom et logo Renault choisis par Hakan. Dans la voiture, Réglages › Système › Mises à jour › bouton « Mise à jour » : vérification de version.json, téléchargement de l'APK LanceurHakan_v<version>.apk depuis les releases de hakks67/accueil-clio4, vérification de l'empreinte, puis installation Android après appui sur « Installer ». Aucun APK n'est encore annoncé ici tant que la release n'est pas publiée."
+}
