@@ -919,11 +919,27 @@ function render() {
 }
 
 // ================= mise à jour des valeurs =================
-function setK(k, v) {document.querySelectorAll(`#screen [data-k="${k}"]`).forEach((e) => {if (e.textContent !== String(v)) e.textContent = v;});}
-function setH(k, v) {document.querySelectorAll(`#screen [data-k="${k}"]`).forEach((e) => {if (e.innerHTML !== v) e.innerHTML = v;});}
-function show(k, on, disp = 'flex') {document.querySelectorAll(`#screen [data-show="${k}"]`).forEach((e) => {e.style.display = on ? disp : 'none';});}
+// Fluidite (demande Hakan 2026-12-17, reglages pas optimises) : paint() balayait tout
+// #screen a chaque valeur (~50 querySelectorAll, 2x par rendu des Reglages, plus les
+// minuteurs 3 s/5 s pendant le defilement). Un seul passage indexe les elements, puis
+// setK/setH/show et les boucles ci-dessous lisent l'index. Hors paint(), comportement
+// inchange (balayage direct). Apparence identique.
+let paintIdx = null;
+const kEls = (attr, k) => paintIdx ? (paintIdx[attr + ':' + k] || []) : document.querySelectorAll('#screen [data-' + attr + '="' + k + '"]');
+const tagEls = (attr) => paintIdx ? (paintIdx['@' + attr] || []) : document.querySelectorAll('#screen [data-' + attr + ']');
+function setK(k, v) {kEls('k', k).forEach((e) => {if (e.textContent !== String(v)) e.textContent = v;});}
+function setH(k, v) {kEls('k', k).forEach((e) => {if (e.innerHTML !== v) e.innerHTML = v;});}
+function show(k, on, disp = 'flex') {kEls('show', k).forEach((e) => {e.style.display = on ? disp : 'none';});}
 function paint() {
   const p = curP;if (!p) return;
+  paintIdx = {};
+  document.querySelectorAll('#screen [data-k],#screen [data-show],#screen [data-img],#screen [data-g],#screen [data-ind],#screen [data-door],#screen [data-carv],#screen [data-wheel],#screen [data-carbody],#screen [data-carbadge]').forEach((e) => {
+    ['k', 'show', 'img'].forEach((a) => {const v = e.dataset[a];if (v) (paintIdx[a + ':' + v] = paintIdx[a + ':' + v] || []).push(e);});
+    ['g', 'ind', 'door', 'carv', 'wheel', 'carbody', 'carbadge'].forEach((a) => {if (e.dataset[a] !== undefined) (paintIdx['@' + a] = paintIdx['@' + a] || []).push(e);});
+  });
+  try { paintBody(p); } finally { paintIdx = null; }
+}
+function paintBody(p) {
   const now = new Date();
   setK('clock', pad(now.getHours()) + ':' + pad(now.getMinutes()));
   const J = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],M = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
@@ -935,7 +951,7 @@ function paint() {
   const s = curSpeed(),tol = parseInt(store.get('tol', 3), 10) || 0;
   const over = !!(s && limit && s.v > limit + tol);
   setK('speed', s ? Math.round(s.v) : '--');
-  document.querySelectorAll('#screen [data-k="speed"]').forEach((e) => {e.style.color = over ? '#FF5A4F' : '';});
+  kEls('k', 'speed').forEach((e) => {e.style.color = over ? '#FF5A4F' : '';});
   setK('speedSrc', s ? s.src : '');
   show('limit', !!limit);setK('limit', limit || '');
   show('over', over, 'inline-block');setK('over', over ? `Ralentis · limite ${limit}` : '');
@@ -947,7 +963,7 @@ function paint() {
   const fresh = car && Date.now() - car.ts < 120000;
   const fuelL = fresh ? val(car.fuel) : null,rpm = fresh ? val(car.rpm) : null;
   setK('fuelL', fuelL != null ? fr1(fuelL) : '—');
-  document.querySelectorAll('#screen [data-k="fuelBar"]').forEach((e) => {const pc = fuelL != null ? Math.min(100, fuelL / TANK * 100) : 0;e.style.width = pc + '%';e.style.background = pc < 15 ? '#E24B4A' : pc < 30 ? '#EF9F27' : p.ok[1];});
+  kEls('k', 'fuelBar').forEach((e) => {const pc = fuelL != null ? Math.min(100, fuelL / TANK * 100) : 0;e.style.width = pc + '%';e.style.background = pc < 15 ? '#E24B4A' : pc < 30 ? '#EF9F27' : p.ok[1];});
   setK('rpm', rpm != null ? Math.round(rpm) : '—');
   setK('odo', fresh && val(car.odo) ? Math.round(car.odo).toLocaleString('fr-FR') : '—');
   setK('avg2', fresh && val(car.avg2) ? fr1(car.avg2) : '—');
@@ -956,25 +972,25 @@ function paint() {
   const CAP = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
   setK('heading', loc && loc.brg >= 0 ? CAP[Math.round(loc.brg / 45) % 8] : '—');
   setK('alt', loc && loc.alt > -9000 ? Math.round(loc.alt) : '—');
-  document.querySelectorAll('#screen [data-g]').forEach((g) => {const k = g.dataset.g;const v = k === 'speed' ? s ? s.v : 0 : k === 'rpm' ? rpm || 0 : k === 'fuelL' ? fuelL || 0 : inst || 0;g.setAttribute('d', gaugePath(v, parseFloat(g.dataset.max)));});
+  tagEls('g').forEach((g) => {const k = g.dataset.g;const v = k === 'speed' ? s ? s.v : 0 : k === 'rpm' ? rpm || 0 : k === 'fuelL' ? fuelL || 0 : inst || 0;g.setAttribute('d', gaugePath(v, parseFloat(g.dataset.max)));});
   const indOn = (k) => {if (!fresh) return false;if (k === 'win') return !!(car.wFL || car.wFR || car.wBL || car.wBR);if (k === 'belt') return !!beltTrunk().belt;if (k === 'hb') return car.handbrake === 1;return car[k] === 1;};
-  document.querySelectorAll('#screen [data-ind]').forEach((e) => {const k = e.dataset.ind,on = indOn(k);const warnK = ['turnL', 'turnR', 'hazard', 'win', 'sun', 'hb'].includes(k);e.style.opacity = on ? '1' : '.55';e.style.background = on ? warnK ? '#EF9F27' : k === 'hi' ? '#2F7FE0' : k === 'lo' || k === 'fogF' || k === 'fogR' ? '#3B6D11' : p.acc : p.card2;e.style.color = on ? '#fff' : p.mut;});
+  tagEls('ind').forEach((e) => {const k = e.dataset.ind,on = indOn(k);const warnK = ['turnL', 'turnR', 'hazard', 'win', 'sun', 'hb'].includes(k);e.style.opacity = on ? '1' : '.55';e.style.background = on ? warnK ? '#EF9F27' : k === 'hi' ? '#2F7FE0' : k === 'lo' || k === 'fogF' || k === 'fogR' ? '#3B6D11' : p.acc : p.card2;e.style.color = on ? '#fff' : p.mut;});
   const d = doors || {};
-  document.querySelectorAll('#screen [data-door]').forEach((e) => {
+  tagEls('door').forEach((e) => {
     const k = e.dataset.door;
     if (k === 'bonnet') e.setAttribute('fill', d.bonnet ? '#E0312B' : '#FBFAF7');else
     e.style.display = (k === 'f' ? d.lf || d.rf : k === 'r' ? d.lb || d.rb : beltTrunk().trunk) ? 'block' : 'none';
   });
   const btk = beltTrunk(),trunkOpen = !!(btk.trunk || btk.either),open = [];
   if (d.lf) open.push('Porte av. G');if (d.rf) open.push('Porte av. D');if (d.lb) open.push('Porte arr. G');if (d.rb) open.push('Porte arr. D');if (btk.trunk) open.push('Coffre');else if (btk.either) open.push('Coffre ?');if (d.bonnet) open.push('Capot');
-  document.querySelectorAll('#screen [data-carv]').forEach((e) => {e.style.opacity = e.dataset.carv === 'rear' === trunkOpen ? '1' : '0';});
+  tagEls('carv').forEach((e) => {e.style.opacity = e.dataset.carv === 'rear' === trunkOpen ? '1' : '0';});
   {const sp = curSpeed(),v = sp ? sp.v : 0,rolling = v >= 2 && !trunkOpen;
     // pneu ~1,95 m de tour : vitesse réelle jusqu'à ~25 km/h, puis plafonnée (sinon effet stroboscopique)
     const dur = rolling ? Math.max(0.28, 1.95 / (v / 3.6)).toFixed(2) + 's' : '';
-    document.querySelectorAll('#screen [data-wheel]').forEach((e) => {e.style.animationPlayState = rolling ? 'running' : 'paused';if (dur && e.dataset.dur !== dur) {e.style.animationDuration = dur;e.dataset.dur = dur;}e.style.filter = v > 40 ? 'blur(.6px)' : '';});
+    tagEls('wheel').forEach((e) => {e.style.animationPlayState = rolling ? 'running' : 'paused';if (dur && e.dataset.dur !== dur) {e.style.animationDuration = dur;e.dataset.dur = dur;}e.style.filter = v > 40 ? 'blur(.6px)' : '';});
     if (window.Car3D) Car3D.update({ speed: v, focus: trunkOpen ? 'rear' : d.lf || d.lb ? 'left' : d.rf || d.rb ? 'right' : null });
-    document.querySelectorAll('#screen [data-carbody]').forEach((e) => {e.style.animation = rolling ? `cbob ${v > 60 ? '.35s' : '.6s'} ease-in-out infinite` : '';});}
-  document.querySelectorAll('#screen [data-carbadge]').forEach((e) => {e.style.display = open.length ? 'block' : 'none';e.textContent = open.length ? 'Ouvert : ' + open.join(' · ') : '';});
+    tagEls('carbody').forEach((e) => {e.style.animation = rolling ? `cbob ${v > 60 ? '.35s' : '.6s'} ease-in-out infinite` : '';});}
+  tagEls('carbadge').forEach((e) => {e.style.display = open.length ? 'block' : 'none';e.textContent = open.length ? 'Ouvert : ' + open.join(' · ') : '';});
   const al = alertList(over);
   const chip = (t, k) => `<span style="background:${p[k][0]};color:${p[k][1]};border-radius:8px;padding:4px 9px;font-size:12px;font-weight:600;white-space:nowrap">${t}</span>`;
   setH('alerts', al.length ? al.map((t) => chip(t, 'bad')).join('') : carEver ? chip('Tout est OK', 'ok') + chip('Portes fermées', 'ok') : `<span style="background:${p.card2};color:${p.mut};border-radius:8px;padding:4px 9px;font-size:12px">Boîtier CAN : pas encore de données</span>`);
@@ -994,7 +1010,7 @@ function paint() {
   if (weather) {
     const w = wmo(weather.c);
     setK('wTemp', Math.round(weather.t) + '°');setK('wDesc', w.t);setK('wCity', city || 'Météo');
-    document.querySelectorAll('#screen [data-k="wIcon"]').forEach((e) => {const h = weatherSvg(w.i, weather.day, +e.dataset.size || 50, p.wacc);if (e.innerHTML !== h) e.innerHTML = h;});
+    kEls('k', 'wIcon').forEach((e) => {const h = weatherSvg(w.i, weather.day, +e.dataset.size || 50, p.wacc);if (e.innerHTML !== h) e.innerHTML = h;});
     setH('wHours', weather.hours.slice(0, 4).map((h) => `<div>${h.h}<br><b style="color:${p.txt};font-size:14px">${Math.round(h.t)}°</b></div>`).join(''));
   }
   // station
@@ -1008,16 +1024,16 @@ function paint() {
   if (media) {
     setK('mApp', media.app || 'Musique');setK('mTitle', media.title || 'Titre inconnu');setK('mArtist', media.artist || '');
     const pos = media.pos + (media.playing ? Date.now() - mediaPosAt : 0);
-    document.querySelectorAll('#screen [data-k="mBar"]').forEach((e) => {e.style.width = media.dur ? Math.min(100, pos / media.dur * 100) + '%' : '0';});
+    kEls('k', 'mBar').forEach((e) => {e.style.width = media.dur ? Math.min(100, pos / media.dur * 100) + '%' : '0';});
     // Sans pochette : l'image de l'appli qui joue, ici aussi (point de Hakan du
     // 2026-12-17 pour YouTube Music). Pochette réelle prioritaire dès qu'elle arrive.
     const appIcon = /youtube/i.test(media.app || '') || /youtube\.music/.test(media.pkg || '') ? 'decor/ytmusic.png' : (A && media.pkg && typeof getIcon === 'function' ? getIcon(media.pkg) : '');
     const cover = media.art || appIcon;
-    document.querySelectorAll('#screen [data-img="mArt"]').forEach((e) => {if (cover) {if (e.dataset.cover !== cover) {e.dataset.cover = cover;e.src = cover;e.style.objectFit = 'cover';e.style.background = '';}e.style.display = 'block';} else {delete e.dataset.cover;e.style.display = 'none';}});
+    kEls('img', 'mArt').forEach((e) => {if (cover) {if (e.dataset.cover !== cover) {e.dataset.cover = cover;e.src = cover;e.style.objectFit = 'cover';e.style.background = '';}e.style.display = 'block';} else {delete e.dataset.cover;e.style.display = 'none';}});
   } else {
     setK('mApp', 'Musique');setK('mTitle', mediaAccess === false ? 'Musique' : 'Aucune musique');setK('mArtist', mediaAccess === false ? 'Autorise l\'accès pour la pochette' : 'Lance Spotify ou YouTube Music');
-    document.querySelectorAll('#screen [data-img="mArt"]').forEach((e) => {if (e.dataset.cover !== 'decor/ytmusic.png') {e.dataset.cover = 'decor/ytmusic.png';e.src = 'decor/ytmusic.png';e.style.objectFit = 'cover';} e.style.display = 'block';});
-    document.querySelectorAll('#screen [data-k="mBar"]').forEach((e) => {e.style.width = '0';});
+    kEls('img', 'mArt').forEach((e) => {if (e.dataset.cover !== 'decor/ytmusic.png') {e.dataset.cover = 'decor/ytmusic.png';e.src = 'decor/ytmusic.png';e.style.objectFit = 'cover';} e.style.display = 'block';});
+    kEls('k', 'mBar').forEach((e) => {e.style.width = '0';});
   }
   setH('mPlayIcon', playIcon(media && media.playing));
 }

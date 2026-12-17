@@ -2330,8 +2330,10 @@ const AR_TH = [['150', 'Bleu', ['#16307e', '#3159c6'], '#E53935'], ['151', 'Nuit
 AR_TH.forEach(([id, n, g, acc, light]) => {if (!THEMES.some((x) => x.id === id)) THEMES.push(P(id, 'Autoradio ' + n, 'custom', { bg: g[0], acc, r: 18, font: 'Inter', dock: 'glass', grad: [g[0], g[1], 160], light: !!light }));});
 const arIsTheme = () => /^15[0-6]$/.test(palette().tid || '');
 // ---- rangée d'applis (en bas à droite) : modifiable directement sur l'accueil ----
-const AR_FIX = { radio: 'Radio', settings: 'Réglages', music: 'Musique', carplay: 'CarPlay / AA', car: 'Ma voiture', phone: 'Téléphone', gps: 'GPS' };
-const arApps = () => store.get('arApps_' + profIdx(), ['d:radio', 'd:settings', 'd:music', 'd:carplay', 'd:car']);
+const AR_FIX = { radio: 'Radio', settings: 'Réglages voiture', music: 'Musique', carplay: 'CarPlay / AA', car: 'Ma voiture', phone: 'Téléphone', gps: 'GPS' };
+// Barre du bas (demande de Hakan, 17 décembre 2026) : « Réglages voiture » (d:settings, réglages du poste, inchangé)
+// et juste à côté « Réglages appli » (x:reglagesappli, réglages internes de Lanceur Hakan via act('gear'), voir raccourcis811.js).
+const arApps = () => store.get('arApps_' + profIdx(), ['d:radio', 'd:settings', 'x:reglagesappli', 'd:music', 'd:carplay', 'd:car']);
 let arEdit = false,arPick = null;
 function arTile(key, s, p) {
   const fam = icf() || 'autoradio';
@@ -2344,7 +2346,7 @@ function arTile(key, s, p) {
     const L = arApps(),s = 64;
     const items = L.map((k, i) => {const [tile, nm] = arTile(k, s, p);
       return `<div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;width:${s + 30}px">
-      <button data-act="${arEdit ? 'arapp:pick:' + i : 'arapp:open:' + i}" style="display:flex;flex-direction:column;align-items:center;gap:8px;color:${p.txt};${arEdit ? 'animation:fjig .28s infinite alternate' : ''}">${tile}<span style="font-size:14px;font-weight:600;max-width:${s + 30}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nm)}</span></button>
+      <button data-act="${arEdit ? 'arapp:pick:' + i : 'arapp:open:' + i}" style="display:flex;flex-direction:column;align-items:center;gap:8px;color:${p.txt};${arEdit ? 'animation:fjig .28s infinite alternate' : ''}">${tile}<span style="font-size:${nm.length > 13 ? 12.5 : 14}px;font-weight:600;max-width:${s + 30}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nm)}</span></button>
       ${arEdit ? `<button data-act="arapp:del:${i}" aria-label="Retirer" style="position:absolute;top:-8px;right:4px;width:28px;height:28px;border-radius:50%;background:#E53935;color:#fff;font-size:20px;font-weight:800;line-height:28px;box-shadow:0 2px 6px #0008">−</button>` : ''}</div>`;}).join('');
     const plus = arEdit && L.length < 6 ? `<button data-act="arapp:pick:new" style="display:flex;flex-direction:column;align-items:center;gap:8px;color:${p.txt};width:${s + 30}px"><span style="width:${s}px;height:${s}px;border-radius:22%;border:2px dashed ${p.txt}88;display:flex;align-items:center;justify-content:center;font-size:34px">+</span><span style="font-size:14px;font-weight:600">Ajouter</span></button>` : '';
     const done = arEdit ? `<button data-act="arapp:done" style="position:absolute;top:8px;right:10px;height:34px;padding:0 14px;border-radius:17px;background:${p.acc};color:${p.onAcc};font-weight:700;font-size:14px">OK</button>` : '';

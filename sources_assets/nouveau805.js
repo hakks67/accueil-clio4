@@ -75,7 +75,6 @@
   ['pointerup','pointercancel','pointerleave'].forEach(ev => star.addEventListener(ev, () => { if (lpT) clearTimeout(lpT); lpT = null; }));
   star.addEventListener('click', e => { if (lpDone) { e.stopPropagation(); e.preventDefault(); lpDone = false; } }, true);
  });
-
  // ======================= 2. Coût réel de la 2008 (sur 12 mois) =======================
  const budget = () => Object.assign({ assur: '', autres: '', peages: '' }, store.get('budget805', {}));
  const num = v => { const n = parseFloat(String(v || '').replace(',', '.').replace(/\s/g, '')); return Number.isFinite(n) ? n : 0; };

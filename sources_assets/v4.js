@@ -9,9 +9,10 @@
    - ~100 fonds d'écran + photos perso, nombre de raccourcis
    - vérification CAN au démarrage, sauvegarde / restauration, mises à jour */
 'use strict';
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '1.0.2';
 const APP_AUTHOR = 'Hakan';
 const CHANGELOG = [
+['1.0.2', 'Décembre 2026', ['Bouton « Réglages appli » à côté de « Réglages voiture » dans la barre du bas : les réglages de Lanceur Hakan, avec le bouton « Mise à jour » en haut.', 'Réglages optimisés et fluidifiés, en deux colonnes comme la version test (liste à gauche, page à droite), adaptés à l\'autoradio.']],
 ['1.0.1', 'Décembre 2026', ['Parité totale avec la version test (demande de Hakan le 17 décembre) : Réglages en deux colonnes, bouton « Mise à jour » en haut des Réglages, bienvenue dans la scène 1280×720, micro et encadré du lieu sur le widget route, image YouTube Music même sans lecture.', 'Correctifs autoradio WebView 74 : plus de CSS ignoré par le poste, touches à la bonne échelle, bouton Retour qui ne recouvre plus les Réglages. Numérotation : 1.0.1, 1.0.2… puis 1.1 quand tout sera clôturé.']],
 ['1.01', 'Décembre 2026', ['Correctif affichage autoradio : plein écran bord à bord, échelle logique 1280×720 exacte.']],
 ['1.00', 'Décembre 2026', ['Première version Lanceur Hakan (nom choisi par Hakan, logo Renault fourni par lui) : reprise du lanceur avec l’accord de l’auteur d’origine, publiée depuis le dépôt hakks67/accueil-clio4. Réglages › Système › Mises à jour : bouton « Mise à jour » pour vérifier, télécharger puis installer la nouvelle version depuis la voiture.', 'Adaptation à la Renault Clio 4 1.5 dCi 90 ch de 2013 en cours : les contenus propres à l’ancienne voiture seront remplacés à l’étape suivante, sans valeur technique inventée.', 'Le paquet Android interne reste fr.gtline.accueil2008 pour garder les réglages et la chaîne de construction.']]];
@@ -896,7 +897,7 @@ window.render = function () {
     $('mapHold').appendChild($('map'));
     $('screen').innerHTML = pageSettings(p);
     if (window.Car3D) Car3D.detach();
-    bindSettings();paint();
+    bindSettings(); // un seul paint() en fin de rendu (avant : deux fois par toucher)
   } else _render();
   const scr = $('screen');
   if (grpEd != null && tab === 'home') scr.insertAdjacentHTML('beforeend', grpEditor(curP));

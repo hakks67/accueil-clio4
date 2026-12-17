@@ -1,4 +1,7 @@
-/* 7.96 : Réglages rangés comme sur l'iPad. 7.97 : pages qui vont ensemble regroupées, doublons retirés.
+/* Fluidité (demande Hakan 2026-12-17 : « Les réglage sont pas optimiser ! ») : caches de structure,
+   de résumés de pages et d'index de recherche, cartes en CSS, un seul reveal. Aucune option retirée,
+   apparence et structure validées inchangées (deux colonnes 380px, bouton Mise à jour en haut).
+   7.96 : Réglages rangés comme sur l'iPad. 7.97 : pages qui vont ensemble regroupées, doublons retirés.
    7.98 : façon Cockpit / iPad : plein écran, Retour et Accueil en haut, recherche à gauche, 9 rubriques ; à droite un
    grand titre, des parties en majuscules et les réglages dans des cartes arrondies.
    Colonne de gauche : ton profil en haut, puis des groupes de lignes, chacune avec son icône de couleur, sans
@@ -104,7 +107,13 @@
  const splitOf = (ci, si) => { const k = norm(pkey(ci, si)); const f = Object.keys(SPLIT).find(x => norm(x) === k); return f ? SPLIT[f] : null; };
  const rowTitle = r => (r.firstElementChild ? r.firstElementChild.textContent : r.textContent).replace(/\s+/g, ' ').trim();
  // Rubriques réelles : seulement les pages qui existent ; une page sans place prévue va dans une dernière rubrique.
+ let groupsCache = null, groupsSig = '';
  function groups() {
+  // Structure statique une fois les scripts chargés : recalculée avant à chaque rendu,
+  // chaque action et chaque reveal (find + normalisations sur ~65 pages). Cache invalidé
+  // si SETCATS grandit (page ajoutée par un script chargé après).
+  const sig = SETCATS.length + ':' + SETCATS.reduce((a, c) => a + c[1].length, 0);
+  if (groupsCache && sig === groupsSig) return groupsCache;
   const used = new Set(), out = [];
   const pr = find(...PROFILE); if (pr) used.add(pr.join(':'));
   let n = 0;
@@ -119,7 +128,7 @@
   const rest = [];
   SETCATS.forEach(([cn, subs], ci) => subs.forEach(([sn], si) => { if (!used.has(ci + ':' + si)) rest.push({ ci, si, part: null }); }));
   if (rest.length) out.push([{ id: n++, label: 'Autres réglages', ic: 'dot', col: C.gray, keys: rest }]);
-  return { profile: pr, groups: out };
+  groupsCache = { profile: pr, groups: out }; groupsSig = sig; return groupsCache;
  }
  // État : page choisie (setCat, setSub, morceau) et vue « liste des pages » ou « page ».
  const S = { part: null, list: false, mine: '', seen: '', flash: '' };
@@ -144,20 +153,30 @@
   if (want === sp[0][0]) { live.forEach(r => { if (which(r) !== want) r.remove(); }); return tp.innerHTML; }
   return '<div>' + live.filter(r => which(r) === want).map(r => r.outerHTML).join('') + '</div>';
  }
- const countRows = (p, k) => { const t = document.createElement('template'); t.innerHTML = partBody(p, k); return t.content.querySelectorAll('[data-setting-row]').length; };
- // Sous le nom de chaque page : ses premiers réglages, pour savoir ce qu'il y a dedans sans l'ouvrir.
- function summary(p, k) {
-  const d = DESC[Object.keys(DESC).find(x => norm(x) === norm(pkey(k.ci, k.si)))]; if (d && !k.part) return d;
+ // Résumé + nombre de lignes d'une page, calculés une fois et gardés : avant, ouvrir la liste
+ // d'une rubrique re-rendait chaque page entière (x2 pour les morceaux : countRows + summary,
+ // soit 10 rendus de la grosse page Widget route). Invalidé dès qu'un réglage est touché
+ // (toute action hors navigation/recherche, voir act ci-dessous) : jamais de résumé périmé.
+ const infoCache = {};
+ function pageInfo(p, k) {
+  const ck = k.ci + ':' + k.si + ':' + (k.part || '');
+  if (infoCache[ck]) return infoCache[ck];
+  const d = DESC[Object.keys(DESC).find(x => norm(x) === norm(pkey(k.ci, k.si)))];
   const t = document.createElement('template'); t.innerHTML = partBody(p, k);
-  const names = [...t.content.querySelectorAll('[data-setting-row]')].map(r => { const f = r.firstElementChild; const b = f && (f.querySelector('b,strong,[style*="font-weight"]') || f.firstElementChild); return ((b || f || r).textContent || '').replace(/\s+/g, ' ').trim(); }).filter(Boolean).map(s => s.length > 34 ? s.slice(0, 32) + '…' : s);
-  return names.length ? names.slice(0, 3).join(' · ') + (names.length > 3 ? ' …' : '') : d || '';
+  const rows = [...t.content.querySelectorAll('[data-setting-row]')];
+  const names = rows.map(r => { const f = r.firstElementChild; const b = f && (f.querySelector('b,strong,[style*="font-weight"]') || f.firstElementChild); return ((b || f || r).textContent || '').replace(/\s+/g, ' ').trim(); }).filter(Boolean).map(s => s.length > 34 ? s.slice(0, 32) + '…' : s);
+  const info = { count: rows.length, summary: (d && !k.part) ? d : (names.length ? names.slice(0, 3).join(' · ') + (names.length > 3 ? ' …' : '') : d || '') };
+  infoCache[ck] = info; return info;
  }
+ const countRows = (p, k) => pageInfo(p, k).count;
+ // Sous le nom de chaque page : ses premiers réglages, pour savoir ce qu'il y a dedans sans l'ouvrir.
+ const summary = (p, k) => pageInfo(p, k).summary;
  const icon = (k, col, size) => `<span style="flex:none;width:${size}px;height:${size}px;border-radius:${Math.round(size * .26)}px;background:${col};display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="${Math.round(size * .62)}" height="${Math.round(size * .62)}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${I[k] || I.dot}</svg></span>`;
  const isSel = (ci, si) => ci === setCat && si === setSub;
  const searchOn = () => !!(window.Settings720 && safe(() => Settings720.active(), false));
  function row(p, r, cur) {
   const sel = !searchOn() && cur === r;
-  return `<button data-act="set804:cat:${r.id}" data-ipad796="${r.keys[0].ci}:${r.keys[0].si}" data-row804="${r.id}" style="display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 12px;text-align:left;font-size:16px;font-weight:500;${sel ? (p.pro ? `background:#FFFFFF14;color:${p.txt};box-shadow:inset 3px 0 0 ${p.acc};font-weight:600` : `background:${p.acc};color:${p.onAcc}`) : `color:${p.txt}`}">${icon(r.ic, r.col, 30)}<span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.label)}</span>${sel ? '' : '<span style="opacity:.35;font-size:20px;line-height:1">›</span>'}</button>`;
+  return `<button data-act="set804:cat:${r.id}" data-ipad796="${r.keys[0].ci}:${r.keys[0].si}" data-row804="${r.id}" style="display:flex;align-items:center;width:100%;min-height:48px;padding:0 12px;text-align:left;font-size:16px;font-weight:500;${sel ? (p.pro ? `background:#FFFFFF14;color:${p.txt};box-shadow:inset 3px 0 0 ${p.acc};font-weight:600` : `background:${p.acc};color:${p.onAcc}`) : `color:${p.txt}`}">${icon(r.ic, r.col, 30)}<span style="flex:1;margin-left:12px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.label)}</span>${sel ? '' : '<span style="opacity:.35;font-size:20px;line-height:1;margin-left:12px">›</span>'}</button>`;
  }
  const sep = (p, m) => `<div style="height:1px;margin-left:${m || 54}px;background:${p.mut};opacity:.2"></div>`;
  let prevTab = 'home';
@@ -185,7 +204,7 @@
  // Recherche : chaque réglage (titre et explication), puis les pages.
  let IDX = null, idxAt = 0;
  function index(p) {
-  if (IDX && Date.now() - idxAt < 60000) return IDX;
+  if (IDX && Date.now() - idxAt < 600000) return IDX; // gardé entre deux visites des Réglages ; invalidé dès qu'un réglage change (act)
   const Gs = groups(), out = [];
   const where = (ci, si, part) => { for (const r of allRows(Gs)) for (const k of r.keys) if (k.ci === ci && k.si === si && (!part || k.part === part)) return [r, k]; return null; };
   SETCATS.forEach(([, subs], ci) => subs.forEach((s, si) => {
@@ -194,8 +213,8 @@
     const k = { ci, si, part }, w = where(ci, si, part), loc = w ? w[0].label + (w[0].keys.length > 1 ? ' › ' + partTitle(k) : '') : (Gs.profile && Gs.profile[0] === ci && Gs.profile[1] === si ? 'Profils' : partTitle(k));
     const t = document.createElement('template'); t.innerHTML = partBody(p, k);
     const rows = [...t.content.querySelectorAll('[data-setting-row]')];
-    out.push({ kind: 'page', k, loc, name: partTitle(k), text: low(partTitle(k) + ' ' + loc + ' ' + (t.content.textContent || '')), test: norm(pkey(ci, si)) === norm(T + '|Nouveautés à tester') });
-    rows.forEach((r, i) => { const f = r.firstElementChild, b = f && (f.querySelector('b,strong') || f.firstElementChild); const name = ((b || f || r).textContent || '').replace(/\s+/g, ' ').trim(), all = rowTitle(r); const desc = all.startsWith(name) ? all.slice(name.length).trim() : ''; if (name) out.push({ kind: 'row', k, i, loc, name, desc, text: low(name + ' ' + all + ' ' + loc), title: low(name), test: norm(pkey(ci, si)) === norm(T + '|Nouveautés à tester') }); });
+    out.push({ kind: 'page', k, loc, locLow: low(loc), name: partTitle(k), text: low(partTitle(k) + ' ' + loc + ' ' + (t.content.textContent || '')), test: norm(pkey(ci, si)) === norm(T + '|Nouveautés à tester') });
+    rows.forEach((r, i) => { const f = r.firstElementChild, b = f && (f.querySelector('b,strong') || f.firstElementChild); const name = ((b || f || r).textContent || '').replace(/\s+/g, ' ').trim(), all = rowTitle(r); const desc = all.startsWith(name) ? all.slice(name.length).trim() : ''; if (name) out.push({ kind: 'row', k, i, loc, locLow: low(loc), name, desc, text: low(name + ' ' + all + ' ' + loc), title: low(name), test: norm(pkey(ci, si)) === norm(T + '|Nouveautés à tester') }); });
    });
   }));
   IDX = out; idxAt = Date.now(); return out;
@@ -205,7 +224,7 @@
   if (!words.length) return '';
   const q = words.join(' '), all = (t, w) => w.every(x => t.includes(x));
   // Titre qui commence par le mot, puis titre qui le contient, puis rubrique ou page, puis l'explication seulement.
-  const rank = it => { const t = it.title || low(it.name); return t.startsWith(q) ? 0 : all(t, words) ? 1 : all(low(it.loc), words) ? 2 : 3; };
+  const rank = it => { const t = it.title || low(it.name); return t.startsWith(q) ? 0 : all(t, words) ? 1 : all(it.locLow || low(it.loc), words) ? 2 : 3; };
   const hits = index(p).filter(it => words.every(w => it.text.includes(w)));
   const rows = hits.filter(it => it.kind === 'row').sort((a, b) => (a.test - b.test) || rank(a) - rank(b)).slice(0, 60);
   const pages = hits.filter(it => it.kind === 'page' && rank(it) < 3 && !it.test).sort((a, b) => rank(a) - rank(b)).slice(0, 8);
@@ -216,6 +235,14 @@
   return `<div style="font-size:15px;color:${p.mut};margin:0 4px 12px">${n} résultat${n > 1 ? 's' : ''}</div>${box('Pages', pages)}${box('Réglages', rows)}`;
  }
  // Lignes de réglage regroupées dans des cartes arrondies, séparées par un trait fin (comme l'iPad).
+ // Cartes en CSS (une feuille posée une fois) au lieu d'écrire padding/bordure ligne par ligne
+ // à chaque rendu ; même apparence, moins d'écritures de style avant le premier affichage.
+ const css798 = document.createElement('style');
+ css798.textContent = '[data-card798]>[data-setting-row]{padding:12px 0!important}'
+  + '[data-card798="d"]>[data-setting-row]{border-bottom:1px solid #ffffff1a!important}'
+  + '[data-card798="l"]>[data-setting-row]{border-bottom:1px solid #0000001a!important}'
+  + '[data-card798]>[data-setting-row]:last-child{border-bottom:0!important}';
+ document.head.appendChild(css798);
  function cards(p) {
   const bodyEl = document.querySelector('#screen [data-settings-scroll="body"]'); if (!bodyEl) return;
   const parents = new Set(); bodyEl.querySelectorAll('[data-setting-row]').forEach(r => parents.add(r.parentElement));
@@ -223,11 +250,11 @@
    let run = [];
    const flush = () => {
     if (!run.length) return;
-    const box = document.createElement('div'); box.setAttribute('data-card798', '');
+    const box = document.createElement('div'); box.setAttribute('data-card798', p.light ? 'l' : 'd');
     box.style.cssText = `display:block;width:100%;box-sizing:border-box;background:${p.card2};border-radius:14px;padding:0 16px;margin:0 0 14px`;
     if (run[0].parentElement.style.maxWidth) run[0].parentElement.style.maxWidth = 'none';   // toutes les cartes de la même largeur
     run[0].parentElement.insertBefore(box, run[0]);
-    run.forEach((r, i) => { r.style.borderBottom = i < run.length - 1 ? `1px solid ${p.light ? '#0000001a' : '#ffffff1a'}` : '0'; r.style.padding = '12px 0'; box.appendChild(r); });
+    run.forEach(r => box.appendChild(r));
     run = [];
    };
    [...par.children].forEach(ch => { if (ch.hasAttribute('data-setting-row')) run.push(ch); else flush(); });
@@ -247,12 +274,20 @@
   const title = searching ? 'Recherche' : isProfile ? 'Profils' : showList ? cur.label : multi ? partTitle(k) : cur ? cur.label : partTitle(k);
   const back = !searching && multi && !showList ? `<button data-act="set804:back" style="flex:none;align-self:flex-start;display:flex;align-items:center;gap:4px;color:${p.acc};font-size:17px;font-weight:600;padding:16px 28px 0"><span style="font-size:26px;line-height:1">‹</span>${esc(cur.label)}</button>` : '';
   const inner = searching ? results(p) : showList ? listView(p, cur) : partBody(p, k);
-  return `<div data-ipad798 style="position:absolute;top:0;right:0;bottom:0;left:0;display:grid;grid-template-columns:380px minmax(0,1fr);background:${p.bgCss || '#000'};color:${p.txt}">
-    <div class="scroll" data-settings-scroll="side" style="display:flex;flex-direction:column;padding:16px 16px 20px;background:${hex7(p.card)};border-right:1px solid ${p.light ? '#0000001a' : '#ffffff14'}"><button data-act="${(typeof updInfo !== 'undefined' && updInfo && typeof verNum === 'function' && verNum(updInfo.version) > verNum(APP_VERSION)) ? 'updGet' : 'updCheck'}" style="display:flex;flex-direction:column;align-items:flex-start;justify-content:center;width:100%;min-height:64px;padding:10px 18px;margin-bottom:12px;border-radius:16px;background:${p.acc};color:${p.onAcc};font-size:20px;font-weight:800;text-align:left;flex:none"><span>⬇ Mise à jour</span><span style="font-size:14px;font-weight:700;opacity:.92;margin-top:2px">Version actuelle ${APP_VERSION} · appuyer pour vérifier</span></button>${side(p, Gs, cur)}</div>
-    <div style="display:flex;flex-direction:column;min-height:0;background:rgba(0,0,0,${p.light ? '.04' : '.3'})">${back}<div style="flex:none;font-size:34px;font-weight:700;padding:${back ? 4 : 22}px 28px 14px">${esc(title)}</div><div class="scroll" data-settings-scroll="body" style="flex:1;min-height:0;padding:0 28px 30px 28px"><div data-part797="${setCat}:${setSub}">${inner}</div></div></div></div>`;
+  // Deux colonnes en flex explicite (pas en grille) : sur l'autoradio de Hakan
+  // (WebView 74, 853x480 CSS, scène logique 1280x720), la grille 380px + 1fr
+  // retombait en une seule colonne étirée (photo du 17 décembre 2026), alors
+  // que la même déclaration passe en simulation. Flex 380px fixe + reste
+  // flexible est le comportement déjà éprouvé partout ailleurs dans l'appli.
+  return `<div data-ipad798 style="position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:row;background:${p.bgCss || '#000'};color:${p.txt}">
+    <div class="scroll" data-settings-scroll="side" style="flex:0 0 380px;width:380px;max-width:380px;height:100%;display:flex;flex-direction:column;padding:16px 16px 20px;background:${hex7(p.card)};border-right:1px solid ${p.light ? '#0000001a' : '#ffffff14'}"><button data-act="${(typeof updInfo !== 'undefined' && updInfo && typeof verNum === 'function' && verNum(updInfo.version) > verNum(APP_VERSION)) ? 'updGet' : 'updCheck'}" style="display:flex;flex-direction:column;align-items:flex-start;justify-content:center;width:100%;min-height:64px;padding:10px 18px;margin-bottom:12px;border-radius:16px;background:${p.acc};color:${p.onAcc};font-size:20px;font-weight:800;text-align:left;flex:none"><span>⬇ Mise à jour</span><span style="font-size:14px;font-weight:700;opacity:.92;margin-top:2px">Version actuelle ${APP_VERSION} · appuyer pour vérifier</span></button>${side(p, Gs, cur)}</div>
+    <div data-settings-main style="flex:1 1 auto;min-width:0;height:100%;display:flex;flex-direction:column;min-height:0;background:rgba(0,0,0,${p.light ? '.04' : '.3'})">${back}<div style="flex:none;font-size:34px;font-weight:700;padding:${back ? 4 : 22}px 28px 14px">${esc(title)}</div><div class="scroll" data-settings-scroll="body" style="flex:1;min-height:0;padding:0 28px 30px 28px"><div data-part797="${setCat}:${setSub}">${inner}</div></div></div></div>`;
  };
  const act0 = window.act;
  window.act = function (a) {
+  // Un réglage touché peut changer résumés et textes cherchables : caches refaits à la demande.
+  // La navigation (set804) et la recherche (search720) ne changent rien, elles les gardent.
+  if (typeof a === 'string' && !a.startsWith('set804:') && !a.startsWith('search720:')) { for (const k in infoCache) delete infoCache[k]; IDX = null; }
   if (typeof a === 'string' && a.startsWith('set804:')) {
    const x = a.split(':'), Gs = groups();
    const go = (ci, si, part, list) => { setCat = ci; setSub = si; S.part = part || null; S.list = !!list; S.mine = curKey(); if (window.Settings720) { Settings720.query = ''; Settings720.filter = ''; } tab = 'settings'; };
@@ -283,13 +318,12 @@
  const r0 = window.render;
  window.render = function () {
   if (typeof tab !== 'undefined' && tab === 'settings' && lastTab && lastTab !== 'settings') prevTab = lastTab;
-  if (typeof tab !== 'undefined' && tab !== 'settings') { IDX = null; }
   const o = r0.apply(this, arguments);
   if (typeof tab !== 'undefined') lastTab = tab;
   if (typeof tab !== 'undefined' && tab === 'settings') {
    safe(() => cards(curP || palette()));
    if (searchOn() || S.list) document.querySelectorAll('#screen [data-ipad798] [data-settings-scroll="body"] button').forEach(b => { if (/ : explications$/.test(b.textContent.trim())) b.remove(); });
-   const k = curKey() + (S.list ? ':l' : ''); if (k !== shown) { shown = k; reveal(); setTimeout(reveal, 0); setTimeout(reveal, 120); }
+   const k = curKey() + (S.list ? ':l' : ''); if (k !== shown) { shown = k; reveal(); requestAnimationFrame(reveal); }
    if (S.flash !== '') { const f = S.flash; setTimeout(() => { S.flash = f; flash(); }, 60); S.flash = ''; }
   } else shown = '';
   return o;

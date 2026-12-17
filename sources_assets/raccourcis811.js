@@ -12,6 +12,24 @@
  const P = () => curP || palette();
  const key = () => 'arApps_' + profIdx();
 
+ // « Réglages appli » dans la barre du bas (demande de Hakan, 17 décembre 2026) : migration faite une seule fois.
+ // Inséré juste après « Réglages voiture » (d:settings) dans la barre enregistrée de chaque profil, sans rien
+ // retirer ni déplacer ; barre pleine (12) ou raccourci déjà là : on ne touche à rien. Une fois la migration
+ // passée, si Hakan retire le raccourci (✎ ou appui long), il ne revient pas tout seul ; il peut le remettre
+ // par ✎ (section Actions du choix de raccourci). Profil neuf sans barre enregistrée : la barre par défaut
+ // (v47.js) le contient déjà, juste après d:settings.
+ if (!store.get('reglagesAppliBarre', false)) {
+  for (let i = 0; i < 3; i++) {
+   const L = store.get('arApps_' + i, null);
+   if (Array.isArray(L) && L.length < MAX && L.indexOf('x:reglagesappli') < 0) {
+    const at = L.indexOf('d:settings'), L2 = L.slice();
+    L2.splice(at < 0 ? L2.length : at + 1, 0, 'x:reglagesappli');
+    store.set('arApps_' + i, L2);
+   }
+  }
+  store.set('reglagesAppliBarre', true);
+ }
+
  // ================= 1. Waze suit la barre de gauche =================
  let pushed = safe(() => (store.get('gbLastRect', null) || {}).r.join(','), '');
  function rectNow() { return safe(() => Frame710.rect(true), null); }
@@ -87,7 +105,7 @@
  }
  const favs = () => safe(() => Import805.favs(), []) || [];
  const nightOn = () => store.get('nightMode', '') === 'toujours';
- const ACTIONS = { nuit: ['Mode nuit', 'moon'], cherche: ['Rechercher', 'search'], soleil: ['Plein soleil', 'sun'] };   // 8.18 : plein soleil
+ const ACTIONS = { reglagesappli: ['Réglages appli', 'gear'], nuit: ['Mode nuit', 'moon'], cherche: ['Rechercher', 'search'], soleil: ['Plein soleil', 'sun'] };   // 8.18 : plein soleil
  function iconBox(s, inner, bg, round) {
   return `<span class="fic" style="--ics:${s}px;background:${bg};${round ? 'border-radius:50%;' : ''}box-shadow:0 5px 12px #000a;color:#fff">${inner}</span>`;
  }
@@ -112,6 +130,7 @@
   const n = info(k); if (!n) return false;
   if (n.kind === 'page') { act(n.act); return true; }
   if (n.kind === 'contact') { if (!(A && A.openUrl && A.openUrl('tel:' + n.tel))) toast('Appel impossible depuis l’autoradio : compose ' + n.tel + ' sur le téléphone.'); return true; }
+  if (n.act === 'reglagesappli') { window.act('gear'); return true; }   // même action que l'engrenage du haut : réglages de Lanceur Hakan, code PIN (reglages820) et gros bouton Mise à jour compris, jamais les réglages de la voiture
   if (n.act === 'nuit') {
    if (nightOn()) store.set('nightMode', store.get('nuitAvant811', 'auto') || 'auto');
    else { store.set('nuitAvant811', store.get('nightMode', '') || 'auto'); store.set('nightMode', 'toujours'); }
@@ -138,7 +157,7 @@
    if (o.plus) return `<button data-act="arapp:pick:new" style="display:flex;flex-direction:column;align-items:center;gap:8px;color:${p.txt};width:${s + 30}px"><span style="width:${s}px;height:${s}px;border-radius:22%;border:2px dashed ${p.txt}88;display:flex;align-items:center;justify-content:center;font-size:34px">+</span><span style="font-size:14px;font-weight:600">Ajouter</span></button>`;
    const [tile, nm] = window.arTile(o.k, s, p), i = o.i;
    return `<div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;width:${s + 30}px">
-      <button data-act="${arEdit ? 'arapp:pick:' + i : 'arapp:open:' + i}" style="display:flex;flex-direction:column;align-items:center;gap:8px;color:${p.txt};${arEdit ? 'animation:fjig .28s infinite alternate' : ''}">${tile}<span style="font-size:14px;font-weight:600;max-width:${s + 30}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nm)}</span></button>
+      <button data-act="${arEdit ? 'arapp:pick:' + i : 'arapp:open:' + i}" style="display:flex;flex-direction:column;align-items:center;gap:8px;color:${p.txt};${arEdit ? 'animation:fjig .28s infinite alternate' : ''}">${tile}<span style="font-size:${nm.length > 13 ? 12.5 : 14}px;font-weight:600;max-width:${s + 30}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nm)}</span></button>
       ${arEdit ? `<button data-act="arapp:del:${i}" aria-label="Retirer" style="position:absolute;top:-8px;right:4px;width:28px;height:28px;border-radius:50%;background:#E53935;color:#fff;font-size:20px;font-weight:800;line-height:28px;box-shadow:0 2px 6px #0008">−</button>` : ''}</div>`;
   }).join('') + (n > 1 ? `<div style="width:${s + 30}px"></div>`.repeat(PER - view.length) : '');
   const dots = n > 1 ? `<div data-ar811dots style="position:absolute;top:0;left:50%;transform:translateX(-50%);display:flex;gap:2px">${Array.from({ length: n }, (_, j) => `<button data-act="ar811:pg:${j}" aria-label="Page ${j + 1} des raccourcis" style="width:30px;height:8px;display:flex;align-items:center;justify-content:center"><span style="display:block;width:${j === pg ? 14 : 5}px;height:4px;border-radius:2px;background:${j === pg ? p.acc : p.txt + '55'}"></span></button>`).join('')}</div>` : '';
@@ -147,7 +166,7 @@
   const pen = arEdit || safe(() => window.Try750 && !Try750.on('bar754'), false) ? '' : `<button data-act="bar754:edit" aria-label="Modifier les applis" style="position:absolute;top:4px;right:6px;width:30px;height:30px;border-radius:50%;background:${p.card2};color:${p.txt};font-size:15px;display:flex;align-items:center;justify-content:center">✎</button>`;
   const html = `<div data-arapps data-ar811 style="${card(p, 'position:relative;padding:10px 16px;display:flex;justify-content:space-around;align-items:center;height:100%')}">${items}${arrow}${dots}${done}${pen}</div>`;
   // Même réduction que la barre compacte (7.20) : icônes 42 px, marges serrées.
-  return safe(() => Compact720.compact(), false) ? html.replace(/--ics:64px/g, '--ics:42px').replace(/width:64px;height:64px/g, 'width:42px;height:42px').replace(/padding:10px 16px/g, 'padding:5px 12px').replace(/gap:8px/g, 'gap:4px').replace(/font-size:14px/g, 'font-size:12px') : html;
+  return safe(() => Compact720.compact(), false) ? html.replace(/--ics:64px/g, '--ics:42px').replace(/width:64px;height:64px/g, 'width:42px;height:42px').replace(/padding:10px 16px/g, 'padding:5px 12px').replace(/gap:8px/g, 'gap:4px').replace(/font-size:(?:14|12\.5)px/g, 'font-size:12px') : html;
  };
 
  // ---- choix d'un raccourci : sections « Pages de l'appli », « Actions », « Contacts favoris » ----
@@ -159,7 +178,7 @@
    return `<button data-act="arapp:set:${esc(k)}" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border-radius:14px;color:${p.txt};${on ? `background:${p.acc}22;box-shadow:inset 0 0 0 2px ${p.acc}` : ''}">${tile}<span style="font-size:13px;font-weight:600;max-width:100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nm)}</span></button>`; };
   const grid = (t, keys) => keys.length ? `<div style="font-size:13px;opacity:.75;margin:14px 0 8px">${t}</div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">${keys.map(cell).join('')}</div>` : '';
   const fl = favs().filter(c => c && c.tel).map(c => 'c:' + c.tel);
-  const extra = grid('Actions', ['x:nuit', 'x:cherche', 'x:soleil']) + grid('Pages de l\'appli', pages().map(x => 'p:' + x[0]))
+  const extra = grid('Actions', ['x:reglagesappli', 'x:nuit', 'x:cherche', 'x:soleil']) + grid('Pages de l\'appli', pages().map(x => 'p:' + x[0]))
    + (fl.length ? grid('Appeler un contact favori', fl) : `<div style="font-size:13px;opacity:.6;margin:14px 0 0">Contacts favoris : ajoute-les dans Réglages → Transfert → Thème et contacts, ils apparaîtront ici.</div>`);
   const anchor = '<div style="font-size:13px;opacity:.75;margin:14px 0 8px">Tes applis installées</div>';
   const out = html.indexOf(anchor) >= 0 ? html.replace(anchor, extra + anchor) : html;
