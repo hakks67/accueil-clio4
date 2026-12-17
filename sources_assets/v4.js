@@ -9,9 +9,10 @@
    - ~100 fonds d'écran + photos perso, nombre de raccourcis
    - vérification CAN au démarrage, sauvegarde / restauration, mises à jour */
 'use strict';
-const APP_VERSION = '1.00';
+const APP_VERSION = '1.01';
 const APP_AUTHOR = 'Hakan';
 const CHANGELOG = [
+['1.01', 'Décembre 2026', ['Correctif affichage autoradio (retour de Hakan sur son poste 1280×720, 240 dpi, WebView 74) : plein écran bord à bord, écrans qui ne se rétrécissent plus, échelle logique 1280×720 exacte.', 'Bouton « Mise à jour » en gros en haut des Réglages, avec la version actuelle, impossible à manquer.']],
 ['1.00', 'Décembre 2026', ['Première version Lanceur Hakan (nom choisi par Hakan, logo Renault fourni par lui) : reprise du lanceur avec l’accord de l’auteur d’origine, publiée depuis le dépôt hakks67/accueil-clio4. Réglages › Système › Mises à jour : bouton « Mise à jour » pour vérifier, télécharger puis installer la nouvelle version depuis la voiture.', 'Adaptation à la Renault Clio 4 1.5 dCi 90 ch de 2013 en cours : les contenus propres à l’ancienne voiture seront remplacés à l’étape suivante, sans valeur technique inventée.', 'Le paquet Android interne reste fr.gtline.accueil2008 pour garder les réglages et la chaîne de construction.']]];
 
 // Migration Accueil Clio : un appareil ayant enregistré l'ancien dépôt ou les
@@ -869,7 +870,8 @@ function pageSettings(p) {
   const side = SETCATS.map(([n, s], i) => `<button data-act="scat:${i}:0" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:48px;padding:0 14px;border-radius:12px;font-size:15px;font-weight:600;${i === setCat ? `background:${p.acc};color:${p.onAcc}` : `color:${p.txt}`}">${n}</button>${i === setCat && s.length > 1 ? `<div style="margin:2px 0 6px 18px;border-left:2px solid ${p.card2};padding-left:8px;display:flex;flex-direction:column">${s.map(([sn], j) => `<button data-act="scat:${i}:${j}" style="text-align:left;height:38px;padding:0 10px;border-radius:8px;font-size:14px;${j === setSub ? `background:${p.card2};color:${p.txt};font-weight:600` : `color:${p.mut}`}">${sn}</button>`).join('')}</div>` : ''}`).join('');
   const tabsRow = ''; // Les rubriques sont déjà accessibles dans la colonne de gauche.
   let body = '';try {body = subs[setSub][1](p);} catch (e) {body = `<div style="color:#FF6B6B">Erreur : ${esc(e.message)}</div>`;}
-  return pageFrame(p, `${window.Settings720 ? Settings720.toolbar(p) : ''}<div style="display:grid;grid-template-columns:min(300px,32%) minmax(0,1fr);gap:12px;flex:1;min-height:0">
+  const updBtn = `<button data-act="${updInfo && verNum(updInfo.version) > verNum(APP_VERSION) ? 'updGet' : 'updCheck'}" style="display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:64px;padding:10px 20px;margin-bottom:10px;border-radius:16px;background:${p.acc};color:${p.onAcc};font-size:20px;font-weight:800;text-align:left;flex:none"><span>⬇ Mise à jour</span><span style="font-size:15px;font-weight:700;opacity:.92">Version actuelle ${APP_VERSION}${updInfo && verNum(updInfo.version) > verNum(APP_VERSION) ? ' · nouvelle ' + esc(updInfo.version) + ' disponible' : ' · appuyer pour vérifier'}</span></button>`;
+  return pageFrame(p, `${window.Settings720 ? Settings720.toolbar(p) : ''}${updBtn}<div style="display:grid;grid-template-columns:min(300px,32%) minmax(0,1fr);gap:12px;flex:1;min-height:0">
     <div class="scroll" data-settings-scroll="side" style="${card(p, 'padding:12px 10px;display:flex;flex-direction:column;gap:2px')}"><div style="font-size:24px;font-weight:700;padding:4px 10px 10px">Paramètres</div>${side}</div>
     <div style="${card(p, 'padding:14px 18px;display:flex;flex-direction:column;min-height:0')}"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div style="font-size:20px;font-weight:700">${cn}${subs.length > 1 ? ` <span style="color:${p.mut};font-weight:500">› ${subs[setSub][0]}</span>` : ''}</div>${chipBtn(p, 'tab:home', 'Fermer')}</div>${tabsRow}<div class="scroll" data-settings-scroll="body" style="flex:1;min-height:0;padding-right:6px">${body}</div></div></div>`);
 }

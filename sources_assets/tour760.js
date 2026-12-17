@@ -79,7 +79,7 @@
  function close() { drop(); run = null; }
  // Les écrans du démarrage (choix du profil, « le point avant de partir ») sont fermés : ils cacheraient la zone expliquée.
  const clearStartup = () => { safe(() => welClose()); safe(() => brfClose()); safe(() => { brfWant = null; }); safe(() => closeOverlays()); };
- function el(html) { drop(); clearStartup(); layer = document.createElement('div'); layer.id = 'tour760'; layer.style.cssText = 'position:fixed;inset:0;z-index:2147483000;font-family:Inter,system-ui,sans-serif;color:#fff'; layer.innerHTML = html; document.body.appendChild(layer); return layer; }
+ function el(html) { drop(); clearStartup(); layer = document.createElement('div'); layer.id = 'tour760'; layer.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;z-index:2147483000;font-family:Inter,system-ui,sans-serif;color:#fff'; layer.innerHTML = html; document.body.appendChild(layer); return layer; }
  const B = (id, t, pri) => `<button data-t="${id}" style="height:48px;padding:0 22px;border-radius:14px;font-weight:800;font-size:17px;border:0;cursor:pointer;${pri ? 'background:#e0312b;color:#fff' : 'background:#ffffff1f;color:#fff'}">${t}</button>`;
  const card = 'background:#1b2233;border-radius:22px;box-shadow:0 30px 80px #000c;';
 
@@ -88,8 +88,8 @@
  function welcome(then) {
   if (driving()) { safe(() => toast('La bienvenue s’affichera à l’arrêt.')); pending = then || 'all'; return; }
   const names = safe(() => profiles(), ['Conducteur']), cur = safe(() => profIdx(), 0);
-  const L = el(`<div style="position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,#2b3f7a,#0b1020 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px">
-   <div style="font-size:clamp(28px,4vw,46px);font-weight:900;text-align:center">Bienvenue dans ta Clio 4 1.5 dCi 90 👋</div>
+  const L = el(`<div style="position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(circle at 30% 20%,#2b3f7a,#0b1020 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px">
+   <div style="font-size:42px;font-weight:900;text-align:center">Bienvenue dans ta Clio 4 1.5 dCi 90 👋</div>
    <div id="t760hi" style="font-size:20px;opacity:.85">${greet()} ${esc(names[cur] || '')} ! Qui conduit ? Choisis ton profil, ou crée-le.</div>
    <div style="display:flex;gap:18px;flex-wrap:wrap;justify-content:center">${names.map((n, i) => { const ph = safe(() => Photo760.get(i), ''); return `<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><button data-t="p${i}" style="width:170px;height:190px;border-radius:22px;border:0;cursor:pointer;background:#ffffff12;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;${i === cur ? 'box-shadow:0 0 0 4px #e0312b' : ''}"><span style="width:86px;height:86px;border-radius:50%;background:${ph ? `url('${ph}') center/cover` : COLORS[i % COLORS.length]};display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900">${ph ? '' : esc((n || '?')[0].toUpperCase())}</span><b style="font-size:20px">${esc(n)}</b></button><label style="padding:6px 12px;border-radius:10px;background:#ffffff1f;font-size:14px;font-weight:700;cursor:pointer">📷 ${ph ? 'Changer la photo' : 'Ajouter une photo'}<input type="file" accept="image/*" data-photo760="${i}" style="display:none"></label></div>`; }).join('')}
     <button data-t="new" style="width:170px;height:190px;border-radius:22px;border:3px dashed #ffffff55;background:none;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px"><span style="font-size:54px">＋</span><b style="font-size:18px">Nouveau conducteur</b></button></div>

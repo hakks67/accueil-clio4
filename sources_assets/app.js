@@ -1445,7 +1445,7 @@ let fit830Timer = null,fit830Key = '';
 function fit() {
   const W = window.innerWidth,H = window.innerHeight,st = $('stage');
   if (!W || !H || !st) return;
-  let s = Math.max(0.72, Math.min(1.35, W / 1280));
+  let s = Math.max(0.5, Math.min(1.35, W / 1280)); /* 240 dpi: W=853 CSS -> s=0,666, logique 1280x720 exacte, plein ecran */
   if (H / s < 540) s = Math.max(0.6, H / 540);
   if (W / s > 2100) s = W / 2100;
   const LW = Math.round(W / s),LH = Math.round(H / s);
@@ -1474,6 +1474,9 @@ window.onResumeHome = () => {appsCache = null;fit();};
 
 function start() {
   fit();setupPress();render();
+  /* Plein ecran bord a bord demande au poste (barres systeme masquees si le
+     firmware l'accepte), puis re-mesure apres bascule. */
+  try { if (A && A.setImmersive) { A.setImmersive(true); setTimeout(fit, 450); } } catch (e) {}
   setInterval(ecoTick, 1000);
   displayEvery725(() => {if (tab === 'calib') {const qi = qfInfo();setK('qfInfo', qi.txt);setK('qfHex', qi.q.last || '');}if (tab === 'home') paint();else if (tab === 'eco' && Date.now() % 10000 < 1000) requestRender725();}, 1000);
   setInterval(() => {if (window.Perf725 && Perf725.paused()) {if (trip) store.set('trip', trip);return;}if (store.get('autoStack', false) && tab === 'home' && homePage === 0 && !editing && curP && curP.layout === 'custom' && !fPick && !fFolder) {const pg = fCfg().pages[homePage] || [];let ch = false;pg.forEach((it) => {if (it.t === 'w' && it.b.length > 1) {stackIdx[it.id] = ((stackIdx[it.id] || 0) + 1) % it.b.length;ch = true;}});if (ch) render();}if (!editing && !fPick && !fFolder && (tab !== 'home' || homePage !== 0) && tab !== 'calib' && tab !== 'settings' && Date.now() - lastTouch > 60000 && !$('settings').classList.contains('on')) {tab = 'home';homePage = 0;render();}if (tab === 'themes' && moving()) render();if (trip) store.set('trip', trip);updateStation(false);maybeLimit();if (store.get('autoNight_' + profIdx(), false)) {const p = palette();if (p.tid !== curP.tid) render();}}, 10000);
