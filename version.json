@@ -1,6 +1,6 @@
 {
-  "version": "1.0.2",
-  "apk": "https://github.com/hakks67/accueil-clio4/releases/download/v1.0.2/LanceurHakan_v1.0.2.apk",
-  "sha256": "642196356b5b132ffe45b9906aacbbd9162e9c9e61df5a9afba3ba451a9bd249",
-  "notes": "Version 1.0.2 Lanceur Hakan : bouton Reglages appli a cote de Reglages voiture, Reglages optimises et fluidifies en deux colonnes comme la version test. Dans la voiture : Reglages > bouton Mise a jour, telechargement depuis les releases de hakks67/accueil-clio4, verification de l'empreinte, puis Android demande d'appuyer sur Installer."
+  "version": "1.0.3",
+  "apk": "https://github.com/hakks67/accueil-clio4/releases/download/v1.0.3/LanceurHakan_v1.0.3.apk",
+  "sha256": "7019f693406357f41527e520a8887aee86c036b8f370cd283a8ab424e6902df4",
+  "notes": "Version 1.0.3 Lanceur Hakan : bienvenue et Bonsoir plein ecran (cinq blocs), onglets Route/Voiture/Loisirs/Outils reintegres, bouton Stations, Pleins, accueil allege et nouveautes utiles (Conduite utile, Ou est ma voiture, Budget et rappels, commandes vocales, mode nuit auto, raccourcis au doigt). Dans la voiture : Reglages > bouton Mise a jour, telechargement depuis les releases de hakks67/accueil-clio4, verification de l'empreinte, puis Android demande d'appuyer sur Installer."
 }
