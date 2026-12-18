@@ -31,6 +31,12 @@
    const info = safe(() => Update720.pending, null);
    if (busy()) { Update720.pending = null; openDownloads(); render(); return; }
    const ok = safe(() => Files721.start(info), false);
+   // Repli : si le pont natif refuse (ancienne validation), le navigateur de
+   // l'autoradio télécharge le fichier, Android propose ensuite Installer.
+   if (!ok && info && Update720.valid(info.apk) && typeof A !== 'undefined' && A && A.openUrl) {
+    saveBackup(true); A.openUrl(info.apk);
+    toast('Téléchargement ouvert sur l\'autoradio : touche le fichier téléchargé, puis Installer.');
+   }
    Update720.pending = null;        // la fenêtre se ferme toujours, même si le téléchargement n'a pas pu partir
    if (ok) openDownloads();
    render(); return;
@@ -38,5 +44,38 @@
   if (a === 'update720:later') { if (window.Update720) Update720.pending = null; render(); return; }
   return act0.apply(this, arguments);
  };
- window.Maj797 = { busy, openDownloads };
+ // ---------- Mise à jour automatique (demande de Hakan, 18 décembre) ----------
+ // Vérification auto déjà au démarrage + toutes les 6 h (updAuto). Ici :
+ // téléchargement automatique dès qu'une version est disponible et que la
+ // voiture est à l'arrêt, puis proposition claire d'installation.
+ // Android demandera toujours « Installer » : pas d'installation silencieuse.
+ let autoTried = '';
+ function autoUpdate() {
+  try {
+   if (store.get('updAuto', true) === false || busy()) return;
+   const info = safe(() => updInfo, null);
+   if (!info || verNum(info.version) <= verNum(APP_VERSION)) return;
+   if (typeof moving === 'function' && moving()) return; // à l'arrêt seulement
+   const key = info.version + '@' + new Date().toDateString();
+   if (autoTried === key) return;
+   autoTried = key;
+   if (safe(() => Files721.start(info), false)) toast('Mise à jour ' + info.version + ' : téléchargement automatique…');
+  } catch (e) { /* jamais bloquant */ }
+ }
+ let readyShown = '';
+ function proposeInstall() {
+  try {
+   const st = safe(() => Files721.state, null);
+   if (!st || st.phase !== 'ready') return;
+   const key = String(safe(() => updInfo && updInfo.version, ''));
+   if (readyShown === key) return;
+   if (typeof moving === 'function' && moving()) return;
+   readyShown = key;
+   toast('Mise à jour prête : Réglages › Mises à jour › Installer.');
+   openDownloads(); render();
+  } catch (e) { /* jamais bloquant */ }
+ }
+ setInterval(() => { autoUpdate(); proposeInstall(); }, 15000);
+ setTimeout(autoUpdate, 45000);
+ window.Maj797 = { busy, openDownloads, autoUpdate };
 })();

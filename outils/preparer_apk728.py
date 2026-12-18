@@ -99,7 +99,7 @@ def main():
     p.add_argument('--prepare-only',action='store_true',help='Produit uniquement un paquet non signé, non destiné à l’installation.')
     p.add_argument('--keystore',type=Path);p.add_argument('--apksigner');p.add_argument('--output',type=Path,required=True)
     p.add_argument('--native-dex',type=Path,help='Pont GPS compilé et vérifié, remplaçant uniquement classes3.dex.')
-    p.add_argument('--version',default='1.0.3',help='Version à construire, lue depuis APP_VERSION par le workflow (aucune liste à mettre à jour).')
+    p.add_argument('--version',default='1.0.4',help='Version à construire, lue depuis APP_VERSION par le workflow (aucune liste à mettre à jour).')
     a=p.parse_args();version=a.version
     try:code=version_code(version)
     except ValueError as e:p.error(str(e))

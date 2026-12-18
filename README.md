@@ -1,6 +1,6 @@
 # Lanceur Hakan
 
-**Lanceur Android pour autoradio · Version 1.0.3 · Renault Clio 4, 2013, 1.5 dCi 90 ch diesel**
+**Lanceur Android pour autoradio · Version 1.0.4 · Renault Clio 4, 2013, 1.5 dCi 90 ch diesel**
 
 Lanceur Hakan (anciennement « Accueil Clio » en préparation, logo Renault fourni par Hakan : `sources_assets/icon-lanceur-hakan.png`, `logo-renault.png`, `logo-renault-blanc.png`) est l'adaptation, pour la Clio 4 de Hakan et son autoradio
 Android, d'un lanceur repris avec l'accord de son auteur d'origine. Le dépôt
@@ -8,7 +8,7 @@ de référence est `hakks67/accueil-clio4` ; les mises à jour, les pages
 téléphone (QR) et les rapports de diagnostic pointent vers ce dépôt et vers
 `hakks67.github.io/accueil-clio4`.
 
-**État actuel : version 1.0.3** (accumulation validée en test par Hakan les 17 et 18 décembre, envoi demandé le 18 décembre : bienvenue et « Bonsoir Profil » plein écran en cinq blocs, onglets Route/Voiture/Loisirs/Outils réintégrés et jamais vidés par le mode secours, bouton Stations, Pleins, nouveautés utiles (Conduite utile, Où est ma voiture, Budget et rappels, commandes vocales, mode nuit auto, raccourcis au doigt), accueil allégé — batterie et case Bonsoir retirées, icônes centrées, engrenage réglages, « Réglages voiture » retiré des barres). L'adaptation se fait par étapes : indépendance vis-à-vis du dépôt
+**État actuel : version 1.0.4** (accumulation validée en test par Hakan les 17 et 18 décembre, envoi demandé le 18 décembre : bienvenue et « Bonsoir Profil » plein écran en cinq blocs, onglets Route/Voiture/Loisirs/Outils réintégrés et jamais vidés par le mode secours, bouton Stations, Pleins, nouveautés utiles (Conduite utile, Où est ma voiture, Budget et rappels, commandes vocales, mode nuit auto, raccourcis au doigt), accueil allégé — batterie et case Bonsoir retirées, icônes centrées, engrenage réglages, « Réglages voiture » retiré des barres). L'adaptation se fait par étapes : indépendance vis-à-vis du dépôt
 d'origine (faite), clés et secrets propres à Hakan, adaptation du contenu
 à la Clio, puis publication et tests.
 
