@@ -1,6 +1,6 @@
 {
-  "version": "1.0.6",
-  "apk": "https://github.com/hakks67/accueil-clio4/releases/download/v1.0.6/LanceurHakan_v1.0.6.apk",
-  "sha256": "beddc2c6b0f3bc91d1fe8bebfda1bf168a3f4c29b515940365c1fb0c21bd03be",
-  "notes": "Version 1.0.6 : reseau apaise (serveur cartographique mort overpass.nchc.org.tw retire, pauses automatiques apres echec sans reessai en boucle, cache des limitations et des lieux en repli silencieux, journal allege), vigilance meteo reparee (flux JSON MeteoAlarm, fini le 406), aide pas a pas dans Reglages > Aide et depannage (lanceur officiel Accueil > Lanceur Hakan > Toujours, demarrage automatique par-dessus les autres applis, test du cadre GPS Waze, bouton Infos voiture CAN), programme Recuperation vehicule dans Reglages > Vehicule > Donnees CAN. Point 17 : raccourci Stations retire de l accueil (programme conserve dans Route), ecritures et cadres alignes comme la version test, texte musique espace de la pochette. Point 19 valide : CarPlay (SpeedPlay) dans le cadre a la place de Waze, ecran et widgets inchanges. Point 18 : micro en double retire."
+  "version": "1.0.7",
+  "apk": "https://github.com/hakks67/accueil-clio4/releases/download/v1.0.7/LanceurHakan_v1.0.7.apk",
+  "sha256": "06e0cd2810e1cb27bdba12ea234caaa14c283c57571266f73153895137927a63",
+  "notes": "Version 1.0.7 Lanceur Hakan : AutoLink (CarPlay) dans le cadre, boutons du cadre repares (Ouvrir ici, Plein ecran, Changer d'appli), onglets et programmes ouverts (Pleins) optimises pour l'ecran du poste. Mise a jour automatique depuis l'autoradio, Android demande Installer."
 }
