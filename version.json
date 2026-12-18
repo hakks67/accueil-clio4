@@ -1,6 +1,6 @@
 {
-  "version": "1.0.4",
-  "apk": "https://github.com/hakks67/accueil-clio4/releases/download/v1.0.4/LanceurHakan_v1.0.4.apk",
-  "sha256": "8436070750aa9e6235e7dbe0e460d48c83964b1bd0197e6555eb9c5c7747ed85",
-  "notes": "Version 1.0.4 Lanceur Hakan : mise a jour automatique depuis l'autoradio (verification au demarrage, telechargement automatique a l'arret, proposition d'installation, Android demande toujours Installer) et correctif du pont natif qui bloquait le bouton Mise a jour. Contient tout la 1.0.3."
+  "version": "1.0.5",
+  "apk": "https://github.com/hakks67/accueil-clio4/releases/download/v1.0.5/LanceurHakan_v1.0.5.apk",
+  "sha256": "f1467b7abf017ca1c074ccdb2ee4a2a7ba27d1c251a43a4579f0c0cfdc7c96f4",
+  "notes": "Version 1.0.5 : affichage optimise (accueil entier, onglets entiers, stations lisibles), bouton Infos voiture du poste, ecran Test CAN dans Reglages > Vehicule > Donnees CAN (chaque signal en direct ou pas recu, boutons Ca marche / Ca marche pas), bandeau de demarrage corrige."
 }
