@@ -9,7 +9,7 @@
    - ~100 fonds d'écran + photos perso, nombre de raccourcis
    - vérification CAN au démarrage, sauvegarde / restauration, mises à jour */
 'use strict';
-const APP_VERSION = '1.0.4';
+const APP_VERSION = '1.0.5';
 const APP_AUTHOR = 'Hakan';
 const CHANGELOG = [
 ['1.0.4', 'Décembre 2026', ['Mise à jour automatique depuis l\'autoradio : vérification au démarrage, téléchargement automatique à l\'arrêt quand une version est disponible, proposition d\'installation claire (Android demande toujours « Installer »). Correctif du pont natif qui exigeait l\'URL de l\'ancien dépôt et bloquait le bouton Mise à jour.']],

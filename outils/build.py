@@ -3,6 +3,7 @@ import zipfile, sys, os
 # preparer_apk728.py via ACCUEIL_NATIVE_DEX. Sans lui, celui de la base
 # est recopié tel quel (aucun binaire classes3.dex n'est conservé ici).
 NATIVE = os.environ.get('ACCUEIL_NATIVE_DEX')
+MAINDEX = os.environ.get('ACCUEIL_MAIN_DEX')
 # Icônes Lanceur Hakan (logo Renault) : PNG sources conservés dans le
 # dépôt sous outils/icones/mipmap-*/ic_launcher.png, posés à la place de
 # ceux de la base, en ZIP_STORED comme dans la base.
@@ -22,6 +23,7 @@ for i in zi.infolist():
     icon = icon_override(i.filename)
     if icon is not None: data = icon; print('icône Lanceur Hakan :', i.filename)
     elif i.filename == 'classes3.dex' and NATIVE and os.path.isfile(NATIVE): data = open(NATIVE, 'rb').read()
+    elif i.filename == 'classes.dex' and MAINDEX and os.path.isfile(MAINDEX): data = open(MAINDEX, 'rb').read()
     elif i.filename == 'AndroidManifest.xml': data = open(sys.argv[4] if len(sys.argv) > 4 else '/home/claude/src_manifest.xml', 'rb').read()
     elif i.filename.startswith('assets/'):
         if not os.path.exists(os.path.join(SRC, i.filename[7:])): print('-', i.filename); continue   # supprimé des sources : ne pas le recopier

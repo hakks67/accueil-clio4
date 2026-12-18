@@ -73,9 +73,52 @@
   window.__chromeMajeur = mChrome ? parseInt(mChrome[1], 10) : 0;
 
   /* ---- Écran de démarrage / diagnostic ---- */
+  /* 1.0.5 : faux positif corrigé (photo Hakan 2026-12-18). Avant, après
+     8 s le minuteur s'arrêtait et le bandeau d'erreur restait affiché même
+     quand l'accueil finissait par apparaître derrière. Maintenant :
+     - on détecte l'écran réellement rendu et visible (pas seulement
+       #screen : aussi les écrans de démarrage/bienvenue par-dessus) ;
+     - l'erreur n'apparaît qu'après 20 s sans rien de visible ;
+     - la surveillance continue après l'erreur et le bandeau est retiré
+       dès que l'accueil (ou tout écran) apparaît. */
+  function visible(el) {
+    try {
+      if (!el || el.id === 'boot74') return false;
+      var r = el.getBoundingClientRect();
+      if (!r || r.width < 60 || r.height < 40) return false;
+      var st = window.getComputedStyle ? getComputedStyle(el) : null;
+      if (st && (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity || '1') === 0)) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+  function contenuReel(el) {
+    try {
+      if (!visible(el)) return false;
+      var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      var boutons = el.getElementsByTagName ? el.getElementsByTagName('button').length : 0;
+      return txt.length > 40 || boutons >= 2;
+    } catch (e) { return false; }
+  }
   function ecranPlein() {
     var scr = document.getElementById('screen');
-    return !!(scr && scr.innerHTML.replace(/\s+/g, '').length > 40);
+    if (scr && scr.innerHTML.replace(/\s+/g, '').length > 40 && visible(scr)) return true;
+    /* Écrans posés par-dessus (bienvenue, Bonsoir, point avant de partir…) :
+       enfants visibles du stage et du body, hors bandeau et hors carte. */
+    var zones = [];
+    var stage = document.getElementById('stage');
+    if (stage) zones.push(stage);
+    if (document.body) zones.push(document.body);
+    for (var z = 0; z < zones.length; z++) {
+      var enfants = zones[z].children || [];
+      for (var i = 0; i < enfants.length; i++) {
+        var el = enfants[i];
+        if (!el || el.id === 'boot74' || el.id === 'mapHold' || el.id === 'toast') continue;
+        var tag = (el.tagName || '').toLowerCase();
+        if (tag === 'script' || tag === 'style' || tag === 'link') continue;
+        if (contenuReel(el)) return true;
+      }
+    }
+    return false;
   }
   function boite() {
     var b = document.getElementById('boot74');
@@ -104,18 +147,38 @@
     if (b && b.parentNode) b.parentNode.removeChild(b);
   }
   function demarrer() {
+    if (ecranPlein()) return;
     afficher('Lanceur Hakan démarre…', '');
     var debut = Date.now();
-    var timer = setInterval(function () {
-      if (ecranPlein()) { clearInterval(timer); retirer(); return; }
-      if (Date.now() - debut > 8000) {
-        clearInterval(timer);
+    var erreurAffichee = false;
+    var observateur = null;
+    function fini() {
+      clearInterval(timer);
+      if (observateur) { try { observateur.disconnect(); } catch (e) {} observateur = null; }
+      retirer();
+    }
+    function verifier() {
+      if (ecranPlein()) { fini(); return; }
+      var ecoule = Date.now() - debut;
+      if (!erreurAffichee && ecoule > 20000) {
+        erreurAffichee = true;
         afficher('Lanceur Hakan n’a pas réussi à afficher son écran.',
           'Envoie une photo de cet écran à Perle.\n' +
           'WebView : ' + (navigator.userAgent || '?') + '\n' +
           (erreurs.length ? 'Erreurs :\n- ' + erreurs.join('\n- ') : 'Aucune erreur JavaScript captée : le blocage est avant ou hors des écrans.'));
       }
-    }, 250);
+      /* Même après l'erreur, on continue de surveiller : si l'écran
+         finit par apparaître, le bandeau disparaît tout seul. */
+      if (ecoule > 600000) { clearInterval(timer); if (observateur) { try { observateur.disconnect(); } catch (e) {} } }
+    }
+    var timer = setInterval(verifier, 250);
+    try {
+      if (window.MutationObserver && document.body) {
+        observateur = new MutationObserver(function () { verifier(); });
+        observateur.observe(document.body, { childList: true, subtree: true });
+      }
+    } catch (e) { observateur = null; }
+    verifier();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);
   else demarrer();

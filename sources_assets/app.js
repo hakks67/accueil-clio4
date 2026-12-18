@@ -847,7 +847,7 @@ function pageCalib(p) {
 function qfInfo() {
   let q = {};try {q = JSON.parse(window.Android && Android.qfStatus ? Android.qfStatus() : '{}');} catch (e) {q = {};}
   const c = car || {};
-  const etat = !q.bound ? 'service CAN introuvable' + (q.err ? ' (' + q.err + ')' : '') : !q.linked ? 'connexion en cours…' : q.init ? 'connecté ✓' : 'connecté, accès refusé' + (q.err ? ' (' + q.err + ')' : '');
+  const etat = !q.bound ? 'service CAN du firmware QF (com.qf.vehicle) absent sur cet autoradio : les donnees CAN du boitier ne sont pas accessibles a l application' + (q.err ? ' (' + q.err + ')' : '') : !q.linked ? 'connexion en cours…' : q.init ? 'connecté ✓' : 'connecté, accès refusé' + (q.err ? ' (' + q.err + ')' : '');
   return { q, txt: `Service CAN : ${etat} · paquets voiture ${q.car || 0}, portes ${q.door || 0}, diffusion ${q.bc || 0} · tr/min ${c.rpm > 0 ? c.rpm : '—'} · gazole ${c.fuel > 0 ? fr1(c.fuel) + ' L' : '—'} · autonomie ${c.range > 0 ? Math.round(c.range) + ' km' : '—'}` };
 }
 function calibNext() {
@@ -1459,10 +1459,10 @@ function setupPress() {
    de respirer, les zones défilantes prennent le relais. */
 let fit830Timer = null,fit830Key = '';
 function fit() {
-  const W = window.innerWidth,H = window.innerHeight,st = $('stage');
+  const vv = window.visualViewport,de = document.documentElement;
+  const W = Math.min(window.innerWidth, vv && vv.width ? vv.width : 1e9, de && de.clientWidth ? de.clientWidth : 1e9),H = Math.min(window.innerHeight, vv && vv.height ? vv.height : 1e9, de && de.clientHeight ? de.clientHeight : 1e9),st = $('stage'); /* 1.0.5 : plus petite taille visible reelle */
   if (!W || !H || !st) return;
-  let s = Math.max(0.5, Math.min(1.35, W / 1280)); /* 240 dpi: W=853 CSS -> s=0,666, logique 1280x720 exacte, plein ecran */
-  if (H / s < 540) s = Math.max(0.6, H / 540);
+  let s = Math.max(0.4, Math.min(1.35, W / 1280, H / 720)); /* 1.0.5 : tient en largeur ET hauteur, jamais coupe a droite/en bas */
   if (W / s > 2100) s = W / 2100;
   const LW = Math.round(W / s),LH = Math.round(H / s);
   window.__scale830 = s;window.__logical830 = { w: LW, h: LH, s };

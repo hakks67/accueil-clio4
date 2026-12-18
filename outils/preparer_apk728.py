@@ -70,10 +70,11 @@ def manifest_values(data):
                 return values
         pos+=length
     raise AssertionError('Manifeste Android absent.')
-def validate(apk,source,base,version='1.00',code=100,native_dex=None):
+def validate(apk,source,base,version='1.00',code=100,native_dex=None,main_dex=None):
     with zipfile.ZipFile(apk) as z,zipfile.ZipFile(base) as b:
         assert z.testzip() is None
-        for n in ['classes.dex','classes2.dex']:assert z.read(n)==b.read(n),'Code Android principal différent de la base vérifiée.'
+        assert z.read('classes.dex')==(main_dex.read_bytes() if main_dex else b.read('classes.dex')),'Code Android principal différent du patch vérifié.'
+        assert z.read('classes2.dex')==b.read('classes2.dex'),'Code Android secondaire différent de la base vérifiée.'
         assert z.read('classes3.dex')==(native_dex.read_bytes() if native_dex else b.read('classes3.dex')),'Pont GPS différent de la compilation vérifiée.'
         for f in source.rglob('*'):
             if f.is_file():assert z.read('assets/'+f.relative_to(source).as_posix())==f.read_bytes(),'Asset différent : '+f.name
@@ -99,6 +100,7 @@ def main():
     p.add_argument('--prepare-only',action='store_true',help='Produit uniquement un paquet non signé, non destiné à l’installation.')
     p.add_argument('--keystore',type=Path);p.add_argument('--apksigner');p.add_argument('--output',type=Path,required=True)
     p.add_argument('--native-dex',type=Path,help='Pont GPS compilé et vérifié, remplaçant uniquement classes3.dex.')
+    p.add_argument('--main-dex',type=Path,help='classes.dex patché et vérifié (PatchDex105), remplaçant uniquement classes.dex.')
     p.add_argument('--version',default='1.0.4',help='Version à construire, lue depuis APP_VERSION par le workflow (aucune liste à mettre à jour).')
     a=p.parse_args();version=a.version
     try:code=version_code(version)
@@ -119,6 +121,9 @@ def main():
             shutil.copy2(a.native_dex,w/'classes3.dex')
         run([sys.executable,ROOT/'outils/axml.py',w/'base.xml',w/'manifest.xml',version,str(code)])
         env=dict(os.environ,ACCUEIL_NATIVE_DEX=str(w/'classes3.dex'))
+        if a.main_dex:
+            assert a.main_dex.is_file() and a.main_dex.read_bytes().startswith(b'dex\n'),'classes.dex patché invalide.'
+            env['ACCUEIL_MAIN_DEX']=str(a.main_dex)
         run([sys.executable,ROOT/'outils/build.py',base,w/'unsigned.apk',source,w/'manifest.xml'],env)
         run([sys.executable,ROOT/'outils/align.py',w/'unsigned.apk',w/'aligned.apk'])
         result=w/'aligned.apk'
@@ -130,7 +135,7 @@ def main():
             if a.keystore.suffix.lower() in ('.p12','.pfx'):command+=['--ks-type','PKCS12']
             run(command+[result]);result=w/'signed.apk'
             assert cert(a.apksigner,result),'Signature illisible : aucune sortie conservée.'
-        validate(result,source,base,version,code,a.native_dex)
+        validate(result,source,base,version,code,a.native_dex,a.main_dex)
         a.output.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(result,a.output)
     print('Paquet non signé, non installable.' if a.prepare_only else 'APK Lanceur Hakan signé avec la clé dédiée, sans publication automatique.')
     print('SHA256',digest(a.output))

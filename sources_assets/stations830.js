@@ -442,8 +442,10 @@
    L.circle([here.lat, here.lon], { radius: Math.max(15, Math.min(150, here.acc || 25)), color: '#1a73e8', weight: 1, fillColor: '#1a73e8', fillOpacity: .14, interactive: false }).addTo(layer);
    L.circleMarker([here.lat, here.lon], { radius: 8, color: '#fff', weight: 3, fillColor: '#1a73e8', fillOpacity: 1, interactive: false }).addTo(layer);
   }
+  const shownPts = [];
   for (const s of list) {
    const on = s.id === Stations738.state.pickId;
+   try { const pt = map.latLngToContainerPoint([s.lat, s.lon]); if (!on && shownPts.some(q => Math.abs(q.x - pt.x) < 48 && Math.abs(q.y - pt.y) < 52)) continue; shownPts.push(pt); } catch (e) {} /* 1.0.5 : pas de marqueurs qui se chevauchent */
    const c = priceColor(s, low, high, 44);
    const r = priceRatio(s, low, high);
    const fg = s.p > 0 && r > .34 && r < .72 ? '#1d2733' : '#fff'; // jaune/orange clair : texte foncé
@@ -451,7 +453,7 @@
    const os = openState(s);
    const icon = L.divIcon({
     className: 'st738-pin', iconSize: null, iconAnchor: [0, 0],
-    html: `<div class="st738-bub st830-bub${on ? ' on' : ''}${s.closed ? ' off' : ''}" style="--c:${c};--fg:${fg}" title="${e(displayName(s))}${os ? ' · ' + e(os[0]) : ''}">${logo(s, 48)}<b>${e(text)}</b></div>`
+    html: `<div class="st738-bub st830-bub${on ? ' on' : ''}${s.closed ? ' off' : ''}" style="--c:${c};--fg:${fg}" title="${e(displayName(s))}${os ? ' · ' + e(os[0]) : ''}">${logo(s, 28)}<b>${e(text)}</b></div>`
    });
    L.marker([s.lat, s.lon], { icon, zIndexOffset: on ? 1000 : Math.round(-s.dist * 10) })
     .addTo(layer).on('click', () => window.act('st738:pick:' + s.id));
@@ -579,11 +581,11 @@
     exactement le bug vu par Roudousa. Vérifié par capture avec de vrais logos. */
  .st830-logo.has img,.leaflet-container .leaflet-marker-pane .st830-logo.has img{opacity:1!important}
  .st830-logo.has .st830-logo-fb{visibility:hidden!important}
- .st738-bub.st830-bub{background:var(--c);color:var(--fg);border:2px solid #ffffffd9;padding:4px 4px 5px;width:58px;box-sizing:border-box}
- .st738-bub.st830-bub b{color:var(--fg);font-size:16px;margin-top:4px;text-shadow:0 1px 2px #0004}
+ .st738-bub.st830-bub{background:var(--c);color:var(--fg);border:2px solid #ffffffd9;padding:3px 3px 4px;width:44px;box-sizing:border-box}
+ .st738-bub.st830-bub b{color:var(--fg);font-size:13px;margin-top:4px;text-shadow:0 1px 2px #0004}
  .st738-bub.st830-bub:after{border-top-color:var(--c)}
  .st738-bub.st830-bub.on{background:var(--c);outline:3px solid #1a73e8;outline-offset:1px}
- .st738-bub.st830-bub .st830-logo{display:flex;margin:0 auto;width:48px!important;height:48px!important;border-radius:7px}
+ .st738-bub.st830-bub .st830-logo{display:flex;margin:0 auto;width:28px!important;height:28px!important;border-radius:7px}
  .st830-drawer{position:absolute;top:0;left:0;bottom:0;z-index:1400;width:430px;max-width:94%;background:#11151d;color:#f2f2f4;border-right:1px solid #ffffff2a;box-shadow:12px 0 32px #000a;padding:18px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;animation:st830in .18s ease-out}
  @keyframes st830in{from{transform:translateX(-40px);opacity:.4}to{transform:none;opacity:1}}
  @media (prefers-reduced-motion:reduce){.st830-drawer{animation:none}}
