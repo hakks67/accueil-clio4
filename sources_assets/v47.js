@@ -444,7 +444,7 @@ let gbMenu = false,gbKey = '',gbT = 0,gbFail = false,gbLive = false,gbProbe = 0;
 const gbMode = () => store.get('gbMode', '');
 GBLOCKS.gpsbox = { n: 'Appli du cadre (AutoLink, Waze…)', r: (p) => {
     const pk = gbPk(),nm = gbName(pk),m = gbMode(),b = (act, t, main) => `<button data-act="${act}" style="height:58px;min-width:150px;margin:5px;padding:0 20px;border-radius:${Math.max(8, p.r - 6)}px;background:${main ? p.acc : p.card2};color:${main ? p.onAcc : p.txt};font-size:16px;font-weight:700;border:1px solid ${p.mut}33;touch-action:none">${t}</button>`;
-    const txt = m === 'plein' ? `Ton autoradio ouvre ${esc(nm)} en plein écran : la petite fenêtre n'est pas activée sur ce système. <b data-act="gb:help" style="color:${p.acc};text-decoration:underline">Comment l'activer ?</b>` :
+    const txt = m === 'plein' ? `${esc(nm)} ne tient pas dans la case : ce poste n'a pas la petite fenêtre activée, il ouvre donc en plein écran. <b data-act="gb:help" style="color:${p.acc};text-decoration:underline">Activer la petite fenêtre (guide)</b>` :
     m === 'cadre' ? `Touche pour ouvrir ${esc(nm)} dans ce cadre · appui long pour déplacer / redimensionner` :
     `Touche pour ouvrir ${esc(nm)} dans ce cadre. Rien ne s'ouvre tout seul.`;
     const btns = m === 'plein' ? b('gb:full', '▶ Ouvrir ' + esc(nm), true) + b('gb:retry', 'Réessayer en petit') + b('gb:menu', 'Changer d\'appli') :
@@ -500,6 +500,8 @@ document.addEventListener('visibilitychange', () => {
       // on ne le relance plus tout seul (sinon il rebondit en grand à chaque retour) et le cadre explique quoi faire.
       dlogAdd('cadre', `le GPS est passé en plein écran ${dt} ms après l'ouverture dans le cadre (${gbLastWhy || 'appui'}) : sans doute déjà ouvert en grand`);
       gbFlipAdd(dt, gbLastWhy);gbLive = false;gbHidAt = 0;
+      // 1.0.8 : 2 passages en plein écran d'affilée = ce poste refuse la petite fenêtre (ou appli déjà en grand malgré la fermeture préalable) : repli honnête, plus de boucle.
+      if ((gbFlip() || {}).n >= 2) {store.set('gbMode', 'plein');dlogAdd('cadre', '1.0.8 : repli plein écran après 2 échecs, guide petite fenêtre proposé');}
       if (now - gbRedockAt < 4000) {gbRedockOff = now;dlogAdd('cadre', 'remise automatique dans le cadre arrêtée jusqu\'à la prochaine ouverture réussie');}
       return;
     }
@@ -533,7 +535,7 @@ function gbAct(v, long) {
     if (!gbOpenHere('appui sur le cadre')) gbFull();return;} // v7.3 : plus jamais de plein écran « par défaut » quand le cadre est là
   if (v === 'kill') {gbKill();return;}
   if (v === 'full') {gbFull();return;}
-  if (v === 'retry') {store.set('gbMode', '');gbFail = false;gbKey = '';render();setTimeout(() => gbLaunch(true), 300);return;}
+  if (v === 'retry') {store.set('gbMode', '');store.set('gbFlip', null);gbFail = false;gbKey = '';render();setTimeout(() => gbLaunch(true, 'réessai en petit après fermeture'), 300);return;}
   if (v === 'help') {openSet('Navigation', 'Petite fenêtre GPS');return;}
   if (v.indexOf('mode:') === 0) {store.set('gbMode', v.slice(5) === 'auto' ? '' : v.slice(5));render();return;}
   if (v === 'auto') {store.set('gbAuto', !store.get('gbAuto', false));render();return;}
@@ -2871,3 +2873,33 @@ function asRun(raw) {
       ${setRow(p, 'Musique par défaut', '« mets … » sans dire l\'appli.', chipBtn(p, 'dz:mus:spotify', 'Spotify', store.get('asMusic', 'spotify') === 'spotify') + chipBtn(p, 'dz:mus:youtube', 'YouTube Music', store.get('asMusic', 'spotify') === 'youtube') + chipBtn(p, 'dz:mus:deezer', 'Deezer', store.get('asMusic', 'spotify') === 'deezer'))}
       ${setRow(p, 'Tester', 'Ouvre l\'assistant de l\'appli.', chipBtn(p, 'as:close', 'Fermer') + `<button data-act="pm:close" onclick="asOpen()" style="height:44px;padding:0 14px;border-radius:10px;font-size:14px;font-weight:600;background:${p.acc};color:${p.onAcc}">Ouvrir l'assistant</button>`)}</div>`]);
   }}
+
+// ================= 1.0.8 : carte GPS intégrée quand le poste refuse la petite fenêtre =================
+// Prouvé sur le Junsun de Hakan : launchIn envoie bien bounds + mode libre (5), appli forcée fermée,
+// elle rouvre quand même en plein écran -> freeform désactivé dans ce firmware. Alternative honnête :
+// la case affiche une vraie carte Lanceur Hakan (position GPS), AutoLink/Waze en plein écran en 1 appui.
+let gbMap108 = null, gbMapEl108 = null;
+function gbMapMount108() {
+  const el = document.getElementById('gbmap108'); if (!el || tab !== 'home') return;
+  if (typeof L === 'undefined') { (window.Perf725 ? Perf725.script('lib/leaflet.js') : Promise.reject()).then(gbMapMount108, () => { el.innerHTML = '<div style="padding:18px;text-align:center">Carte indisponible hors ligne.</div>'; }); return; }
+  const c = (typeof loc !== 'undefined' && loc) ? [loc.lat, loc.lon] : [48.58, 7.75];
+  if (!gbMap108 || gbMapEl108 !== el) { try { if (gbMap108) gbMap108.remove(); } catch (e) {}
+    gbMap108 = L.map(el, { zoomControl: false, attributionControl: true, zoomAnimation: false, fadeAnimation: false }).setView(c, 15);
+    try { Maps738.tiles(gbMap108, { traffic: false }); } catch (e) { L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(gbMap108); }
+    gbMap108.attributionControl.setPrefix(''); gbMapEl108 = el; }
+  if (typeof loc !== 'undefined' && loc) { gbMap108.setView([loc.lat, loc.lon], Math.max(gbMap108.getZoom(), 15));
+    if (gbMap108._me108) gbMap108._me108.setLatLng([loc.lat, loc.lon]);
+    else gbMap108._me108 = L.circleMarker([loc.lat, loc.lon], { radius: 11, color: '#fff', weight: 3, fillColor: '#1F6FD1', fillOpacity: 1 }).addTo(gbMap108); }
+  setTimeout(() => { try { gbMap108.invalidateSize(); } catch (e) {} }, 60);
+}
+{const r108 = GBLOCKS.gpsbox.r; GBLOCKS.gpsbox.r = function (p) {
+  if (gbMode() !== 'plein') return r108.apply(this, arguments);
+  const nm = gbName(gbPk());
+  const b = (act, t, main) => `<button data-act="${act}" style="height:54px;margin:4px;padding:0 16px;border-radius:12px;background:${main ? p.acc : p.card2};color:${main ? p.onAcc : p.txt};font-size:15px;font-weight:700;border:1px solid ${p.mut}33;touch-action:none">${t}</button>`;
+  setTimeout(gbMapMount108, 0);
+  return `<div class="gpsbox" style="position:relative;height:100%;overflow:hidden;${card(p, `background:${p.card2};padding:8px`)};display:flex;flex-direction:column;touch-action:none">
+    <div id="gbmap108" style="flex:1;min-height:0;border-radius:12px;overflow:hidden"></div>
+    <div style="font-size:12.5px;color:${p.mut};text-align:center;margin:6px 4px 2px">Carte Lanceur Hakan — ce poste ne permet pas ${esc(nm)} dans la case.</div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center">${b('gb:full', '▶ ' + esc(nm) + ' plein écran', true)}${b('gb:menu', 'Changer d\'appli')}${b('gb:help', 'Petite fenêtre ?')}</div></div>`;
+};}
+setInterval(() => { if (tab === 'home' && gbMode() === 'plein' && document.getElementById('gbmap108')) gbMapMount108(); }, 4000);

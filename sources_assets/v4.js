@@ -9,9 +9,10 @@
    - ~100 fonds d'écran + photos perso, nombre de raccourcis
    - vérification CAN au démarrage, sauvegarde / restauration, mises à jour */
 'use strict';
-const APP_VERSION = '1.0.7';
+const APP_VERSION = '1.0.8';
 const APP_AUTHOR = 'Hakan';
 const CHANGELOG = [
+['1.0.8', 'Décembre 2026', ['Cadre GPS : l\'ancienne fenêtre est fermée avant de relancer dans la case ; si le poste refuse la petite fenêtre, repli plein écran clair avec le guide d\'activation, sans boucle.', 'Accueil : ta Clio blanche en 3D sur la tuile route, tournable au doigt (modèle Ddiaz Design, CC-BY-NC-SA), et plus de raccourci Stations sur l\'accueil.']],
 ['1.0.7', 'Décembre 2026', ['AutoLink (CarPlay) dans le cadre à la place de Waze, avec son vrai nom.', 'Boutons du cadre réparés : Ouvrir ici, Plein écran et Changer d\'appli répondent de nouveau (collision d\'actions corrigée), boutons plus grands, choix d\'appli dans l\'écran.', 'Onglets Route, Voiture, Loisirs et Outils et programmes ouverts (Pleins en premier) optimisés pour l\'écran du poste : plus rien de coupé à droite.']],
 ['1.0.6', 'Décembre 2026', ['Réseau apaisé : le serveur cartographique mort (overpass.nchc.org.tw) est retiré, pauses automatiques après échec (plus de réessais en boucle), cache des limitations et des lieux utilisés en repli silencieux, journal allégé.', 'Vigilance météo réparée : lecture du flux JSON MeteoAlarm (le flux Atom répondait 406 au pont de l’autoradio), repli silencieux sans bruit en cas d’indisponibilité.', 'Aide pas à pas (Réglages › Aide et dépannage) : lanceur officiel (Accueil > Lanceur Hakan > Toujours), démarrage automatique (affichage par-dessus), test du cadre GPS Waze et bouton Infos voiture CAN, en gros texte avec boutons vers les bons réglages Android.', 'Programme « Récupération véhicule » dans Réglages › Véhicule › Données CAN : Infos voiture du poste, photo à envoyer, application OBD et rapport complet.']],
 ['1.0.5', 'Décembre 2026', ['Affichage optimisé pour l’écran réel du poste (854×480) : accueil et onglets entiers, stations lisibles.', 'Bouton « Infos voiture du poste » : écran d’origine de l’autoradio avec les vraies données du boîtier CAN.', 'Test CAN guidé pas à pas dans Réglages › Véhicule › Données CAN : une consigne à la fois, détection en direct, résumé enregistré.']],

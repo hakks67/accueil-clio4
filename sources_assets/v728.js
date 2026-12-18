@@ -8,7 +8,7 @@
    <div class="roadSpeed728"><div class="roadSpeedRow728"><span data-k="speed" data-overcol="1" class="speed728">--</span><span class="limit728">${limitSign(52)}</span></div><span class="unit728">KM/h</span></div>
    <button data-act="wxDetail" class="roadWeather728" aria-label="Voir la météo détaillée"><div class="weatherCity728"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2f8dff"/><path d="M7 12.5 17 7l-4.5 10-1.5-4z" fill="#fff"/></svg><span data-k="wCity">—</span></div><div class="weatherTemp728"><span data-k="wTemp">--°</span><span data-k="wIcon" data-size="44"></span></div><div data-k="wMinMax" class="weatherMin728">—</div></button>
   </div>
-  <div data-car360 role="img" aria-label="La Clio sur sa voie" style="position:absolute;left:50%;bottom:8%;width:64%;width:220px;transform:translateX(-50%);background:transparent;filter:drop-shadow(0 6px 6px #0008)"></div>
+  <div data-clio3d role="img" aria-label="Ma Clio 3D, glisse pour la tourner" style="position:absolute;left:50%;bottom:2%;width:78%;height:52%;transform:translateX(-50%);background:transparent;background-size:2400% 100%;background-repeat:no-repeat;background-position:0% 0;touch-action:none;filter:drop-shadow(0 8px 8px #0009);z-index:4"></div>
   <div class="driverState728" data-driver-state aria-live="polite"></div>
  </div>`;
  const full=GBLOCKS.carfull.r;GBLOCKS.carfull.r=function(p){return store.get('carView','road')==='road'?tile(p):full.apply(this,arguments);};
