@@ -81,7 +81,7 @@
    G('Widget route', 'layers', 'teal', SPLIT[W + '|' + R].map(([n]) => [W, R, n]).concat([[W, 'Guide du coin'], [W, 'Cartes hors ligne']])),
    G('Musique', 'music', 'red', [[W, 'Multimédia'], [W, 'Pochette en fond'], [W, 'Télécommande des passagers']])],
   [G('GPS et Waze', 'nav', 'green', [[N, 'Cadre GPS et alignement'], [N, "Cacher Waze hors de l'accueil"], [N, 'Vue conducteur'], [N, 'Adresses'], [N, 'Parkings']]),
-   G('Vitesse et zones de danger', 'gauge', 'red', [[N, 'Alerte de vitesse'], [N, 'Zones de danger']]),
+   G('Vitesse et zones de danger', 'gauge', 'red', [[N, 'Alerte de vitesse'], [N, 'Zones de danger'], [N, 'Nouveautés utiles']]),
    G('Alertes de la route', 'warn', 'orange', [[N, 'Alertes de la route'], [N, 'Bouchons en direct']]),
    G('Panneaux', 'sign', 'blue', [[N, "Panneaux d'autoroute"], [N, "Panneaux dans l'image"]]),
    G('Assistant vocal', 'mic', 'purple', [[N, 'Assistant vocal']])],

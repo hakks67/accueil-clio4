@@ -29,6 +29,16 @@
   }
   store.set('reglagesAppliBarre', true);
  }
+ // 1.0.3 (point de Hakan) : « Réglages voiture » retiré de la barre du bas, une seule fois,
+ // dans la barre enregistrée de chaque profil ; « Réglages appli » reste. S'il le remet par
+ // ✎ ensuite, on ne le retire plus.
+ if (!store.get('reglagesVoitureBarreRetire', false)) {
+  for (let i = 0; i < 3; i++) {
+   const L = store.get('arApps_' + i, null);
+   if (Array.isArray(L) && L.indexOf('d:settings') >= 0) store.set('arApps_' + i, L.filter(k => k !== 'd:settings'));
+  }
+  store.set('reglagesVoitureBarreRetire', true);
+ }
 
  // ================= 1. Waze suit la barre de gauche =================
  let pushed = safe(() => (store.get('gbLastRect', null) || {}).r.join(','), '');
@@ -154,10 +164,10 @@
   if (n === 1) return r0.apply(this, arguments);
   const view = slots.slice(pg * PER, pg * PER + PER);
   const items = view.map(o => {
-   if (o.plus) return `<button data-act="arapp:pick:new" style="display:flex;flex-direction:column;align-items:center;gap:8px;color:${p.txt};width:${s + 30}px"><span style="width:${s}px;height:${s}px;border-radius:22%;border:2px dashed ${p.txt}88;display:flex;align-items:center;justify-content:center;font-size:34px">+</span><span style="font-size:14px;font-weight:600">Ajouter</span></button>`;
+   if (o.plus) return `<button data-act="arapp:pick:new" style="display:flex;flex-direction:column;align-items:center;gap:8px;color:${p.txt};width:${s + 30}px"><span style="width:${s}px;height:${s}px;border-radius:22%;border:2px dashed ${p.txt}88;display:flex;align-items:center;justify-content:center;font-size:34px">+</span><span style="font-size:14px;font-weight:600;margin-top:8px;line-height:1.25;letter-spacing:.2px">Ajouter</span></button>`;
    const [tile, nm] = window.arTile(o.k, s, p), i = o.i;
    return `<div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;width:${s + 30}px">
-      <button data-act="${arEdit ? 'arapp:pick:' + i : 'arapp:open:' + i}" style="display:flex;flex-direction:column;align-items:center;gap:8px;color:${p.txt};${arEdit ? 'animation:fjig .28s infinite alternate' : ''}">${tile}<span style="font-size:${nm.length > 13 ? 12.5 : 14}px;font-weight:600;max-width:${s + 30}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nm)}</span></button>
+      <button data-act="${arEdit ? 'arapp:pick:' + i : 'arapp:open:' + i}" style="display:flex;flex-direction:column;align-items:center;gap:8px;color:${p.txt};${arEdit ? 'animation:fjig .28s infinite alternate' : ''}">${tile}<span style="font-size:${nm.length > 13 ? 12.5 : 14}px;font-weight:600;margin-top:8px;line-height:1.25;letter-spacing:.2px;padding:0 2px;max-width:${s + 30}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nm)}</span></button>
       ${arEdit ? `<button data-act="arapp:del:${i}" aria-label="Retirer" style="position:absolute;top:-8px;right:4px;width:28px;height:28px;border-radius:50%;background:#E53935;color:#fff;font-size:20px;font-weight:800;line-height:28px;box-shadow:0 2px 6px #0008">−</button>` : ''}</div>`;
   }).join('') + (n > 1 ? `<div style="width:${s + 30}px"></div>`.repeat(PER - view.length) : '');
   const dots = n > 1 ? `<div data-ar811dots style="position:absolute;top:0;left:50%;transform:translateX(-50%);display:flex;gap:2px">${Array.from({ length: n }, (_, j) => `<button data-act="ar811:pg:${j}" aria-label="Page ${j + 1} des raccourcis" style="width:30px;height:8px;display:flex;align-items:center;justify-content:center"><span style="display:block;width:${j === pg ? 14 : 5}px;height:4px;border-radius:2px;background:${j === pg ? p.acc : p.txt + '55'}"></span></button>`).join('')}</div>` : '';

@@ -75,55 +75,70 @@ if (GBLOCKS.where) GBLOCKS.where.n = 'Position détaillée';
   if (sub) {const f0 = sub[1];sub[1] = (p) => f0(p) + (store.get('home_bak_' + profIdx(), null) ? setRow(p, 'Reprendre mon ancienne disposition', 'Celle d\'avant le rangement. Les deux s\'échangent : tu peux revenir en arrière.', chipBtn(p, 'h2:unbak', 'Reprendre')) : '');}}
 
 // ================= 4. écran de bienvenue =================
-let welEl = null,welT = 0,welLeft = 0;
-function welClose() {clearInterval(welT);welT = 0;if (welEl) {welEl.remove();welEl = null;}}
+let welEl = null,welT = 0,welLeft = 0,welNew = false;
+function welClose() {clearInterval(welT);welT = 0;welNew = false;if (welEl) {welEl.remove();welEl = null;}}
 let welKey = '';
 // ce que l'autoradio a (ou n'a pas) : lanceur, musique, démarrage auto, position GPS, infos voiture
 function welState() {
-  const demo = !A,all = demo && Q47.has('welall'),now = Date.now();let qf = {};
+  const demo = !A,all = demo && Q47.has('welall'),five = demo && Q47.has('wel5'),now = Date.now();let qf = {};
   if (!demo) {try {qf = JSON.parse(A.qfStatus ? A.qfStatus() : '{}') || {};} catch (e) {qf = {};}}
   return {
     isHome: demo ? false : !!(window.natBool && natBool('isDefaultHome', false)),
     music: demo ? false : !!(window.natBool && natBool('notifAccess', false)),
-    auto: demo ? !all : !window.natBool || natBool('canAutoStart', true),
+    auto: demo ? !(all || five) : !window.natBool || natBool('canAutoStart', true),
     gps: demo ? !all : !!(loc && now - loc.ts < 20000),
-    car: demo ? !all : !!(car && now - car.ts < 20000 || qf.car > 0),
-    qf: demo ? all ? 4 : 0 : !qf.bound ? 1 : !qf.linked ? 2 : !qf.init ? 3 : 4
+    car: demo ? !(all || five) : !!(car && now - car.ts < 20000 || qf.car > 0),
+    qf: demo ? all ? 4 : five ? 1 : 0 : !qf.bound ? 1 : !qf.linked ? 2 : !qf.init ? 3 : 4
   };
 }
 function welDraw() {
   if (!welEl) return;
   const p = curP || palette(),names = profiles(),cur = profIdx(),st = welState();
-  const key = JSON.stringify([st, names, cur, welLeft > 0]);
+  const photos = names.map((n, i) => { try { return window.Photo760 ? Photo760.get(i) : ''; } catch (e) { return ''; } });
+  const wt0 = (document.querySelector('#screen [data-k="wTemp"]') || {}).textContent || '';
+  const key = JSON.stringify([st, names, cur, welLeft > 0, welNew, photos.map(x => x.length), Math.floor(Date.now() / 60000), wt0]);
   if (key === welKey && welEl.firstChild) {const c = welEl.querySelector('[data-welcount]');if (c) c.textContent = welLeft > 0 ? ` (${welLeft})` : '';return;} // rien n'a changé : on ne refait pas les boutons (un appui en cours serait perdu)
   welKey = key;
-  const themes = store.get('profileThemes', {});
-  const row = (ok, title, sub, btns) => `<div style="display:flex;align-items:center;gap:12px;padding:7px 14px;border-radius:13px;background:#ffffff12"><b style="flex:none;font-size:19px;color:${ok ? '#9be07a' : '#ffb84d'}">${ok ? '✓' : '!'}</b><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600">${title}</div><div style="font-size:12px;color:#c9cbd3;line-height:1.3">${sub}</div></div>${btns}</div>`;
-  const b = (act, t, pri) => `<button data-act="${act}" style="height:42px;padding:0 14px;border-radius:12px;font-size:14px;font-weight:700;white-space:nowrap;${pri ? `background:${p.acc};color:${p.onAcc}` : 'background:#ffffff24;color:#fff'}">${t}</button>`;
+  // Modèle « Bonsoir » validé par Hakan le 17 décembre 2026 (capture bonsoir-plein-ecran-1.0.3.png) :
+  // démarrage ajusté à tout l'écran 1280x720 bord à bord, marges explicites (flex gap ignoré par WebView 74).
+  const dgPending = !!(st.dg && !st.dg[0]);
+  const nRows0 = [st.isHome, st.music, st.gps, st.car, st.auto].filter((x) => !x).length + (dgPending ? 1 : 0);
+  const tier = nRows0 > 3 || welNew ? (nRows0 > 5 ? 2 : 1) : 0; // beaucoup d'alertes : tout rétrécit pour tenir en 720, rien n'est retiré
+  const five = nRows0 >= 5 && !welNew; // variante cinq blocs validée par Hakan le 17 décembre 2026 (capture bonsoir-cinq-blocs-plein-ecran-1.0.3.png)
+  const row = (title, sub, btns) => `<div style="display:flex;align-items:center;width:100%;box-sizing:border-box;padding:${five ? '9px 18px' : tier ? '7px 16px' : '12px 18px'};border-radius:16px;background:#ffffff12;margin-top:${five ? 8 : tier ? 7 : 10}px"><b style="flex:none;font-size:${five ? 20 : tier ? 18 : 22}px;color:#ffb84d;margin-right:16px">!</b><div style="flex:1;min-width:0;margin-right:12px"><div style="font-size:${five ? 17 : tier ? 16 : 20}px;font-weight:700">${title}</div><div style="font-size:${five ? 14 : tier ? 13 : 16}px;color:#c9cbd3;line-height:1.3">${sub}</div></div>${btns}</div>`;
+  const b = (act, t, pri) => `<button data-act="${act}" style="height:${five ? 44 : tier ? 42 : 52}px;padding:0 ${five ? 20 : tier ? 16 : 22}px;border-radius:14px;font-size:${five ? 16 : tier ? 15 : 17}px;font-weight:700;white-space:nowrap;margin-left:10px;border:0;cursor:pointer;${pri ? 'background:#e0312b;color:#fff' : 'background:#ffffff24;color:#fff'}">${t}</button>`;
   const qfTxt = ['', 'Boîtier CAN non lu sur ce poste : vitesse et trajets par GPS, carburant à saisir à la main.', 'Connexion au boîtier en cours…', 'Boîtier connecté, mais accès refusé.', 'Boîtier connecté, aucune donnée pour l\'instant : mets le contact.'][st.qf] || '';
   const list = [
-  st.isHome ? row(true, 'Lanceur officiel', 'L\'autoradio démarre directement sur cet écran.', '') : row(false, 'Définir comme lanceur officiel', 'Sinon l\'autoradio rouvre son écran d\'usine au redémarrage. Choisis « Lanceur Hakan » puis « Toujours ».', b('wel:open:home', 'Définir', true) + b('wel:open:qflauncher', 'Menu de l\'autoradio')),
-  st.music ? '' : row(false, 'Musique de toutes les applis', 'Autorise l\'accès pour afficher et piloter Spotify, YouTube Music, Deezer, la radio…', b('wel:open:notif', 'Autoriser', true)),
-  st.gps ? '' : row(false, 'Position GPS : pas encore reçue', 'Sans elle : ni vitesse GPS, ni kilomètres, ni trajets, ni parcours. Vérifie que la localisation est autorisée pour l\'appli, et activée.', b('wel:open:app', 'Autorisations', true) + b('wel:open:location', 'Localisation')),
-  st.car ? '' : row(false, 'Infos voiture : rien reçu du boîtier', `${qfTxt} Sans lui : pas de carburant, d'autonomie ni de voyants (la vitesse vient alors du GPS).`, b('wel:can', 'Voir le détail', true)),
-  st.auto ? '' : row(false, 'Démarrage automatique au contact', 'Autorise l\'affichage par-dessus les autres applis.', b('wel:open:overlay', 'Régler', true))].
+  st.isHome ? '' : row('Définir comme lanceur officiel', 'Sinon l\'autoradio rouvre son écran d\'usine au redémarrage. Choisis « Lanceur Hakan » puis « Toujours ».', b('wel:open:home', 'Définir', true) + b('wel:open:qflauncher', 'Menu de l\'autoradio')),
+  st.music ? '' : row('Musique de toutes les applis', 'Autorise l\'accès pour afficher et piloter Spotify, YouTube Music, Deezer, la radio…', b('wel:open:notif', 'Autoriser', true)),
+  st.gps ? '' : row('Position GPS : pas encore reçue', 'Sans elle : ni vitesse GPS, ni kilomètres, ni trajets, ni parcours. Vérifie que la localisation est autorisée pour l\'appli, et activée.', b('wel:open:app', 'Autorisations', true) + b('wel:open:location', 'Localisation')),
+  st.car ? '' : row('Infos voiture : rien reçu du boîtier', `${qfTxt} Sans lui : pas de carburant, d'autonomie ni de voyants (la vitesse vient alors du GPS).`, b('wel:can', 'Voir le détail', true)),
+  st.auto ? '' : row('Démarrage automatique au contact', 'Autorise l\'affichage par-dessus les autres applis.', b('wel:open:overlay', 'Régler', true))].
   filter(Boolean);
-  const small = list.length >= 4; // beaucoup de lignes : cartes de profil plus basses pour que tout tienne
-  const cardP = (i) => {const th = THEMES.find((t) => t.id === (themes[i] || themeIdFor(i))) || THEMES[0],d = small ? 58 : 92;
-    return `<button data-act="wel:prof:${i}" style="width:230px;padding:${small ? '10px 14px' : '22px 14px 18px'};border-radius:20px;background:${i === cur ? '#ffffff1f' : '#ffffff0d'};outline:${i === cur ? '3px solid ' + p.acc : '1px solid #ffffff24'};color:#fff;display:flex;flex-direction:${small ? 'row' : 'column'};align-items:center;gap:${small ? 12 : 10}px;text-align:${small ? 'left' : 'center'}">
-      <span style="flex:none;width:${d}px;height:${d}px;border-radius:50%;background:${th.acc || p.acc};color:#fff;display:flex;align-items:center;justify-content:center;font-size:${small ? 27 : 42}px;font-weight:700;box-shadow:0 6px 18px #0008">${esc(names[i].charAt(0).toUpperCase())}</span>
-      <span style="min-width:0;display:flex;flex-direction:column;gap:${small ? 2 : 8}px;max-width:100%"><span style="font-size:${small ? 19 : 22}px;font-weight:700;${ell}">${esc(names[i])}</span><span style="font-size:${small ? 12 : 13}px;color:#c9cbd3;${ell}">Thème ${esc(th.name || '')}</span></span></button>`;};
-  welEl.innerHTML = `<div style="width:1000px;display:flex;flex-direction:column;align-items:center;gap:${small ? 11 : 16}px;color:#fff">
-    <div style="text-align:center"><div style="font-size:${small ? 36 : 44}px;font-weight:700;line-height:1.1">Bienvenue</div><div style="font-size:${small ? 18 : 20}px;color:#d7d9e0;margin-top:${small ? 2 : 4}px">Choisissez l'utilisateur</div></div>
-    <div style="display:flex;gap:18px">${[0, 1, 2].map(cardP).join('')}</div>
-    <div style="width:860px;display:flex;flex-direction:column;gap:${small ? 6 : 8}px">${list.join('')}</div>
-    <button data-act="wel:go" style="height:${small ? 46 : 50}px;padding:0 26px;border-radius:14px;background:#ffffff24;color:#fff;font-size:16px;font-weight:700">Continuer avec ${esc(names[cur])}<span data-welcount>${welLeft > 0 ? ` (${welLeft})` : ''}</span></button>
-    <div style="font-size:12px;color:#a9acb6">Pour ne plus afficher cet écran : Paramètres → Profils.</div></div>`;
+  const nRows = list.length + (dgPending ? 1 : 0);
+  const now = new Date(),H = now.getHours(),J = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  const greet = window.greet760 ? greet760() : H >= 18 || H < 5 ? 'Bonsoir' : 'Bonjour';
+  const cardH = five ? 92 : tier === 2 ? 118 : tier === 1 ? 150 : nRows ? 188 : 262,av = five ? 64 : tier === 2 ? 58 : tier === 1 ? 76 : nRows ? 96 : 124;
+  const cardP = (i) => {const ph = photos[i],th = (typeof THEMES !== 'undefined' && THEMES.find((t) => t.id === themeIdFor(i))) || {};
+    return `<div style="position:relative;flex:1 1 0;min-width:0;margin:0 7px"><button data-act="wel:prof:${i}" style="width:100%;height:${cardH}px;border-radius:24px;border:0;cursor:pointer;background:#ffffff14;color:#fff;display:flex;flex-direction:${five ? 'row' : 'column'};align-items:center;justify-content:center;box-sizing:border-box;${i === cur ? 'box-shadow:0 0 0 3px #e0312b' : ''}">
+      <span style="flex:none;width:${av}px;height:${av}px;border-radius:50%;background:${ph ? `url('${ph}') center/cover` : (p.acc || '#e0312b')};color:#fff;display:flex;align-items:center;justify-content:center;font-size:${Math.round(av * 0.44)}px;font-weight:900;${five ? 'margin-right:16px' : 'margin-bottom:' + (tier ? 8 : 14) + 'px'};box-shadow:0 8px 22px #0008">${ph ? '' : esc((names[i] || '?').charAt(0).toUpperCase())}</span>
+      <span style="display:flex;flex-direction:column;${five ? 'align-items:flex-start;text-align:left' : 'align-items:center'};min-width:0"><b style="font-size:${five ? 21 : tier ? 22 : 29}px;max-width:100%;${ell}">${esc(names[i])}</b>
+      <span style="font-size:${five ? 14 : tier ? 14 : 17}px;color:#c9cbd3;margin-top:3px;max-width:100%;${ell}">Thème ${esc(th.name || '')}</span></span></button>
+      ${five ? '' : `<label title="${ph ? 'Changer la photo' : 'Ajouter une photo'}" style="position:absolute;top:10px;right:12px;padding:5px 10px;border-radius:10px;background:#00000055;font-size:15px;cursor:pointer">📷<input type="file" accept="image/*" data-photo760="${i}" style="display:none"></label>`}</div>`;};
+  welEl.innerHTML = `<div data-welcome103 data-bonsoir103 style="position:relative;width:100%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:${five ? '12px 40px' : tier ? '10px 36px' : '16px 44px 14px'};color:#fff">
+    <div style="font-size:${five ? 50 : tier === 2 ? 40 : tier === 1 ? 46 : 56}px;line-height:1.05;font-weight:900;text-align:center">${greet} ${esc(names[cur])}</div>
+    <div style="font-size:${five ? 22 : tier ? 21 : 26}px;opacity:.88;text-align:center;margin-top:6px">${J[now.getDay()]} ${now.getDate()} · ${fmtTime(now)}${wt0 && wt0 !== '--°' ? ' · ' + esc(wt0) : ''} — touche ton profil si ce n'est pas toi</div>
+    <div style="display:flex;width:100%;box-sizing:border-box;margin:${five ? '12px -7px 0' : tier ? '10px -7px 0' : '16px -7px 0'}">${names.map((n, i) => cardP(i)).join('')}</div>
+    ${welNew ? `<div style="display:flex;align-items:center;margin-top:10px"><input id="welName" maxlength="20" placeholder="Prénom" style="height:50px;border-radius:12px;border:0;padding:0 14px;font-size:19px;width:240px;margin-right:10px"><span style="opacity:.75;font-size:15px;margin-right:10px">remplace</span><select id="welSlot" style="height:50px;border-radius:12px;font-size:16px;margin-right:10px">${names.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('')}</select><button data-act="wel:save" style="height:50px;padding:0 24px;border-radius:14px;border:0;background:#e0312b;color:#fff;font-size:18px;font-weight:800">Créer</button></div>` : ''}
+    ${list.length || dgPending ? `<div data-welcheck data-welrows="${nRows}" style="width:100%;box-sizing:border-box">${list.join('')}</div>` : ''}
+    <button data-act="wel:go" style="height:${five ? 54 : tier ? 50 : 58}px;padding:0 44px;border-radius:16px;border:0;cursor:pointer;background:#2b2d33;color:#fff;font-size:${five ? 20 : tier ? 19 : 21}px;font-weight:800;margin-top:${five ? 12 : tier ? 10 : 16}px">Continuer avec ${esc(names[cur])}<span data-welcount style="font-size:17px;font-weight:700">${welLeft > 0 ? ` (${welLeft})` : ''}</span></button>
+    <div style="font-size:${five ? 14 : 15}px;opacity:.65;margin-top:${five ? 8 : 10}px">Pour ne plus afficher cet écran : Paramètres → Profils.</div>
+    ${five ? '' : `<button data-act="wel:new" style="position:absolute;right:22px;bottom:16px;height:40px;padding:0 16px;border-radius:12px;border:2px dashed #ffffff44;background:none;color:#fff;font-size:15px;font-weight:700;cursor:pointer">＋ Nouveau conducteur</button>`}</div>`;
 }
 function welShow() {
   if (welEl || !store.get('welcome', true) || Q47.has('nw') || Q47.get('theme')) return;
   welEl = document.createElement('div');welEl.id = 'welcome';welEl.setAttribute('data-noswipe', '1');
-  welEl.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;z-index:4000;background:radial-gradient(ellipse 80% 70% at 50% 30%,#1b2440f2,#07090ef7);display:flex;align-items:center;justify-content:center';
+  welEl.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:4000;background:radial-gradient(circle at 50% 0%,#1a2138,#05070d 75%);display:flex;align-items:stretch;justify-content:stretch';
   $('stage').appendChild(welEl);
   welLeft = 20;welKey = '';try {welDraw();} catch (e) {/* bienvenue jamais bloquante */}
   welT = displayEvery725(() => {if (!welEl) return;if (moving()) {welClose();return;}if (welLeft > 0 && --welLeft === 0) {welClose();return;}try {welDraw();} catch (e) {welClose();}}, 1000);
@@ -132,7 +147,9 @@ function welAct(v) {
   const [op, a, b] = v.split(':');
   if (op === 'go') {welClose();return;}
   if (op === 'can') {welClose();openSet('Véhicule', 'Données CAN');return;}
-  if (op === 'prof') {store.set('profile', +a);welClose();render();toast('Bonjour ' + profiles()[+a]);return;}
+  if (op === 'prof') {store.set('profile', +a);welKey = '';try {render();welDraw();} catch (e) {}return;}
+  if (op === 'new') {welNew = true;welLeft = -1;welKey = '';try {welDraw();const sl = welEl.querySelector('#welSlot'),names = profiles(),d = names.findIndex(n => /^(profil \d|invité|michael)$/i.test(String(n).trim()));if (sl) sl.value = String(d >= 0 ? d : names.length - 1);const inp = welEl.querySelector('#welName');if (inp) inp.focus();} catch (e) {}return;}
+  if (op === 'save') {const inp = welEl.querySelector('#welName'),sl = welEl.querySelector('#welSlot'),v = inp ? inp.value.trim().slice(0, 20) : '';if (!v || !sl) return;const i = +sl.value,l = profiles().slice();l[i] = v;store.set('profiles', l);store.set('profile', i);welNew = false;welKey = '';try {render();welDraw();} catch (e) {}return;}
   if (op === 'open') {welLeft = -1;try {welDraw();} catch (e) {}if (A && window.safeNat) {if (!safeNat(() => A.openSettings(a), false)) toast('Réglage Android introuvable sur ce poste : cherche-le dans les Paramètres de l\'autoradio.');} else toast('Réglage Android (sur l\'autoradio) : ' + a);}
 }
 {const r0 = window.onResumeHome;window.onResumeHome = function () {if (r0) r0();if (welEl) {try {welDraw();} catch (e) {welClose();}}};}
@@ -1382,6 +1399,10 @@ function volt47Col(v) {// repères indicatifs batterie plomb 12 V
   return v >= 12.4 ? '#3FB950' : v >= 12.0 ? '#F2A23A' : '#FF6B6B';
 }
 {const sys0 = window.sysHtml;window.sysHtml = function (p) {
+    // 1.0.3 (point de Hakan) : plus d'indicateur batterie dans la barre du haut, même si
+    // « Afficher la tension en haut » était activé avant. La tension reste dans Réglages ›
+    // Véhicule › Tension batterie et l'alerte batterie faible ci-dessous reste active.
+    return sys0(p);
     const base = sys0(p);if (!store.get('voltShow', true)) return base;
     const o = volt47(),col = o ? volt47Col(o.v) : p.mut;
     const bat = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="17" height="11" rx="2"/><path d="M21.5 10.5v4" stroke-linecap="round"/><path d="M8 12.5h5M10.5 10v5" stroke-width="1.8" stroke-linecap="round"/></svg>`;
@@ -1809,9 +1830,10 @@ let dgWel = false; // vérification lancée depuis CET écran de bienvenue
 {const d0 = window.welDraw;window.welDraw = function () {
     d0.apply(this, arguments);
     if (!welEl) return;const done = store.get('dgWelDone', false);if (done && !dgWel) return;
-    const host = welEl.querySelector('div[style*="width:860px"]');if (!host || host.querySelector('[data-dgrow]')) return;
+    const host = welEl.querySelector('[data-welcheck]') || welEl.querySelector('[data-welcome103]');if (!host || host.querySelector('[data-dgrow]')) return;
     const p = curP || palette(),r = dgRep;
-    const b = (act, t, pri) => `<button data-act="${act}" style="height:42px;padding:0 14px;border-radius:12px;font-size:14px;font-weight:700;white-space:nowrap;${pri ? `background:${p.acc};color:${p.onAcc}` : 'background:#ffffff24;color:#fff'}">${t}</button>`;
+    const five = +(host.getAttribute('data-welrows') || 0) >= 5;
+    const b = (act, t, pri) => `<button data-act="${act}" style="height:${five ? 44 : 52}px;padding:0 ${five ? 20 : 22}px;border-radius:14px;font-size:${five ? 16 : 17}px;font-weight:700;white-space:nowrap;margin-left:10px;border:0;cursor:pointer;${pri ? 'background:#e0312b;color:#fff' : 'background:#ffffff24;color:#fff'}">${t}</button>`;
     let ico = '🛠',col = '#8fc1ff',title = 'Vérification de l\'autoradio',sub = 'Je vérifie le GPS, le boîtier de la voiture, Internet et les réglages, je corrige tout seul ce que je peux et je te dis le reste.',btns = b('wel:dg', 'Valider', true);
     if (dgBusy) {ico = '⏳';title = 'Vérification en cours…';sub = dgStep || 'Un instant…';btns = '';} else
     if (dgWel && r) {
@@ -1820,8 +1842,8 @@ let dgWel = false; // vérification lancée depuis CET écran de bienvenue
       sub = [`${c('ok')} OK`, nf ? `${nf} corrigé${nf > 1 ? 's' : ''} tout seul` : '', nt ? `${nt} à faire` : '', nb ? `${nb} à m'envoyer` : ''].filter(Boolean).join(' · ') + (nb ? ' — envoie-moi le rapport.' : '');
       btns = (nb ? b('wel:dgsend', 'Envoyer le rapport', true) : '') + b('wel:dgsee', 'Voir le détail', !nb);
     }
-    const row = `<div data-dgrow style="display:flex;align-items:center;gap:12px;padding:7px 14px;border-radius:13px;background:#ffffff12;outline:1px solid ${col}55"><b style="flex:none;font-size:19px;color:${col}">${ico}</b><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600">${title}</div><div style="font-size:12px;color:#c9cbd3;line-height:1.3">${esc(sub)}</div></div>${btns}</div>`;
-    host.insertAdjacentHTML('afterbegin', row);
+    const row = `<div data-dgrow style="display:flex;align-items:center;width:100%;box-sizing:border-box;margin-top:${five ? 8 : 10}px;padding:${five ? '9px 18px' : '12px 18px'};border-radius:16px;background:#ffffff12;outline:1px solid ${col}55"><b style="flex:none;font-size:${five ? 20 : 22}px;color:${col};margin-right:16px">${ico}</b><div style="flex:1;min-width:0;margin-right:12px"><div style="font-size:${five ? 17 : 20}px;font-weight:700">${title}</div><div style="font-size:${five ? 14 : 16}px;color:#c9cbd3;line-height:1.3">${esc(sub)}</div></div>${btns}</div>`;
+    if (host.hasAttribute('data-welcheck')) host.insertAdjacentHTML('afterbegin', row); else {const go = host.querySelector('[data-act="wel:go"]');if (go) go.insertAdjacentHTML('beforebegin', row); else host.insertAdjacentHTML('beforeend', row);}
   };}
 {const a0 = window.welAct;window.welAct = function (v) {
     if (v === 'dg') {store.set('dgWelDone', true);dgWel = true;welLeft = -1;dlogAdd('appli', 'vérification validée sur l\'écran de bienvenue');dgRun('bienvenue');return;}
@@ -2331,9 +2353,10 @@ AR_TH.forEach(([id, n, g, acc, light]) => {if (!THEMES.some((x) => x.id === id))
 const arIsTheme = () => /^15[0-6]$/.test(palette().tid || '');
 // ---- rangée d'applis (en bas à droite) : modifiable directement sur l'accueil ----
 const AR_FIX = { radio: 'Radio', settings: 'Réglages voiture', music: 'Musique', carplay: 'CarPlay / AA', car: 'Ma voiture', phone: 'Téléphone', gps: 'GPS' };
-// Barre du bas (demande de Hakan, 17 décembre 2026) : « Réglages voiture » (d:settings, réglages du poste, inchangé)
-// et juste à côté « Réglages appli » (x:reglagesappli, réglages internes de Lanceur Hakan via act('gear'), voir raccourcis811.js).
-const arApps = () => store.get('arApps_' + profIdx(), ['d:radio', 'd:settings', 'x:reglagesappli', 'd:music', 'd:carplay', 'd:car']);
+// Barre du bas (demandes de Hakan, 17 décembre 2026) : « Réglages appli » (x:reglagesappli, réglages
+// internes de Lanceur Hakan via act('gear'), voir raccourcis811.js). « Réglages voiture » (d:settings)
+// retiré de la barre du bas le 17 décembre au soir ; les réglages du poste restent dans Réglages › Véhicule.
+const arApps = () => store.get('arApps_' + profIdx(), ['d:radio', 'x:reglagesappli', 'd:music', 'd:carplay', 'd:car']); // 1.0.3 : « Réglages voiture » retiré de la barre du bas (point de Hakan), « Réglages appli » conservé
 let arEdit = false,arPick = null;
 function arTile(key, s, p) {
   const fam = icf() || 'autoradio';
@@ -2345,10 +2368,10 @@ function arTile(key, s, p) {
     if (!(w >= 3 && h <= 1.5)) return r0.apply(this, arguments);
     const L = arApps(),s = 64;
     const items = L.map((k, i) => {const [tile, nm] = arTile(k, s, p);
-      return `<div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;width:${s + 30}px">
-      <button data-act="${arEdit ? 'arapp:pick:' + i : 'arapp:open:' + i}" style="display:flex;flex-direction:column;align-items:center;gap:8px;color:${p.txt};${arEdit ? 'animation:fjig .28s infinite alternate' : ''}">${tile}<span style="font-size:${nm.length > 13 ? 12.5 : 14}px;font-weight:600;max-width:${s + 30}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nm)}</span></button>
+      return `<div style="position:relative;display:flex;flex-direction:column;align-items:center;width:${s + 30}px">
+      <button data-act="${arEdit ? 'arapp:pick:' + i : 'arapp:open:' + i}" style="display:flex;flex-direction:column;align-items:center;color:${p.txt};${arEdit ? 'animation:fjig .28s infinite alternate' : ''}">${tile}<span style="font-size:${nm.length > 13 ? 12.5 : 14}px;font-weight:600;margin-top:8px;line-height:1.25;letter-spacing:.2px;padding:0 2px;max-width:${s + 30}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nm)}</span></button>
       ${arEdit ? `<button data-act="arapp:del:${i}" aria-label="Retirer" style="position:absolute;top:-8px;right:4px;width:28px;height:28px;border-radius:50%;background:#E53935;color:#fff;font-size:20px;font-weight:800;line-height:28px;box-shadow:0 2px 6px #0008">−</button>` : ''}</div>`;}).join('');
-    const plus = arEdit && L.length < 6 ? `<button data-act="arapp:pick:new" style="display:flex;flex-direction:column;align-items:center;gap:8px;color:${p.txt};width:${s + 30}px"><span style="width:${s}px;height:${s}px;border-radius:22%;border:2px dashed ${p.txt}88;display:flex;align-items:center;justify-content:center;font-size:34px">+</span><span style="font-size:14px;font-weight:600">Ajouter</span></button>` : '';
+    const plus = arEdit && L.length < 6 ? `<button data-act="arapp:pick:new" style="display:flex;flex-direction:column;align-items:center;color:${p.txt};width:${s + 30}px"><span style="width:${s}px;height:${s}px;border-radius:22%;border:2px dashed ${p.txt}88;display:flex;align-items:center;justify-content:center;font-size:34px">+</span><span style="font-size:14px;font-weight:600;margin-top:8px;line-height:1.25;letter-spacing:.2px">Ajouter</span></button>` : '';
     const done = arEdit ? `<button data-act="arapp:done" style="position:absolute;top:8px;right:10px;height:34px;padding:0 14px;border-radius:17px;background:${p.acc};color:${p.onAcc};font-weight:700;font-size:14px">OK</button>` : '';
     return `<div data-arapps style="${card(p, 'position:relative;padding:10px 16px;display:flex;justify-content:space-around;align-items:center;height:100%')}">${items}${plus}${done}</div>`;
   };}
@@ -2728,11 +2751,25 @@ function asOpen() {
     <div style="display:flex;align-items:center;gap:12px"><span style="width:44px;height:44px;border-radius:50%;background:#2c2c2e;color:#f2f2f4;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><b style="font-size:22px">Assistant</b>
       <button data-act="as:gem" style="margin-left:auto;height:40px;padding:0 14px;border-radius:12px;background:#ffffff1a;color:#fff;font-size:14px;font-weight:600">Ouvrir Gemini</button><button data-act="as:close" style="height:40px;padding:0 14px;border-radius:12px;background:#ffffff1a;color:#fff;font-size:14px;font-weight:600">Fermer ✕</button></div>
     <div data-as-msgs style="flex:1;display:flex;flex-direction:column;gap:8px;overflow:hidden"></div>
-    <form data-as-form style="display:flex;gap:10px;margin:0"><input data-as-in placeholder="Touche ici puis le micro du clavier, et parle…" autocomplete="off" style="flex:1;height:54px;border-radius:14px;background:#262a35;color:#fff;border:0;padding:0 16px;font-size:18px">
+    <form data-as-form style="display:flex;gap:10px;margin:0"><button type="button" data-as-talk aria-label="Parler à l’assistant" style="height:54px;padding:0 20px;border-radius:14px;background:#2c2c2e;color:#fff;font-size:17px;font-weight:700;flex:none">🎙 Parler</button><input data-as-in placeholder="…ou touche ici puis le micro du clavier" autocomplete="off" style="flex:1;height:54px;border-radius:14px;background:#262a35;color:#fff;border:0;padding:0 16px;font-size:18px">
       <button type="submit" style="width:100px;height:54px;border-radius:14px;background:${p.acc};color:${p.onAcc};font-size:16px;font-weight:700">OK</button></form></div>`;
   $('stage').appendChild(asEl);asDraw();
   const f = asEl.querySelector('[data-as-form]'),inp = asEl.querySelector('[data-as-in]');
   f.addEventListener('submit', (e) => {e.preventDefault();const t = inp.value.trim();if (!t) return;inp.value = '';asLog.push(['me', t]);asLog.push(['as', asRun(t)]);asDraw();});
+  // 1.0.3 : bouton « Parler » — reconnaissance vocale quand elle existe ; sinon micro du clavier ou Gemini, dit honnêtement.
+  const talk = asEl.querySelector('[data-as-talk]');
+  if (talk) talk.addEventListener('click', () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {asLog.push(['as', 'Le micro direct n’est pas disponible ici : touche le champ puis le micro du clavier, ou « Ouvrir Gemini ». Sur l’autoradio, le bouton reste prêt si le poste le permet.']);asDraw();inp.focus();return;}
+    try {
+      const rec = new SR();rec.lang = 'fr-FR';rec.interimResults = false;rec.maxAlternatives = 1;
+      talk.textContent = '🎙 Écoute…';
+      rec.onresult = (ev) => {const t = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : '';talk.textContent = '🎙 Parler';if (t) {inp.value = t;f.dispatchEvent(new Event('submit', { cancelable: true }));}};
+      rec.onerror = () => {talk.textContent = '🎙 Parler';asLog.push(['as', 'Je n’ai pas entendu : réessaie, ou touche le champ puis le micro du clavier.']);asDraw();};
+      rec.onend = () => {talk.textContent = '🎙 Parler';};
+      rec.start();
+    } catch (err) {talk.textContent = '🎙 Parler';asLog.push(['as', 'Micro indisponible ici : touche le champ puis le micro du clavier.']);asDraw();}
+  });
   setTimeout(() => {try {inp.focus();} catch (e) {/* rien */}}, 200);
 }
 function asRun(raw) {
@@ -2742,6 +2779,18 @@ function asRun(raw) {
   if (m = t.match(/volume (?:des )?alertes?\D*(\d{1,3})/)) {const v = Math.max(0, Math.min(100, +m[1]));store.set('alVol_' + profIdx(), v);dzSound('zone');return `Volume des alertes ${v} %`;}
   if ((m = t.match(/profil\s+(.+)$/)) || (m = t.match(/^(?:c'est|cest)\s+(.+)$/))) {const n = profiles(),i = n.findIndex((x) => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '') === m[1].trim());if (i >= 0) {store.set('profile', i);render();return `Profil ${n[i]}`;}return `Je ne trouve pas le profil « ${m[1]} »`;}
   if (/\b(heure)\b/.test(t)) return 'Il est ' + fmtTime(new Date());
+  // 1.0.3 : commandes vocales simples (coupables dans Réglages › Nouveautés utiles).
+  if (store.get('nvOn_voix', true) !== false) {
+    const go = (a, txt) => {asClose();act(a);return txt;};
+    if (/\bstations?\b/.test(t)) return go('tsub:stations', 'Plan et stations');
+    if (/\bpleins?\b/.test(t)) return go('tsub:pleins', 'Mes pleins');
+    if (/(ou est|retrouver|garer|garee|parking)/.test(t) && /(voiture|clio|parking)/.test(t)) return go('asub818:parking103', 'Où est ma voiture');
+    if (/\b(budget|depenses|cout au kilometre)\b/.test(t)) return go('asub818:budget103', 'Budget et rappels');
+    if (/\b(entretien|controle technique|revision)\b/.test(t)) return go('nav830:open:entretien', 'Entretien');
+    if (/\b(conduite|zones? de danger|radars?)\b/.test(t)) return go('asub818:conduite103', 'Conduite utile');
+    if (/\bmeteo\b/.test(t)) return go('wxDetail', 'Météo détaillée');
+    if (/\blimite\b/.test(t)) {const lim = window.Lim795 && Lim795.current() && Lim795.current().v > 0 ? Lim795.current().v : typeof limit === 'number' && limit > 0 ? limit : 0;return lim ? 'Limite ici : ' + lim + ' km/h' : 'Limite inconnue ici, je n’invente pas de panneau.';}
+  }
   if (/\b(maison|chez moi)\b/.test(t) && /(emmene|va|aller|rentre|direction|route|itineraire|ramene)/.test(t)) {const ad = store.get('addrHome', '');if (!ad) return 'Adresse de la maison pas encore enregistrée (Réglages → Navigation → Adresses)';wazeTo(ad);return 'Waze vers la maison';}
   if (/\b(travail|boulot|taf)\b/.test(t)) {const ad = store.get('addrWork', '');if (!ad) return 'Adresse du travail pas encore enregistrée (Réglages → Navigation → Adresses)';wazeTo(ad);return 'Waze vers le travail';}
   if (m = t.match(/^(?:emmene[- ]moi|va|aller|direction|itineraire|navigue)(?: vers| a| au| a la| jusqu'a)?\s+(.+)$/)) {wazeTo(m[1]);return `Waze vers ${m[1]}`;}

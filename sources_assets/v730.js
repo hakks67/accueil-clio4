@@ -41,9 +41,9 @@
   }
   window.musicC = function (p) {return mediaHTML(p);};
   const baseDock = DOCK_ALL.slice(),home = { id: 'home', label: 'Accueil', icon: 'home', bg: '#66829b' },apps = baseDock.find((d) => d.id === 'apps');
-  const initial = ['gps', 'music', 'radio', 'phone', 'settings'];
+  const initial = ['gps', 'music', 'radio', 'phone']; // 1.0.3 : réglages retirés de la barre de gauche (point de Hakan), engrenage en haut à droite
   function dockItems() {
-    const ids = store.get('dockOrder730', initial),seen = new Set();const middle = (Array.isArray(ids) ? ids : initial).filter((id) => typeof id === 'string' && id !== 'home' && id !== 'apps' && !seen.has(id) && seen.add(id)).slice(0, 10).map((id) => baseDock.find((d) => d.id === id) || (id.startsWith('pkg.') ? { id, label: (allApps().find((a) => a.p === id.slice(4)) || {}).l || id.slice(4), icon: 'grid', pk: id.slice(4), bg: hashCol(id) } : null)).filter(Boolean);
+    const ids = store.get('dockOrder730', initial),seen = new Set();const middle = (Array.isArray(ids) ? ids : initial).filter((id) => typeof id === 'string' && id !== 'home' && id !== 'apps' && id !== 'settings' /* 1.0.3 : plus de réglages dans la barre de gauche, même liste enregistrée avant */ && !seen.has(id) && seen.add(id)).slice(0, 10).map((id) => baseDock.find((d) => d.id === id) || (id.startsWith('pkg.') ? { id, label: (allApps().find((a) => a.p === id.slice(4)) || {}).l || id.slice(4), icon: 'grid', pk: id.slice(4), bg: hashCol(id) } : null)).filter(Boolean);
     return [home, ...middle, apps];
   }
   function setDock(ids) {store.set('dockOrder730', ids.filter((x) => x !== 'home' && x !== 'apps').slice(0, 10));}

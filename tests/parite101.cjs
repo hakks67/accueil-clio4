@@ -43,23 +43,32 @@ assert(!doc.querySelector('[data-reglages102]'), 'pas de pilule Réglages à cô
 const bar = doc.querySelector('#screen [data-arapps]');
 console.log('barre du bas', bar && bar.textContent.replace(/\s+/g, ' ').trim(), run("JSON.stringify(arApps())"));
 assert(bar, 'barre du bas présente sur l’accueil');
-assert(/Réglages voiture/.test(bar.textContent), 'libellé Réglages voiture dans la barre du bas');
+assert(!/Réglages voiture/.test(bar.textContent), '1.0.3 : Réglages voiture retiré de la barre du bas');
 assert(/Réglages appli/.test(bar.textContent), 'libellé Réglages appli dans la barre du bas');
-assert.deepEqual(JSON.parse(run('JSON.stringify(arApps())')), ['d:radio', 'd:settings', 'x:reglagesappli', 'd:music', 'd:carplay', 'd:car'], 'Réglages appli juste après Réglages voiture (d:settings inchangé)');
+assert.deepEqual(JSON.parse(run('JSON.stringify(arApps())')), ['d:radio', 'x:reglagesappli', 'd:music', 'd:carplay', 'd:car'], '1.0.3 : barre du bas sans d:settings, Réglages appli conservé');
 assert.equal(run("arTile('d:settings', 64, palette())[1]"), 'Réglages voiture', 'd:settings renommé Réglages voiture');
 assert.equal(run("arTile('x:reglagesappli', 64, palette())[1]"), 'Réglages appli', 'x:reglagesappli libellé Réglages appli');
 assert(doc.querySelector('#screen [data-roadbox] [data-mic805]'), 'micro toujours là');
 assert(doc.querySelector('#screen [data-roadbox] [data-star805]'), 'étoile toujours là');
 assert(doc.querySelector('#screen [data-roadbox] [data-place805]'), 'encadré lieu toujours là');
-// Réglages voiture : ouvre les réglages du poste, pas l’écran Réglages de l’appli.
-run("tab='home'; render(); act('arapp:open:1');");
-assert.notEqual(run('tab'), 'settings', 'Réglages voiture n’ouvre pas les réglages de l’appli');
-run("closeOverlays(); tab='home'; render();");
+// Points accueil 1.0.3 : pas de batterie en haut, icônes centrées, engrenage plein, pas de case Bonsoir.
+run("store.set('voltShow',true); tab='home'; render();");
+assert(!doc.querySelector('[data-act="st47:volt"]'), '1.0.3 : indicateur batterie retiré de la barre du haut, même voltShow activé avant');
+const sysBox = doc.querySelector('[data-k2="sys"]');
+assert(sysBox && sysBox.style.justifyContent === 'center', 'icônes 4G/Bluetooth/Wi-Fi centrées dans leur case');
+assert(sysBox.querySelector('[data-act="sys:mobile"]') && sysBox.querySelector('[data-act="sys:bt"]') && sysBox.querySelector('[data-act="sys:wifi"]'), '4G, Bluetooth et Wi-Fi toujours là');
+const gearBtn = doc.querySelector('.hdr830-gear');
+assert(gearBtn && gearBtn.style.width === '48px' && gearBtn.querySelector('svg path'), 'vrai engrenage réglages en haut à droite, plus grand');
+const helloEl = doc.querySelector('[data-k="hello"]');
+assert(!helloEl || helloEl.style.display === 'none', 'case « Bonsoir Profil » retirée de l’en-tête');
+// Barre de gauche : plus de réglages, même si la liste enregistrée les contient encore.
+run("store.set('dockOrder730',['gps','music','radio','phone','settings']); tab='home'; render();");
+assert(!doc.querySelector('[data-dock730="settings"]'), '1.0.3 : réglages retirés de la barre de gauche');
 // Réglages appli : même action que l’engrenage du haut, code PIN respecté.
-run("store.set('lockSet820','1234'); act('arapp:open:2');");
+run("tab='home'; render(); store.set('lockSet820','1234'); act('arapp:open:1');");
 assert(doc.querySelector('#pin820'), 'code PIN demandé avant les réglages de l’appli');
 assert.notEqual(run('tab'), 'settings', 'réglages de l’appli fermés tant que le code n’est pas saisi');
-run("act('rg820:pinx'); store.set('lockSet820',''); tab='home'; render(); act('arapp:open:2');");
+run("act('rg820:pinx'); store.set('lockSet820',''); tab='home'; render(); act('arapp:open:1');");
 assert.equal(run('tab'), 'settings', 'Réglages appli ouvre l’écran Réglages de Lanceur Hakan');
 // Réglages : deux colonnes 380px + bouton Mise à jour dans le rendu settings796
 run("tab='settings'; render();");
@@ -92,7 +101,69 @@ run("if (window.Tour760) Tour760.welcome('none'); else act('tour760:welcome');")
 const tour = doc.querySelector('#tour760');
 console.log('tour parent', tour && tour.parentElement && tour.parentElement.id, 'texte', tour && /Lanceur Hakan/.test(tour.textContent));
 assert(tour && tour.parentElement.id === 'stage', 'bienvenue dans la scène #stage');
-assert(/Lanceur Hakan/.test(tour.textContent), 'nom Lanceur Hakan bienvenue');
+// Modèle Bienvenue validé par Hakan le 17 décembre 2026 (future 1.0.3, en attente) :
+// plein écran agrandi, textes exacts, profils + Nouveau conducteur + grande touche Continuer.
+const wel103 = tour.querySelector('[data-welcome103]');
+assert(wel103, 'bienvenue plein écran data-welcome103');
+assert.equal(wel103.style.width, '100%', 'bienvenue pleine largeur');
+assert.equal(wel103.style.height, '100%', 'bienvenue pleine hauteur');
+for (const txt of ['Bienvenue 👋', 'Renault Clio IV - 1,5 dCi 90 - DB060FK', 'Choisissez votre profil ou créez-en un nouveau', 'Nouveau', 'conducteur', 'Continuer ▶'])
+  assert(wel103.textContent.includes(txt), 'texte bienvenue : ' + txt);
+assert(wel103.querySelector('img[src="logo-renault-blanc.png"]'), 'logo Renault bienvenue');
+assert.equal(wel103.querySelectorAll('[data-t^="p"]').length, 3, 'trois profils bienvenue');
+assert(wel103.querySelector('[data-t="new"]'), 'case Nouveau conducteur');
+assert.equal(wel103.querySelector('[data-t="p0"]').style.width, '238px', 'cartes profils agrandies');
+assert.equal(wel103.querySelector('[data-t="next"]').style.height, '66px', 'grande touche Continuer');
+assert.equal(wel103.querySelectorAll('input[data-photo760]').length, 3, 'photo par profil');
+// Écran de démarrage « Bonsoir Profil » (chaque lancement), modèle validé par Hakan le 17 décembre 2026
+// (capture bonsoir-plein-ecran-1.0.3.png) : tout écran, profils élargis, blocs agrandis, Continuer ferme.
+run("Tour760.close(); store.set('welcome',true); store.set('dgWelDone',false); welShow();");
+const wel = doc.querySelector('#welcome [data-bonsoir103]');
+console.log('démarrage bonsoir', !!wel, wel && wel.textContent.replace(/\s+/g, ' ').slice(0, 160));
+assert(wel, 'écran Bonsoir de démarrage plein écran');
+assert.equal(wel.style.width, '100%', 'Bonsoir pleine largeur');
+assert.equal(wel.style.height, '100%', 'Bonsoir pleine hauteur');
+for (const txt of ['Profil 1', "touche ton profil si ce n'est pas toi", 'Thème', 'Vérification de l\'autoradio', 'Valider', 'Définir comme lanceur officiel', 'Menu de l\'autoradio', 'Musique de toutes les applis', 'Autoriser', 'Continuer avec Profil 1', 'Pour ne plus afficher cet écran : Paramètres → Profils.'])
+  assert(wel.textContent.includes(txt), 'texte Bonsoir : ' + txt);
+assert(/(Bonjour|Bon après-midi|Bonsoir) Profil 1/.test(wel.textContent), 'salutation + profil au démarrage');
+assert.equal(wel.querySelectorAll('[data-act^="wel:prof:"]').length, 3, 'trois profils Bonsoir');
+assert(['150px','188px'].includes(wel.querySelector('[data-act="wel:prof:0"]').style.height), 'cartes profils élargies (188px à 3 blocs comme la capture, 150px si plus d\'alertes)');
+assert(['50px','58px'].includes(wel.querySelector('[data-act="wel:go"]').style.height), 'grande touche Continuer avec le profil');
+assert.equal(wel.querySelectorAll('input[data-photo760]').length, 3, 'photo par profil au démarrage');
+const dgRow = wel.querySelector('[data-dgrow]');
+assert(dgRow && dgRow.parentElement.hasAttribute('data-welcheck') && dgRow.parentElement.firstElementChild === dgRow, 'bloc Vérification en premier');
+assert(wel.querySelector('[data-act="wel:new"]'), 'Nouveau conducteur au démarrage');
+run("act('wel:prof:1');");
+assert.equal(run('profIdx()'), 1, 'profil sélectionné au démarrage');
+assert(doc.querySelector('#welcome'), 'sélection sans fermer : Continuer valide');
+run("act('wel:new');");
+assert(doc.querySelector('#welcome #welName'), 'formulaire nouveau conducteur');
+run("document.querySelector('#welcome #welName').value='Test103'; act('wel:save');");
+assert.equal(run("profiles()[profIdx()]"), 'Test103', 'nouveau conducteur créé et sélectionné');
+run("act('wel:go');");
+assert(!doc.querySelector('#welcome'), 'Continuer ferme l\'écran Bonsoir de démarrage');
+// Variante cinq blocs validée par Hakan le 17 décembre 2026 (capture bonsoir-cinq-blocs-plein-ecran-1.0.3.png) :
+// GPS reçu, lanceur/musique/boîtier/démarrage auto à régler + Vérification = cinq blocs, plein écran sans défilement.
+run("store.set('profiles',['Profil 1','Profil 2','Profil 3']); store.set('profile',0); store.set('dgWelDone',false);" +
+  "window.welState=function(){return{isHome:false,music:false,auto:false,gps:true,car:false,qf:1,dg:[false,false,false,'',null]};}; welShow();");
+const wel5 = doc.querySelector('#welcome [data-bonsoir103]');
+assert(wel5, 'écran Bonsoir cinq blocs');
+assert.equal(wel5.style.width, '100%', 'cinq blocs pleine largeur');
+assert.equal(wel5.style.height, '100%', 'cinq blocs pleine hauteur');
+const rows5 = wel5.querySelector('[data-welcheck]');
+assert(rows5 && rows5.getAttribute('data-welrows') === '5', 'cinq blocs comptés');
+assert.equal(rows5.children.length, 5, 'cinq blocs affichés');
+for (const txt of ['Vérification de l\'autoradio', 'Valider', 'Définir comme lanceur officiel', 'Définir', 'Menu de l\'autoradio', 'Musique de toutes les applis', 'Autoriser', 'Infos voiture : rien reçu du boîtier', 'Boîtier CAN non lu sur ce poste', 'Voir le détail', 'Démarrage automatique au contact', 'Régler', 'Continuer avec Profil 1', 'Pour ne plus afficher cet écran : Paramètres → Profils.'])
+  assert(wel5.textContent.includes(txt), 'texte cinq blocs : ' + txt);
+assert(!wel5.textContent.includes('Position GPS'), 'pas de bloc GPS quand la position est reçue');
+assert(rows5.firstElementChild.hasAttribute('data-dgrow'), 'Vérification en premier des cinq blocs');
+assert.equal(wel5.querySelector('[data-act="wel:prof:0"]').style.height, '92px', 'cartes profils horizontales compactes cinq blocs');
+assert.equal(wel5.querySelector('[data-act="wel:prof:0"]').style.flexDirection, 'row', 'avatar à gauche du nom cinq blocs');
+assert.equal(wel5.querySelector('[data-act="wel:go"]').style.height, '54px', 'touche Continuer cinq blocs');
+assert(!wel5.querySelector('[data-act="wel:new"]'), 'pas de pastille Nouveau conducteur sur la capture cinq blocs');
+run("act('wel:go');");
+assert(!doc.querySelector('#welcome'), 'Continuer ferme la variante cinq blocs');
+run("store.set('profiles',['Profil 1','Profil 2','Profil 3']); store.set('profile',0); tab='home'; render();");
 // Migration unique « Réglages appli » : inséré après d:settings dans la barre enregistrée de chaque profil,
 // sans rien retirer ni déplacer ; barre pleine laissée intacte ; retrait ensuite respecté ; remise via ✎ possible.
 const src811 = fs.readFileSync(path.join(dir, 'raccourcis811.js'), 'utf8');
@@ -138,6 +209,31 @@ assert(['l', 'd'].includes(doc.querySelector('[data-card798]').getAttribute('dat
 // paint() indexé met toujours l'horloge des Réglages à jour.
 run("paint();");
 assert(/\d{2}:\d{2}/.test(doc.querySelector('[data-k="clk2"]').textContent), 'horloge Réglages à jour après paint indexé');
+
+// Onglets Route/Voiture/Loisirs/Outils (Hakan 17/12 soir : « loisirs et outils il y a plus rien ») :
+// mode secours / interrupteurs coupés ne doivent plus vider les onglets ; anciens programmes réintégrés.
+run("Try750.allOff('test-parite')");
+const expectTiles={route:6,car:7,fun:7,tools:6}; // 1.0.3 nouveautés utiles : +Conduite utile +Où est ma voiture (Route), +Budget et rappels (Voiture)
+for(const g of Object.keys(expectTiles)){run("tab='"+g+"';render();");assert.equal(doc.querySelectorAll('.nav830-tile').length,expectTiles[g],'tuiles '+g+' même en mode secours');}
+run("tab='fun';render();");
+for(const n of ['Télé','Radios','Jeux','Dashcam','Livres audio','Webcams en direct','Sorties du week-end'])assert(doc.querySelector('#screen').textContent.includes(n),'Loisirs : '+n);
+for(const k of ['livres','webcams','sorties']){run("act('nav830:open:"+k+"')");assert.equal(run('tab'),'outils',k+' ouvre son programme');}
+// Verrou pageOutils818 retiré (comme en test) : page Outils ouvrable interrupteurs coupés.
+run("tab='outils';render();");
+assert(!/désactivé dans Nouveautés/.test(doc.querySelector('#screen').textContent), 'page Outils sans verrou en mode secours');
+assert(doc.querySelectorAll('#screen button').length > 3, 'tuiles Outils présentes en mode secours');
+// Nouveautés utiles 1.0.3 : pages ouvrables même en mode secours, interrupteurs Réglages.
+for(const k of ['conduite103','parking103','budget103']){run("act('asub818:"+k+"')");assert.equal(run('tab'),'outils',k+' ouvre sa page');}
+run("tab='route';render();");for(const n of ['Conduite utile','Où est ma voiture'])assert(doc.querySelector('#screen').textContent.includes(n),'Route : '+n);
+run("tab='car';render();");assert(doc.querySelector('#screen').textContent.includes('Budget et rappels'),'Voiture : Budget et rappels');
+run("Try750.allOn();tab='home';render();");
+// Migration 1.0.3 : d:settings retiré une fois des barres enregistrées, Réglages appli gardé.
+run("store.set('arApps_0',['d:radio','d:settings','x:reglagesappli','d:music']);store.set('reglagesVoitureBarreRetire',false);");
+run(src811);
+assert.deepEqual(JSON.parse(run("JSON.stringify(store.get('arApps_0'))")), ['d:radio', 'x:reglagesappli', 'd:music'], 'migration 1.0.3 : Réglages voiture retiré, Réglages appli gardé');
+run("store.set('arApps_0',['d:radio','d:settings','x:reglagesappli']);");
+run(src811);
+assert(run("store.get('arApps_0').includes('d:settings')"), 'migration unique : remise via ✎ respectée ensuite');
 console.log('erreurs', t.errors);
 assert.equal(t.errors.length, 0, t.errors.join('\n'));
 console.log('Parité ' + appVersion() + ' simulation OK');

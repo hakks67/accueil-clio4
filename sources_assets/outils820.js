@@ -361,7 +361,8 @@
  AP.addApp('garanties', '🛡️', 'Garanties', 'garanties820', () => { const s = warr().filter(x => { const d = days(x.end); return d != null && d >= 0 && d <= 30; }).length; return warr().length ? warr().length + ' garantie' + (warr().length > 1 ? 's' : '') + (s ? ' · ' + s + ' bientôt finie' + (s > 1 ? 's' : '') : '') : 'Voiture, pneus, batterie…'; }, warrPage);
  AP.addApp('trains', '🚆', 'Prochains trains', 'trains820', () => { const g = store.get('gare820', null); return g ? g.name : 'Ta gare favorite'; }, trainsPage);
  AP.addApp('vol', '✈️', 'Suivi d’un vol', 'vol820', () => store.get('vol820', '') || 'Aller chercher quelqu’un', flightPage);
- // 8.33 : Webcams remplacées par la Dashcam (Loisirs) et Sorties du week-end retirées : plus déclarées comme applis.
+ AP.addApp('webcams', '🏔️', 'Webcams en direct', 'webcams820', () => 'Cols et villes, autour de toi', camsPage);
+ AP.addApp('sorties', '🎉', 'Sorties du week-end', 'sorties820', () => 'Concerts, marchés, brocantes à 30 km', outPage); // 1.0.3 : réintégrées à la demande de Hakan
  AP.addApp('debit', '📶', 'Test de débit 4G', 'debit820', () => SP.res ? '⬇ ' + n1(SP.res.down) + ' Mbit/s' : 'En 10 secondes', speedPage);
  AP.addApp('schema', '🚗', 'Schéma de la voiture', 'schema820', () => 'Historique par partie', schemaPage);
 

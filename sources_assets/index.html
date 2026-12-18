@@ -128,6 +128,8 @@ img[data-icon]:not([src]){visibility:hidden}
    l'écran (marges sûres, rien de coupé, toutes les applications visibles),
    pas agrandir les carrés pour remplir la hauteur. */
 .nav830-tile{height:150px;max-height:150px}
+/* 1.0.3 point bas gauche : écritures de la barre du bas espacées (gap flex ignoré par WebView 74) */
+[data-arapps] button>span:last-child{margin-top:8px;line-height:1.25;letter-spacing:.2px}
 #stage.r830-large .nav830-tiles{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important}
 #stage.r830-narrow .nav830-tiles{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
 /* 8.34 : Loisirs = 4 tuiles sur une seule ligne en haut (Télé, Radios,
@@ -381,6 +383,7 @@ img[data-icon]:not([src]){visibility:hidden}
 <script src="entretien830.js"></script>
 <script src="dashcam833.js"></script>
 <script src="barre834.js"></script>
+<script src="utiles103.js"></script>
 <style>
 /* Bouton Retour discret :
    pas sur l'écran principal de l'Accueil ; sur Route, Voiture, Loisirs,

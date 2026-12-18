@@ -28,6 +28,15 @@
  }
  const pt0 = window.pageTrips;
  window.pageTrips = function (p) {
+  // 1.0.3 (pareil pour les pleins) : « Conso par plein » et la vue
+  // carburant s'affichent même interrupteur coupé / mode secours.
+  if (tripSub === 'conso' && typeof pagePleins === 'function') return String(pagePleins(p)).replace(/(<div style="min-height:0;display:flex;flex-direction:column">)/, '$1<div style="margin-bottom:8px">' + chipBtn(p, 'tsub:pleins', '← Retour aux pleins') + '</div>');
+  if (!on()) {
+   const s = J();
+   if (tripSub === 'fuel') tripSub = subFor(s && s.fuelView);
+   if (s && FUEL[tripSub]) { s.view = 'fuel'; const want = FUEL[tripSub]; if (!(tripSub === 'pleins' && s.fuelView === 'charts') && s.fuelView !== want) s.fuelView = want; }
+   return pt0.apply(this, arguments);
+  }
   if (on()) {
    const s = J();
    if (tripSub === 'fuel') tripSub = subFor(s && s.fuelView);          // ancienne entrée (ticket reçu, liens)
@@ -40,7 +49,6 @@
     if (tripSub === 'pleins') html = html.replace(/(<button data-act="journey733:fuel:fills"[^>]*>[\s\S]*?<\/button>)/, '$1' + chipBtn(p, 'tsub:conso', 'Conso par plein'));
     return html;
    }
-   if (tripSub === 'conso' && typeof pagePleins === 'function') return String(pagePleins(p)).replace(/(<div style="min-height:0;display:flex;flex-direction:column">)/, '$1<div style="margin-bottom:8px">' + chipBtn(p, 'tsub:pleins', '← Retour aux pleins') + '</div>');
   }
   return pt0.apply(this, arguments);
  };
@@ -52,10 +60,22 @@
  }
  const act0 = window.act;
  window.act = function (a) {
-  if (typeof a !== 'string' || !on()) return act0.apply(this, arguments);
+  // 1.0.3 (point de Hakan) : le plan avec les stations s'ouvre toujours,
+  // même si l'interrupteur ranger758 est coupé (mode secours) — avant,
+  // tsub:stations tombait dans l'action de base sans régler la vue
+  // carburant, et on n'avait plus ni le plan ni les stations.
+  // Pareil pour les pleins : tsub:pleins (tuile Voiture › Pleins,
+  // raccourci de l'accueil, recherche), tsub:fuel, tsub:tickets,
+  // tsub:conso et ssub:pleins ouvrent toujours leur page, comme au
+  // tout début, même en mode secours.
   if (a === 'tsub:pleins' || a === 'tsub:tickets' || a === 'tsub:stations' || a === 'tsub:conso') { openSub(a.slice(5)); return; }
   if (a === 'tsub:fuel') { openSub('pleins'); return; }
   if (a === 'ssub:pleins') { openSub('conso'); return; }
+  if (typeof a !== 'string' || !on()) {
+   const r = act0.apply(this, arguments);
+   if (typeof a === 'string' && (a.startsWith('journey733:fuel:') || a === 'journey733:receipts')) { const s = J(); if (s) { tripSub = subFor(s.fuelView); safe(() => render()); } }
+   return r;
+  }
   if (a.startsWith('try750:ranger758:')) { const r = act0.apply(this, arguments); applyTabs(); safe(() => Ranger758svc()); applySettings(); render(); return r; }
   const r = act0.apply(this, arguments);
   // Boutons à l'intérieur de Carburant : l'onglet suit la vue choisie.

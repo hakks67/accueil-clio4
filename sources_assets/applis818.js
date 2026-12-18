@@ -448,6 +448,7 @@
 
  // ======================= Page et navigation =======================
  const APPS = [['papiers', '🪪', 'Papiers de la voiture', 'papiers818', () => { const L = papers(), s = L.map(x => days(x.date)).filter(d => d != null && d <= 30).length; return L.length ? L.length + ' papier' + (L.length > 1 ? 's' : '') + (s ? ' · ' + s + ' à renouveler' : '') : 'Assurance, CT, carte grise…'; }],
+  ['livres', '📖', 'Livres audio', 'livres818', () => 'LibriVox, reprise où tu t’es arrêté'],
   ['radio', '📻', 'Radios', 'radio818', () => AU.kind === 'radio' && AU.item ? '🔊 ' + AU.item.name : 'France et Turquie seulement, logos, ajout à la main'],
   ['depart', '🛣️', 'Prix de péage', 'depart818', () => D.r && D.to ? '→ ' + D.to.name.split(',')[0] : 'Pauses, carburant, péages'],
   ['wifi', '📶', 'Wi-Fi passagers', 'wifi818', () => store.get('wifi818', {}).ssid ? 'QR prêt' : 'Un QR à scanner'],
@@ -455,12 +456,13 @@
  // 8.20 : les autres fichiers ajoutent leurs applis ici : [clé, icône, nom, interrupteur, sous-titre, page(p)].
  const EXTRA = [];
  const addApp = (k, ic, t, flag, sub, page) => { if (!APPS.some(a => a[0] === k)) { APPS.push([k, ic, t, flag, sub]); EXTRA.push([k, page]); } };
- const subs = () => APPS.filter(a => on(a[3])).map(a => [a[0], a[2]]);
+ const subs = () => APPS.map(a => [a[0], a[2]]); // 1.0.3 : programmes toujours présents, même interrupteur coupé
  function redraw() { if (typeof tab !== 'undefined' && tab === 'outils') safe(() => render()); }
  let tick = 0;
  window.pageOutils818 = function (p) {
-  if (!on('applis818')) return pageFrame(p, '<div style="padding:20px">L’onglet Applis est désactivé dans Nouveautés à tester.</div>');
-  const A0 = APPS.filter(a => on(a[3]));
+  // 1.0.3 : plus de verrou « Nouveautés à tester » (comme en version test) : les tuiles
+  // Outils s'ouvrent même quand le mode secours a coupé les interrupteurs.
+  const A0 = APPS.slice();
   let body;
   if (S.sub === 'papiers') body = papersPage(p) + (P.pick ? safe(() => paperView(p, papers().find(x => x.id === P.pick)), '') : '');
   else if (S.sub === 'radio') body = radioPage(p);
@@ -468,7 +470,7 @@
   else if (S.sub === 'depart') body = departPage(p);
   else if (S.sub === 'wifi') body = wifiPage(p);
   else if (S.sub === 'autour') body = aroundPage(p);
-  else if (EXTRA.some(x => x[0] === S.sub) && on((APPS.find(a => a[0] === S.sub) || [])[3])) body = safe(() => EXTRA.find(x => x[0] === S.sub)[1](p), '<div style="padding:20px">Cette appli n’a pas pu s’ouvrir.</div>');
+  else if (EXTRA.some(x => x[0] === S.sub)) body = safe(() => EXTRA.find(x => x[0] === S.sub)[1](p), '<div style="padding:20px">Cette appli n’a pas pu s’ouvrir.</div>');
   else body = playerBar(p) + `<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">${A0.map(([k, ic, t, , sub]) => `<button data-act="asub818:${k}" style="${box(p, 'padding:20px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:132px')};color:${p.txt}"><span style="font-size:44px">${ic}</span><b style="font-size:20px">${t}</b><span style="font-size:14px;color:${p.mut}">${e(safe(sub, ''))}</span></button>`).join('')}</div>`;
   const chips = [['home', 'Toutes']].concat((A0.length > 8 && S.sub !== 'home' ? A0.filter(a => a[0] === S.sub) : A0).map(a => [a[0], a[2]])).map(([k, l]) => chipBtn(p, 'asub818:' + k, l, S.sub === k)).join('');
   clearInterval(tick); if (AU.item && AU.kind === 'book') tick = setInterval(() => { const el = document.querySelector('[data-act="au818:toggle"]'); if (!el || tab !== 'outils') { clearInterval(tick); return; } const sp = el.parentElement.querySelector('span span:last-child'); if (sp && AU.el && isFinite(AU.el.duration)) sp.textContent = (AU.item.sub ? AU.item.sub + ' · ' : '') + clock(AU.el.currentTime) + ' / ' + clock(AU.el.duration); }, 1000);

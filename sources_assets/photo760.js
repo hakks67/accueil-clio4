@@ -11,7 +11,7 @@
  async function fromInput(input) {
   const i = +input.dataset.photo760, f = input.files && input.files[0]; if (!f || !Number.isFinite(i)) return;
   try { set(i, await resize(f)); safe(() => toast('Photo enregistrée.')); } catch (e) { safe(() => toast('Photo illisible.')); }
-  safe(() => render()); safe(() => window.Tour760 && document.getElementById('tour760') && Tour760.welcome('none'));
+  safe(() => render()); safe(() => window.Tour760 && document.getElementById('tour760') && Tour760.welcome('none')); safe(() => { if (document.getElementById('welcome')) { welKey = ''; welDraw(); } });
  }
  document.addEventListener('change', e => { const t = e.target; if (t && t.dataset && t.dataset.photo760 != null) fromInput(t); });
  // En haut de l'accueil : la photo à la place de la lettre.

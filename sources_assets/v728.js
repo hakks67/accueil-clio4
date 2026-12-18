@@ -1,4 +1,7 @@
-/* Intégration stable 7.28 : widget, alignement et paramètres rangés. */
+/* Intégration stable 7.28 : widget, alignement et paramètres rangés.
+   1.0.3 (point de Hakan, bouton à gauche de l'accueil) : le bouton
+   « ⛽ Stations » sur la tuile route de gauche rouvre le plan avec les
+   stations-service, comme au tout début (action tsub:stations). */
 (()=>{'use strict';
  const tile=(p)=>`<div data-roadbox data-road728 style="position:relative;width:100%;height:100%;border-radius:${p.r}px;overflow:hidden;min-height:0;background:#24418f;color:#fff">
   <canvas data-road="v" style="position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%"></canvas>
@@ -7,6 +10,7 @@
    <button data-act="wxDetail" class="roadWeather728" aria-label="Voir la météo détaillée"><div class="weatherCity728"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2f8dff"/><path d="M7 12.5 17 7l-4.5 10-1.5-4z" fill="#fff"/></svg><span data-k="wCity">—</span></div><div class="weatherTemp728"><span data-k="wTemp">--°</span><span data-k="wIcon" data-size="44"></span></div><div data-k="wMinMax" class="weatherMin728">—</div></button>
   </div>
   <div data-car360 role="img" aria-label="La Clio sur sa voie" style="position:absolute;left:50%;bottom:8%;width:64%;width:220px;transform:translateX(-50%);background:transparent;filter:drop-shadow(0 6px 6px #0008)"></div>
+  <button type="button" data-act="tsub:stations" aria-label="Plan et stations : ouvrir la carte avec les stations-service" title="Plan et stations" style="position:absolute;left:10px;top:36%;z-index:7;display:flex;align-items:center;min-height:46px;padding:10px 16px;border-radius:999px;background:rgba(11,29,85,.85);color:#fff;font-size:16px;font-weight:700;line-height:1.2;box-shadow:0 3px 10px rgba(0,0,0,.45)">⛽&nbsp;Stations</button>
   <div class="driverState728" data-driver-state aria-live="polite"></div>
  </div>`;
  const full=GBLOCKS.carfull.r;GBLOCKS.carfull.r=function(p){return store.get('carView','road')==='road'?tile(p):full.apply(this,arguments);};

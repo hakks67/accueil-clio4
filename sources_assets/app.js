@@ -363,7 +363,7 @@ function dockC(p, vertical = false) {
     if (p.dock === 'glass') st = `background:#ffffff14;color:${p.txt}`;else
     st = `color:${p.mut}`;
     const s = vertical ? 54 : 50;
-    return `<button class="dock830-btn" data-act="dock:${d.id}" aria-label="${d.label}" style="display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;color:${p.txt};${vertical ? '' : 'min-width:90px'}"><span class="dock830-ic" style="width:${s}px;height:${s}px;border-radius:${Math.max(6, p.r - 8)}px;display:flex;align-items:center;justify-content:center;${st}">${ic(d.icon, 26)}</span>${vertical ? '' : `<span>${d.label}</span>`}</button>`;
+    return `<button class="dock830-btn" data-act="dock:${d.id}" aria-label="${d.label}" style="display:flex;flex-direction:column;align-items:center;font-size:12px;color:${p.txt};${vertical ? '' : 'min-width:90px'}"><span class="dock830-ic" style="width:${s}px;height:${s}px;border-radius:${Math.max(6, p.r - 8)}px;display:flex;align-items:center;justify-content:center;${st}">${ic(d.icon, 26)}</span>${vertical ? '' : `<span style="margin-top:5px;line-height:1.25;letter-spacing:.2px">${d.label}</span>`}</button>`;
   }).join('');
   return `<div class="dock830" style="${card(p, `display:flex;${vertical ? 'flex-direction:column;padding:10px 0' : 'padding:0 10px'};justify-content:space-around;align-items:center;min-width:0`)}">${items}</div>`;
 }
