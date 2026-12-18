@@ -76,17 +76,17 @@
    const sec = safe(() => Tv822.V.sec, 'live');
    const gearOn = ['gear', 'hidden', 'lists', 'home'].includes(sec) || safe(() => !!Tv822.V.edit, false);
    const tb = (act, label, on, flex) => `<button data-act="${act}" style="flex:${flex || 1};min-width:0;height:58px;padding:4px 6px;border-radius:14px;font-size:21px;font-weight:900;background:${on ? p.acc : p.card2};color:${on ? '#fff' : p.txt};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${label}</button>`;
-   return `<div class="nav830-bar tvtop830" data-nav830="tv" style="display:flex;align-items:center;gap:8px;flex:none;min-width:0">
+   return `<div class="nav830-bar tvtop830" data-nav830="tv" style="display:flex;align-items:center;flex:none;min-width:0">
    <button data-act="nav830:grp:${g}" style="height:58px;padding:0 14px;border-radius:14px;font-size:17px;font-weight:800;flex:none;background:${p.card2};color:${p.txt};white-space:nowrap">‹ ${e(GN[g])}</button>
    <b class="nav830-title" style="font-size:22px;white-space:nowrap;margin:0 4px 0 2px;flex:none">${a[2]} ${e(a[3])}</b>${tb('tv822:sec:live', '📺 Direct', sec === 'live')}${tb('tv822:sec:fav', '★ Favoris', sec === 'fav')}${tb('tv822:sec:vod', '🎬 Films', sec === 'vod')}${tb('tv822:sec:series', '🍿 Séries', sec === 'series')}${tb('tv822:sec:search', '🔎 Rechercher', sec === 'search', 1.15)}${tb('tv822:sec:gear', '⚙', gearOn, .5)}</div>`;
   }
-  return `<div class="nav830-bar" data-nav830="${e(a[0])}" style="display:flex;align-items:center;gap:8px;flex:none;min-width:0;overflow-x:auto;scrollbar-width:none">
+  return `<div class="nav830-bar" data-nav830="${e(a[0])}" style="display:flex;align-items:center;flex:none;min-width:0;overflow-x:auto;scrollbar-width:none">
    <button data-act="nav830:grp:${g}" style="height:46px;padding:0 14px;border-radius:12px;font-size:16px;font-weight:800;flex:none;background:${p.card2};color:${p.txt}">‹ ${e(GN[g])}</button>
    <b class="nav830-title" style="font-size:20px;white-space:nowrap;margin:0 8px 0 4px;flex:none">${a[2]} ${e(a[3])}</b>${S.length > 1 ? S.map(s => chip(s, safe(s[2], false))).join('') : ''}</div>${a[0] === 'stations' ? '<style>.j733>.j733-toolbar,.j733 .j733-actions{display:none!important}</style>' : ''}`;
  }
  function page(p) {
   const g = tab, L = appsOf(g);
-  const tile = a => `<button class="nav830-tile" data-act="nav830:open:${e(a[0])}" style="background:${p.card};border-radius:${Math.max(12, p.r || 16)}px;padding:18px 18px 16px;text-align:left;color:${p.txt};min-height:150px;display:flex;flex-direction:column;justify-content:space-between;min-width:0"><span class="nav830-tile-ic" style="font-size:42px;line-height:1">${a[2]}</span><span style="min-width:0"><b class="nav830-tile-name" style="display:block;font-size:21px;line-height:1.2">${e(a[3])}</b><span class="nav830-tile-sub" style="display:block;color:${p.mut};font-size:14px;line-height:1.3;margin-top:3px">${e(a[4] || '')}</span></span></button>`;
+  const tile = a => `<button class="nav830-tile" data-act="nav830:open:${e(a[0])}" style="background:${p.card};border-radius:${Math.max(12, p.r || 16)}px;padding:18px 18px 16px;text-align:left;color:${p.txt};min-height:150px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;width:calc(25% - 12.5px);margin:6px"><span class="nav830-tile-ic" style="font-size:42px;line-height:1">${a[2]}</span><span style="min-width:0"><b class="nav830-tile-name" style="display:block;font-size:21px;line-height:1.2">${e(a[3])}</b><span class="nav830-tile-sub" style="display:block;color:${p.mut};font-size:14px;line-height:1.3;margin-top:3px">${e(a[4] || '')}</span></span></button>`;
   const player = safe(() => AP().playerBar(p), '');
   /* 8.34 : Loisirs tient sur UNE seule ligne en haut — Télé, Radios, Jeux
      et Dashcam alignées, même hauteur, même sur écran étroit (avant, le
@@ -94,7 +94,11 @@
      perdait toute une rangée d'espace). La classe nav830-tiles-fun force
      les 4 colonnes dans le CSS de l'index, par-dessus la règle étroite. */
   const fun = g === 'fun';
-  return pageFrame(p, `<div class="scroll nav830-scroll" style="overflow:auto;min-height:0;padding:2px 2px 16px">${fun ? player : ''}<div class="nav830-tiles${fun ? ' nav830-tiles-fun' : ''}" data-nav830-group="${e(g)}" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start">${L.map(tile).join('')}</div></div>`);
+  /* 1.0.7 : tuiles en flex wrap (grid/gap non fiables sur WebView 74) :
+     largeur en % moins l'espacement, marges explicites de 6px, conteneur
+     à marge négative -6px pour aligner les bords. Colonnes selon l'écran
+     dans index.html (.nav830-tile). */
+  return pageFrame(p, `<div class="scroll nav830-scroll" style="overflow:auto;min-height:0;padding:2px 2px 16px">${fun ? player : ''}<div class="nav830-tiles${fun ? ' nav830-tiles-fun' : ''}" data-nav830-group="${e(g)}" style="display:flex;flex-wrap:wrap;align-items:flex-start;margin:-6px">${L.map(tile).join('')}</div></div>`);
  }
  // Onglets : on remplace la liste (les anciens onglets restent ouvrables par leurs actions)
  TABS.splice(0, TABS.length, ['home', 'Accueil'], ...G);

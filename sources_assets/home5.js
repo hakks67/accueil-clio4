@@ -467,6 +467,8 @@ function fSetupLongPress() {
     if (tab !== 'home' || editing || fPick || fFolder || fAsk) return;
     if (!e.target.closest('#screen') || e.target.closest('input, select, textarea, .ov')) return;
     const it = e.target.closest('[data-fitem]');
+    // 1.0.7 : un bouton du cadre (Ouvrir ici…) n'est pas une demande de modification
+    const gbBtn = e.target.closest('[data-act^="gb:"]');if (gbBtn && gbBtn.dataset.act !== 'gb:tap') return;
     // hors widget : seulement sur une zone vide ; sur un widget ou une appli : partout
     if (!it && e.target.closest('[data-act], .mapslot, .car3dslot, .scroll, [data-noswipe]')) return;
     lp = { x: e.clientX, y: e.clientY, id: it ? it.dataset.fitem : null, t: setTimeout(() => { if (!lp) return; const id = lp.id; lp = null; if (press) { clearTimeout(press.timer); press = null; } swipe = null; fEnterEdit(id); }, it ? (e.target.closest('[data-act]') ? 950 : 600) : 750) };

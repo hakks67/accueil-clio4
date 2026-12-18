@@ -433,7 +433,8 @@ setInterval(() => {
 // Remplace l'ancienne carte intégrée et la Fenêtre web.
 delete GBLOCKS.map;delete GBLOCKS.web;['map', 'web'].forEach((k) => {const i = FORDER.indexOf(k);if (i >= 0) FORDER.splice(i, 1);});
 const gbPk = () => store.get('gbApp', store.get('gpsLast', '') || 'com.suding.speedplay');
-// 1.0.6 point 19 (validé par Hakan) : CarPlay (SpeedPlay) dans le cadre à la place de Waze,
+// 1.0.6 point 19 (validé par Hakan), renommé 1.0.7 : AutoLink (CarPlay, com.suding.speedplay confirmé
+// par la photo du picker de Hakan) dans le cadre à la place de Waze,
 // sans toucher aux widgets ni au reste de l'écran. Migration unique : un choix manuel ultérieur reste respecté.
 if (!store.get('gbCarPlay106', false)) {const cur = store.get('gbApp', '') || store.get('gpsLast', '');if (!cur || cur === 'com.waze') {store.set('gbApp', 'com.suding.speedplay');store.set('gpsLast', 'com.suding.speedplay');}store.set('gbCarPlay106', true);}
 const gbName = (pk) => (NAVI_PK.find((x) => x[0] === pk) || [])[1] || (allApps().find((a) => a.p === pk) || {}).l || pk;
@@ -441,18 +442,18 @@ let gbMenu = false,gbKey = '',gbT = 0,gbFail = false,gbLive = false,gbProbe = 0;
 // Mode du cadre : '' = pas encore essayé, 'cadre' = la fenêtre s'ouvre bien dans le cadre, 'plein' = l'autoradio ouvre en plein écran.
 // Rien ne s'ouvre tout seul : uniquement quand tu touches le cadre (ou « Ouvrir tout seul » si la fenêtre marche vraiment).
 const gbMode = () => store.get('gbMode', '');
-GBLOCKS.gpsbox = { n: 'Appli GPS (Waze, Google Maps…)', r: (p) => {
-    const pk = gbPk(),nm = gbName(pk),m = gbMode(),b = (act, t, main) => `<button data-act="${act}" style="height:42px;padding:0 14px;border-radius:${Math.max(8, p.r - 6)}px;background:${main ? p.acc : p.card2};color:${main ? p.onAcc : p.txt};font-size:14px;font-weight:700;border:1px solid ${p.mut}33">${t}</button>`;
+GBLOCKS.gpsbox = { n: 'Appli du cadre (AutoLink, Waze…)', r: (p) => {
+    const pk = gbPk(),nm = gbName(pk),m = gbMode(),b = (act, t, main) => `<button data-act="${act}" style="height:58px;min-width:150px;margin:5px;padding:0 20px;border-radius:${Math.max(8, p.r - 6)}px;background:${main ? p.acc : p.card2};color:${main ? p.onAcc : p.txt};font-size:16px;font-weight:700;border:1px solid ${p.mut}33;touch-action:none">${t}</button>`;
     const txt = m === 'plein' ? `Ton autoradio ouvre ${esc(nm)} en plein écran : la petite fenêtre n'est pas activée sur ce système. <b data-act="gb:help" style="color:${p.acc};text-decoration:underline">Comment l'activer ?</b>` :
     m === 'cadre' ? `Touche pour ouvrir ${esc(nm)} dans ce cadre · appui long pour déplacer / redimensionner` :
     `Touche pour ouvrir ${esc(nm)} dans ce cadre. Rien ne s'ouvre tout seul.`;
     const btns = m === 'plein' ? b('gb:full', '▶ Ouvrir ' + esc(nm), true) + b('gb:retry', 'Réessayer en petit') + b('gb:menu', 'Changer d\'appli') :
     b('gb:open', '▶ Ouvrir ici', true) + b('gb:full', 'Plein écran') + b('gb:menu', 'Changer d\'appli');
-    return `<div class="gpsbox" data-act="gb:tap" style="position:relative;height:100%;overflow:hidden;clip-path:inset(0 round ${p.r}px);${card(p, `background:${p.card2};padding:0`)};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center">
-    <span class="fic" style="--ics:60px;background:${hashCol(pk)}">${esc(nm.charAt(0))}<img data-icon="${esc(pk)}" alt=""></span>
-    <div style="font-size:18px;font-weight:700">${esc(nm)}</div>
-    <div style="font-size:13px;color:${p.mut};max-width:88%;line-height:1.35">${txt}</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:96%">${btns}</div></div>`;
+    return `<div class="gpsbox" data-act="gb:tap" style="position:relative;height:100%;overflow:hidden;${card(p, `background:${p.card2};padding:10px`)};display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;touch-action:none">
+    <span class="fic" style="--ics:60px;margin-bottom:10px;background:${hashCol(pk)}">${esc(nm.charAt(0))}<img data-icon="${esc(pk)}" alt=""></span>
+    <div style="font-size:19px;font-weight:700;margin-bottom:8px">${esc(nm)}</div>
+    <div style="font-size:13px;color:${p.mut};max-width:88%;line-height:1.35;margin-bottom:8px">${txt}</div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;max-width:98%">${btns}</div></div>`;
   } };
 FMIN.gpsbox = [3, 2];FSZ.gpsbox = [[4, 4], [6, 6], [8, 6]]; // Petit / Carré · Moyen / moitié d'écran · Grand / 2 tiers
 FORDER.unshift('gpsbox');
@@ -517,16 +518,17 @@ function gbMenuEl() {
   const p = curP || palette(),cur = gbPk();
   const list = (ffApps('navi').length ? ffApps('navi') : NAVI_PK.slice(0, 2)).concat(allApps().filter((a) => !NAVI_PK.some((n) => n[0] === a.p)).map((a) => [a.p, a.l]));
   const el = document.createElement('div');el.setAttribute('data-act', 'gb:menux');el.setAttribute('data-noswipe', '1');
-  el.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;z-index:3000;background:#000000a6;display:flex;align-items:center;justify-content:center';
-  el.innerHTML = `<div data-act="gb:noop" style="width:620px;max-height:600px;display:flex;flex-direction:column;gap:8px;${card(p, 'padding:18px')}"><div style="font-size:20px;font-weight:700;color:${p.txt}">Appli affichée dans le cadre GPS</div>
-    <div style="overflow:auto;display:flex;flex-direction:column;gap:6px">${list.map(([pk, l], i) => `${i === Math.min(list.length, ffApps('navi').length || 2) ? `<div style="font-size:13px;color:${p.mut};margin:6px 2px 0">Autres applis</div>` : ''}<button data-act="gb:pick:${esc(pk)}" style="display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 12px;border-radius:12px;background:${p.card2};color:${p.txt};font-size:16px;font-weight:600;${pk === cur ? `outline:3px solid ${p.acc}` : ''}"><span class="fic" style="--ics:36px;background:${hashCol(pk)}">${esc(l.charAt(0))}<img data-icon="${esc(pk)}" alt=""></span>${esc(l)}<span style="margin-left:auto">${pk === cur ? '✓' : ''}</span></button>`).join('')}</div>
-    <button data-act="gb:menux" style="height:48px;border-radius:12px;background:${p.acc};color:${p.onAcc};font-size:16px;font-weight:700">Fermer</button></div>`;
+  el.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;z-index:3000;background:#000000a6;display:flex;align-items:center;justify-content:center;padding:18px';
+  el.innerHTML = `<div data-act="gb:noop" style="width:560px;max-width:94%;max-height:92%;display:flex;flex-direction:column;${card(p, 'padding:18px')}"><div style="font-size:20px;font-weight:700;color:${p.txt};margin-bottom:10px">Appli affichée dans le cadre</div>
+    <div style="overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0;display:flex;flex-direction:column;touch-action:pan-y">${list.map(([pk, l], i) => `${i === Math.min(list.length, ffApps('navi').length || 2) ? `<div style="font-size:13px;color:${p.mut};margin:8px 2px 4px">Autres applis</div>` : ''}<button data-act="gb:pick:${esc(pk)}" style="display:flex;align-items:center;min-height:60px;margin-bottom:6px;padding:6px 12px;border-radius:12px;background:${p.card2};color:${p.txt};font-size:17px;font-weight:600;text-align:left;touch-action:pan-y;${pk === cur ? `outline:3px solid ${p.acc}` : ''}"><span class="fic" style="--ics:38px;margin-right:12px;background:${hashCol(pk)}">${esc(l.charAt(0))}<img data-icon="${esc(pk)}" alt=""></span>${esc(l)}<span style="margin-left:auto">${pk === cur ? '✓' : ''}</span></button>`).join('')}</div>
+    <button data-act="gb:menux" style="height:56px;margin-top:10px;border-radius:12px;background:${p.acc};color:${p.onAcc};font-size:17px;font-weight:700;touch-action:none">Fermer</button></div>`;
   return el;
 }
 let gbMenuNode = null;
 function gbAct(v, long) {
   if (v === 'noop') return;
-  if (v === 'tap' || v === 'open') {if (long) return;gbKey = '';if (gbMode() === 'plein') {gbFull();return;}
+  if (v === 'tap' && long) return; // appui long sur le cadre lui-même : mode modification (home5)
+  if (v === 'tap' || v === 'open') {gbKey = '';if (gbMode() === 'plein') {gbFull();return;}
     if (gbRect(true)) {gbLaunch(true, 'appui sur le cadre', true);return;}
     if (!gbOpenHere('appui sur le cadre')) gbFull();return;} // v7.3 : plus jamais de plein écran « par défaut » quand le cadre est là
   if (v === 'kill') {gbKill();return;}
@@ -2323,16 +2325,16 @@ document.addEventListener('visibilitychange', () => {
     if (m === 'plein') {// « plein » : peut aussi venir d'un GPS déjà ouvert en grand au 1er essai
       const nm = gbName(gbPk());
       return r0.apply(this, arguments).replace('Comment l\'activer ?</b>', `Comment l'activer ?</b><br>Si ${esc(nm)} était déjà ouvert, ferme-le puis « Réessayer en petit ».`).
-      replace('>Changer d\'appli</button>', `>Changer d'appli</button><button data-act="gb:kill" style="height:42px;padding:0 14px;border-radius:${Math.max(8, p.r - 6)}px;background:${p.card2};color:${p.txt};font-size:14px;font-weight:700;border:1px solid ${p.mut}33">Fermer ${esc(nm)}…</button>`);
+      replace('>Changer d\'appli</button>', `>Changer d'appli</button><button data-act="gb:kill" style="height:58px;min-width:150px;margin:5px;padding:0 20px;border-radius:${Math.max(8, p.r - 6)}px;background:${p.card2};color:${p.txt};font-size:16px;font-weight:700;border:1px solid ${p.mut}33;touch-action:none">Fermer ${esc(nm)}…</button>`);
     }
     if (!f) return r0.apply(this, arguments);
     const pk = gbPk(),nm = gbName(pk),d = new Date(f.t),hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-    const b = (act, t, main) => `<button data-act="${act}" style="height:42px;padding:0 14px;border-radius:${Math.max(8, p.r - 6)}px;background:${main ? p.acc : p.card2};color:${main ? p.onAcc : p.txt};font-size:14px;font-weight:700;border:1px solid ${p.mut}33">${t}</button>`;
-    return `<div class="gpsbox" data-act="gb:tap" data-gbflip="1" style="position:relative;height:100%;overflow:hidden;clip-path:inset(0 round ${p.r}px);${card(p, `background:${p.card2};border:2px solid #F2A23A99;padding:0`)};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center">
-    <span class="fic" style="--ics:52px;background:${hashCol(pk)}">${esc(nm.charAt(0))}<img data-icon="${esc(pk)}" alt=""></span>
-    <div style="font-size:17px;font-weight:700;max-width:92%">${esc(nm)} est passé en plein écran</div>
-    <div style="font-size:13px;color:${p.mut};max-width:90%;line-height:1.4">${f.n > 1 ? f.n + ' fois, la dernière' : 'À'} ${f.n > 1 ? 'à ' : ''}${hm}. Il était sans doute déjà ouvert en grand : <b style="color:${p.txt}">ferme-le</b> (« Fermer ${esc(nm)} » → Forcer l'arrêt), puis « Ouvrir ici ».<br><span data-act="gb:help" style="color:${p.acc};text-decoration:underline">Toujours pareil ? Vérifie la petite fenêtre</span></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:96%">${b('gb:open', '▶ Ouvrir ici', true)}${b('gb:kill', 'Fermer ' + esc(nm) + '…')}${b('gb:full', 'Plein écran')}${b('gb:menu', 'Changer d\'appli')}</div></div>`;
+    const b = (act, t, main) => `<button data-act="${act}" style="height:58px;min-width:150px;margin:5px;padding:0 20px;border-radius:${Math.max(8, p.r - 6)}px;background:${main ? p.acc : p.card2};color:${main ? p.onAcc : p.txt};font-size:16px;font-weight:700;border:1px solid ${p.mut}33;touch-action:none">${t}</button>`;
+    return `<div class="gpsbox" data-act="gb:tap" data-gbflip="1" style="position:relative;height:100%;overflow:hidden;${card(p, `background:${p.card2};border:2px solid #F2A23A99;padding:10px`)};display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;touch-action:none">
+    <span class="fic" style="--ics:52px;margin-bottom:9px;background:${hashCol(pk)}">${esc(nm.charAt(0))}<img data-icon="${esc(pk)}" alt=""></span>
+    <div style="font-size:17px;font-weight:700;max-width:92%;margin-bottom:8px">${esc(nm)} est passé en plein écran</div>
+    <div style="font-size:13px;color:${p.mut};max-width:90%;line-height:1.4;margin-bottom:8px">${f.n > 1 ? f.n + ' fois, la dernière' : 'À'} ${f.n > 1 ? 'à ' : ''}${hm}. Il était sans doute déjà ouvert en grand : <b style="color:${p.txt}">ferme-le</b> (« Fermer ${esc(nm)} » → Forcer l'arrêt), puis « Ouvrir ici ».<br><span data-act="gb:help" style="color:${p.acc};text-decoration:underline">Toujours pareil ? Vérifie la petite fenêtre</span></div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;max-width:98%">${b('gb:open', '▶ Ouvrir ici', true)}${b('gb:kill', 'Fermer ' + esc(nm) + '…')}${b('gb:full', 'Plein écran')}${b('gb:menu', 'Changer d\'appli')}</div></div>`;
   };}
 // mode modification : rappel sur le cadre GPS
 {const r1 = window.render;window.render = function () {const out = r1.apply(this, arguments);
@@ -2387,7 +2389,7 @@ const AR_TH = [['150', 'Bleu', ['#16307e', '#3159c6'], '#E53935'], ['151', 'Nuit
 AR_TH.forEach(([id, n, g, acc, light]) => {if (!THEMES.some((x) => x.id === id)) THEMES.push(P(id, 'Autoradio ' + n, 'custom', { bg: g[0], acc, r: 18, font: 'Inter', dock: 'glass', grad: [g[0], g[1], 160], light: !!light }));});
 const arIsTheme = () => /^15[0-6]$/.test(palette().tid || '');
 // ---- rangée d'applis (en bas à droite) : modifiable directement sur l'accueil ----
-const AR_FIX = { radio: 'Radio', settings: 'Réglages voiture', music: 'Musique', carplay: 'CarPlay / AA', car: 'Ma voiture', phone: 'Téléphone', gps: 'GPS' };
+const AR_FIX = { radio: 'Radio', settings: 'Réglages voiture', music: 'Musique', carplay: 'AutoLink', car: 'Ma voiture', phone: 'Téléphone', gps: 'GPS' };
 // Barre du bas (demandes de Hakan, 17 décembre 2026) : « Réglages appli » (x:reglagesappli, réglages
 // internes de Lanceur Hakan via act('gear'), voir raccourcis811.js). « Réglages voiture » (d:settings)
 // retiré de la barre du bas le 17 décembre au soir ; les réglages du poste restent dans Réglages › Véhicule.

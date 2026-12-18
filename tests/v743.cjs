@@ -39,7 +39,7 @@ const extra=['traffic730.js','decors726.js','driver728.js','near728.js','v728.js
  const fire=()=>{const i=t.timers.findIndex(x=>x.ms===900);assert(i>=0,'délai de 900 ms posé');t.timers.splice(i,1)[0].fn();};
  run("act('display743:try:derriere')");fire();
  run("act('display743:try:horsecran')");fire();
- assert.deepEqual(launched.slice(-4),[['com.waze',true],['com.radio.test',true],['hors','com.waze'],['com.radio.test',true]],'Waze d’abord, puis l’appli choisie : '+JSON.stringify(launched));
+ assert.deepEqual(launched.slice(-4),[['com.suding.speedplay',true],['com.radio.test',true],['hors','com.suding.speedplay'],['com.radio.test',true]],'AutoLink d’abord, puis l’appli choisie : '+JSON.stringify(launched));
  run("act('display743:answer:derriere:oui:hidden');act('display743:answer:derriere:non:back');act('display743:answer:horsecran:non:hidden')");
  assert(screen().includes('Essai 4 : Waze poussé hors de l’écran')&&screen().includes('revenu dans le cadre'),'essais 3 et 4 affichés');
  const lines=JSON.parse(run('JSON.stringify(Display743.reportLines())')).join('\n');
@@ -67,7 +67,7 @@ const extra=['traffic730.js','decors726.js','driver728.js','near728.js','v728.js
  const resultAll=Object.assign({},result,{essais_auto:[{essai:'derriere',ok:true,waze:'plein écran demandé',appli:'plein écran demandé'},{essai:'horsecran',ok:true,waze:'cadre hors écran demandé',appli:'plein écran demandé'}]});
  w.Display743Native.state=()=>JSON.stringify(++allPolls<2?{running:true,step:'Essai : horsecran',result:''}:{running:false,step:'Terminé',result:JSON.stringify(resultAll)});
  run("store.set('display743App','com.radio.test');store.set('display743Mail','abc@exemple.com');act('display743:all')");
- assert.deepEqual(started.slice(-1)[0],['com.radio.test','com.waze'],'startAll avec l’appli choisie et Waze');
+ assert.deepEqual(started.slice(-1)[0],['com.radio.test','com.suding.speedplay'],'startAll avec l’appli choisie et AutoLink');
  run('Display743.poll()');run('Display743.poll()');
  assert(screen().includes('Terminé — tu peux arrêter de filmer'),'bandeau de fin affiché pour savoir quand arrêter de filmer');
  const tfin=t.timers.find(x=>x.ms===2600);assert(tfin,'e-mail ouvert après le bandeau');tfin.fn();

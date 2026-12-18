@@ -14,7 +14,7 @@
  const previousFrame = window.chromeFrame;
  window.chromeFrame = function() {
   const width = App730.get('dockLabels730') ? 120 : Math.max(92, Number(App730.get('dockSize730')) + 50);
-  return previousFrame.apply(this, arguments).replace(/grid-template-columns:84px /g, 'grid-template-columns:' + width + 'px ').replace(/grid-template-columns:minmax\(0,1fr\) 84px/g, 'grid-template-columns:minmax(0,1fr) ' + width + 'px');
+  return previousFrame.apply(this, arguments).replace(/width:84px;margin-(right|left):/g, 'width:' + width + 'px;margin-$1:'); /* 1.0.7 : cadre flex, largeur du dock dans le style du dockwrap */
  };
  function sync() {
   const color = App730.get('dockIconColor732');

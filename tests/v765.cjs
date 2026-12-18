@@ -12,7 +12,7 @@ extra.splice(extra.indexOf('games761.js')+1,0,'settings764.js','settings765.js')
  const named=n=>rows.filter(r=>r.startsWith(n));
  assert.equal(named('GPS').length,1,'GPS une seule fois : '+rows.join(' | '));
  assert(rows.some(r=>/^GPS.*Ouvre :.*Choisir l’appli.*Retirer/.test(r)),'GPS : appli, choisir, retirer');
- assert(rows.some(r=>/^CarPlay.*Ouvre :.*Choisir l’appli/.test(r)),'CarPlay gardé dans « Autres boutons »');
+ assert(rows.some(r=>/^AutoLink.*Ouvre :.*Choisir l’appli/.test(r)),'AutoLink gardé dans « Autres boutons »');
  assert(!run("!!document.querySelector('#screen [data-act^=\"dock730:edit:\"]')"),'plus de bouton « Modifier » en double');
  run("act('s765:mv:music:-1')");assert.equal(run("Settings765.order()[0]"),'music','monter');
  run("act('s765:rm:radio')");assert(!run("Settings765.order().includes('radio')"),'retirer');

@@ -4,7 +4,7 @@
    Infos voiture du poste), sinon les étapes restent affichées en clair.
    1) Lanceur officiel : Accueil > Lanceur Hakan > Toujours.
    2) Démarrage automatique : autoriser l'affichage par-dessus les autres applis.
-   3) Cadre GPS Waze : test à faire à l'arrêt.
+   3) Cadre AutoLink (CarPlay) : test à faire à l'arrêt.
    4) Bouton Infos voiture (CAN) : à tester, photo à envoyer à Perle. */
 (() => {
  'use strict';
@@ -51,13 +51,13 @@
      'Reviens ici avec la touche Retour. Au prochain démarrage, Lanceur Hakan doit apparaître tout seul.'],
     bigBtn(p, 'aide106:overlay', 'Autoriser l’affichage par-dessus', 'Puis : Lanceur Hakan > activer l’interrupteur'),
     auto === true ? ['#34C759', '✓ C’est déjà autorisé : démarrage automatique actif.'] : auto === false ? ['#FF9F0A', 'Pas encore autorisé : suis les 4 étapes.'] : null),
-   card(p, 3, '🧭 3. Tester le cadre GPS avec Waze',
-    'À faire à l’arrêt, tranquillement. Le cadre GPS, c’est la petite fenêtre Waze sur l’écran d’accueil, sans quitter Lanceur Hakan.',
-    ['Vérifie que <b>Waze</b> est installé sur l’autoradio et qu’il s’ouvre normalement.',
+   card(p, 3, '🧭 3. Tester le cadre avec AutoLink (CarPlay)',
+    'À faire à l’arrêt, tranquillement. Le cadre, c’est la petite fenêtre AutoLink (CarPlay) sur l’écran d’accueil, sans quitter Lanceur Hakan.',
+    ['Vérifie qu’<b>AutoLink</b> s’ouvre normalement sur l’autoradio (icône ^ dans tes applis).',
      'Reviens sur l’<b>écran d’accueil</b> de Lanceur Hakan.',
-     'Touche le <b>cadre GPS</b> (ou le bouton de test ci-dessous) : Waze doit s’ouvrir <b>dans le cadre</b>, en petite fenêtre.',
-     'Si Waze s’ouvre en <b>plein écran</b> à la place, ce n’est pas grave : dis-le à Perle, et regarde « Petite fenêtre GPS » dans les réglages GPS.'],
-    bigBtn(p, 'aide106:waze', 'Tester le cadre GPS maintenant', 'Retour à l’accueil et ouverture de Waze dans le cadre') +
+     'Touche le <b>cadre</b> (ou le bouton de test ci-dessous) : AutoLink doit s’ouvrir <b>dans le cadre</b>, en petite fenêtre.',
+     'Si AutoLink s’ouvre en <b>plein écran</b> à la place, ce n’est pas grave : dis-le à Perle, et regarde « Petite fenêtre GPS » dans les réglages GPS.'],
+    bigBtn(p, 'aide106:waze', 'Tester le cadre maintenant', 'Retour à l’accueil et ouverture d’AutoLink dans le cadre') +
     `<button data-act="aide106:gpsreg" style="display:block;width:100%;min-height:56px;padding:10px 18px;margin-top:10px;border-radius:14px;background:${p.card};color:${p.txt};font-size:18px;font-weight:800;text-align:left">Ouvrir les réglages du cadre GPS</button>`,
     null),
    card(p, 4, '🚗 4. Tester le bouton « Infos voiture » (CAN)',
@@ -95,7 +95,7 @@
    setTimeout(() => {
     const box = document.querySelector('#screen .gpsbox');
     if (box && safe(() => gbRect(), null)) safe(() => gbLaunch(true));
-    else safe(() => toast('Mets le cadre GPS sur la 1re page de l’accueil, puis touche le cadre pour ouvrir Waze.'));
+    else safe(() => toast('Mets le cadre sur la 1re page de l’accueil, puis touche le cadre pour ouvrir AutoLink.'));
    }, 500);
    return;
   }

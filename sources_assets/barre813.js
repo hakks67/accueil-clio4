@@ -16,11 +16,11 @@
  window.chromeFrame = function () {
   const html = cf0.apply(this, arguments);
   if (!on() || folded() || html.indexOf('verticalSlot732') < 0) return html;
-  const m = html.match(/grid-template-columns:(\d+)px minmax\(0,1fr\);gap:12px/);
+  const m = html.match(/width:(\d+)px;margin-right:\d+px/); /* 1.0.7 : cadre flex */
   if (!m) return html;
   W = +m[1];
   // Même grille que barre repliée : le cadre GPS ne change ni de place ni de taille.
-  return html.replace(m[0], 'grid-template-columns:0px minmax(0,1fr);gap:0;margin-left:6px;position:relative');
+  return html.replace(m[0], 'width:0px;margin-right:6px;overflow:visible;position:relative');
  };
  function place() {
   const s = document.getElementById('screen'); if (!s) return;

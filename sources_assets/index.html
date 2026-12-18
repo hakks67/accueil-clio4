@@ -67,8 +67,10 @@ input,select,textarea{user-select:text;-webkit-user-select:text;font-family:inhe
 .ov.on{display:flex}
 .ovh{display:flex;align-items:center;justify-content:space-between;font-size:22px;font-weight:600}
 .close{background:#1E2027;border-radius:12px;height:48px;padding:0 18px;font-size:15px;font-weight:600}
-#appGrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:14px;align-content:start;padding-bottom:20px}
-.app{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;text-align:center;padding:8px 4px;border-radius:14px;background:#14151A}
+/* 1.0.7 : drawer en flex wrap (grid/gap non fiables WebView 74) */
+#appGrid{display:flex;flex-wrap:wrap;align-content:flex-start;margin:7px -7px -7px;padding-bottom:13px}
+.app{display:flex;flex-direction:column;align-items:center;font-size:13px;text-align:center;padding:8px 4px;border-radius:14px;background:#14151A;width:calc(12.5% - 14.5px);margin:7px;min-width:0}
+.app>*+*{margin-top:6px}
 .app img,.app .ph{width:56px;height:56px;border-radius:12px}.app .ph{background:#1E2027}
 .app span{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #setBody{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-content:start}
@@ -130,14 +132,18 @@ img[data-icon]:not([src]){visibility:hidden}
 .nav830-tile{height:150px;max-height:150px}
 /* 1.0.3 point bas gauche : écritures de la barre du bas espacées (gap flex ignoré par WebView 74) */
 [data-arapps] button>span:last-child{margin-top:8px;line-height:1.25;letter-spacing:.2px}
-#stage.r830-large .nav830-tiles{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important}
-#stage.r830-narrow .nav830-tiles{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+/* 1.0.7 : colonnes des tuiles en largeurs % (flex wrap, marges explicites) */
+#stage.r830-large .nav830-tiles .nav830-tile{width:calc(20% - 12.5px)!important}
+#stage.r830-narrow .nav830-tiles{margin:-5px!important}
+#stage.r830-narrow .nav830-tiles .nav830-tile{width:calc(33.333% - 10px)!important;margin:5px!important}
 /* 8.34 : Loisirs = 4 tuiles sur une seule ligne en haut (Télé, Radios,
    Jeux, Dashcam alignées, même hauteur), même sur écran étroit ou grand :
    Dashcam ne tombe plus seule en dessous, plus d'espace perdu. */
-#stage .nav830-tiles-fun{grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:start}
-#stage.r830-narrow .nav830-tiles-fun{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}
-#stage.r830-large .nav830-tiles-fun{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
+#stage .nav830-tiles-fun .nav830-tile{width:calc(25% - 12.5px)!important}
+#stage.r830-narrow .nav830-tiles-fun{margin:-5px!important}
+#stage.r830-narrow .nav830-tiles-fun .nav830-tile{width:calc(25% - 10.5px)!important;margin:5px!important}
+#stage.r830-large .nav830-tiles-fun{margin:-6px!important}
+#stage.r830-large .nav830-tiles-fun .nav830-tile{width:calc(25% - 12.5px)!important;margin:6px!important}
 #stage.r830-narrow .nav830-tiles-fun .nav830-tile-name{font-size:17px!important}
 #stage.r830-narrow .nav830-tiles-fun .nav830-tile-sub{font-size:12px!important;line-height:1.25!important}
 #stage.r830-compact .nav830-tile{height:118px;max-height:118px;min-height:0!important;padding:14px!important}
@@ -148,9 +154,9 @@ img[data-icon]:not([src]){visibility:hidden}
 #stage.r830-compact .nav830-title{font-size:18px!important}
 #stage.r830-compact .nav830-bar button{height:42px!important;font-size:14px!important;padding:0 11px!important}
 /* Fenêtres plein écran (applications, réglages anciens) */
-#stage.r830-compact #appGrid{grid-template-columns:repeat(6,minmax(0,1fr))!important}
-#stage.r830-narrow #appGrid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
-#stage.r830-large #appGrid{grid-template-columns:repeat(10,minmax(0,1fr))!important}
+#stage.r830-compact #appGrid .app{width:calc(16.666% - 14px)!important}
+#stage.r830-narrow #appGrid .app{width:calc(20% - 14.5px)!important}
+#stage.r830-large #appGrid .app{width:calc(10% - 14.5px)!important}
 #stage.r830-compact #setBody{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 #stage.r830-narrow #setBody{grid-template-columns:minmax(0,1fr)!important}
 #stage.r830-compact .ov{padding:14px 16px;gap:10px}
@@ -193,7 +199,7 @@ img[data-icon]:not([src]){visibility:hidden}
    dans les bords de l'écran. La zone défile seulement s'il y a plus
    d'applications que de place ; les carrés ne s'étirent jamais. */
 .nav830-scroll{flex:1;min-height:0}
-.nav830-tiles{flex:none;align-content:start;grid-auto-rows:auto}
+.nav830-tiles{flex:none;align-content:flex-start}
 /* Stations sur écran bas : en grand, sans la barre du bas ni le titre
    redondant (Retour + onglets restent) — carte et liste prennent tout. */
 #stage.r830-short.has74-st738 .dock830{display:none!important}
@@ -243,7 +249,102 @@ img[data-icon]:not([src]){visibility:hidden}
 .hdr830>div:last-child>*+*{margin-left:8px}
 .dock830-btn .dock830-ic{margin-bottom:5px}
 [data-arapps]>*+*{margin-left:10px}
+/* 1.0.7 boutons du cadre : le geste tactile reste aux boutons (pas de reprise
+   par la WebView -> pointercancel -> appui perdu), zone tactile genereuse */
+.gpsbox,.gpsbox button{touch-action:none}
+.gpsbox button{min-height:58px}
 [data-road728] .roadHud728>*+*{margin-left:12px}
+/* 1.0.7 partie B : drawer réel (v730 injecte une grille auto-fill) en flex
+   wrap, largeurs %, marges explicites ; idem espacements barre nav830 et
+   recherche du drawer (gap flex ignoré par WebView 74). */
+#drawer[data-all730] #appGrid{display:flex!important;flex-wrap:wrap;align-content:flex-start;gap:0!important;margin:14px -6px -6px;padding:6px 0 14px}
+.appButton730{width:calc(10% - 12.5px);margin:6px;min-width:0;gap:0!important}
+.appButton730>span:last-child{margin-top:8px}
+#stage.r830-compact .appButton730{width:calc(16.666% - 12px)}
+#stage.r830-narrow .appButton730{width:calc(20% - 12.5px)}
+.search730{gap:0!important}.search730>*+*{margin-left:14px}
+.nav830-bar{flex:none;margin-bottom:10px}
+#stage.r830-short .nav830-bar{margin-bottom:6px}
+.nav830-bar>*+*{margin-left:8px}
+.hdr830{flex:none;margin-bottom:12px}
+#stage.r830-short .hdr830{margin-bottom:8px}
+.dockwrap107{display:flex}
+.dockwrap107>.dock730{flex:1 1 auto;min-width:0;min-height:0}
+#retour830bar{flex:none;margin-bottom:10px}
+/* 1.0.7 partie B : pages ouvertes (Pleins, Stations, Trajets, Entretien…)
+   en flex + marges explicites. Les styles injectés par journeys733.js /
+   entretien830.js utilisent grid + gap, non fiables sur WebView 74 :
+   surcharges ci-dessous, contenu et fonctions inchangés. */
+#screen .j733{gap:0!important}
+#screen .j733>*+*{margin-top:12px}
+#screen .j733-toolbar,#screen .j733-actions{gap:0!important}
+#screen .j733-toolbar>*,#screen .j733-actions>*{margin:0 10px 10px 0}
+#screen .j733-toolbar>label{flex:1 1 220px;max-width:360px;min-width:0}
+#screen .j733-toolbar select,#screen .j733-toolbar input{width:100%}
+#screen .j733 label{gap:0!important}
+#screen .j733 label>input,#screen .j733 label>select{margin-top:6px}
+#screen .j733-kpis{display:flex!important;flex-wrap:wrap;gap:0!important;margin:-5px}
+#screen .j733-kpis>div{flex:1 1 135px;margin:5px;min-width:0}
+#screen .j733-form{display:flex!important;flex-wrap:wrap;gap:0!important;margin:6px -6px}
+#screen .j733-form>*{flex:1 1 180px;margin:6px;min-width:0}
+#screen .j733-row{display:flex!important;gap:0!important}
+#screen .j733-row>*{min-width:0}
+#screen .j733-row>*+*{margin-left:12px}
+#screen .j733-row>*:nth-child(1){flex:1 1 0}
+#screen .j733-row>*:nth-child(2){flex:2 1 0}
+#screen .j733-row>*:nth-child(3){flex:1 1 0}
+#screen .j733-chart{gap:0!important}
+#screen .j733-chart>*+*{margin-left:10px}
+#screen .j733-chart>div{gap:0!important}
+#screen .j733-chart>div>*+*{margin-top:6px}
+#screen .st738-tools{gap:0!important}
+#screen .st738-tools>*+*{margin-left:8px}
+#screen [data-top816]{display:flex!important;flex-wrap:wrap;gap:0!important;margin:-5px -5px 7px}
+#screen [data-top816]>div{flex:1 1 0;margin:5px;min-width:0}
+#screen .st738-roll-grid{display:flex!important;gap:0!important}
+#screen .st738-roll-grid>*{min-width:0}
+#screen .st738-roll-grid>*:nth-child(1){flex:3 1 0}
+#screen .st738-roll-grid>*:nth-child(2){flex:2 1 0;margin-left:12px}
+#screen .ent830-head{gap:0!important}
+#screen .ent830-head>*+*{margin-left:10px}
+#screen .ent830-body,#screen .ent830-other{gap:0!important}
+#screen .ent830-body>*+*,#screen .ent830-other>*+*{margin-top:12px}
+#screen .ent830-top{display:flex!important;flex-wrap:wrap;gap:0!important;margin:-6px}
+#screen .ent830-top>*{margin:6px;min-width:0}
+#screen .ent830-top>*:nth-child(1){flex:.8 1 0}
+#screen .ent830-top>*:nth-child(2){flex:1.5 1 0}
+#screen .ent830-top>*:nth-child(3){flex:1 1 0}
+#screen .ent830-cols2{display:flex!important;flex-wrap:wrap;gap:0!important;margin:-6px;align-items:flex-start}
+#screen .ent830-cols2>*{margin:6px;min-width:0}
+#screen .ent830-cols2>*:nth-child(1){flex:1 1 0}
+#screen .ent830-cols2>*:nth-child(2){flex:1.15 1 0}
+#screen .ent830-quick{display:flex!important;flex-wrap:wrap;gap:0!important;margin:5px -5px -5px}
+#screen .ent830-quick>*{flex:1 1 0;margin:5px;min-width:0}
+#screen .ent830-histrow{display:flex!important;gap:0!important}
+#screen .ent830-histrow>*+*{margin-left:10px}
+#screen .ent830-histrow>*:nth-child(1){flex:none;width:92px}
+#screen .ent830-histrow>*:nth-child(2){flex:1 1 auto;min-width:0}
+#screen .ent830-addform{display:flex!important;flex-wrap:wrap;gap:0!important;margin:8px -4px -4px}
+#screen .ent830-addform>*{width:calc(50% - 8.5px);margin:4px;min-width:0}
+#screen .ent830-addform #fNote{width:calc(100% - 8px)}
+#screen .ent830-details{display:flex!important;flex-wrap:wrap;gap:0!important;margin:2px -6px -6px;align-items:flex-end}
+#screen .ent830-details>*{flex:1 1 0;margin:6px;min-width:0}
+#screen .ent830-cols,#screen .ent830-row{display:flex!important;gap:0!important}
+#screen .ent830-cols>*,#screen .ent830-row>*{min-width:0}
+#screen .ent830-cols>*+*,#screen .ent830-row>*+*{margin-left:10px}
+#screen .ent830-cols>*:nth-child(1),#screen .ent830-row>*:nth-child(1){flex:none;width:14px}
+#screen .ent830-cols>*:nth-child(2),#screen .ent830-row>*:nth-child(2){flex:2.3 1 0}
+#screen .ent830-cols>*:nth-child(3),#screen .ent830-row>*:nth-child(3){flex:1.05 1 0}
+#screen .ent830-cols>*:nth-child(4),#screen .ent830-row>*:nth-child(4){flex:1.45 1 0}
+#screen .ent830-cols>*:nth-child(5),#screen .ent830-row>*:nth-child(5){flex:1.05 1 0}
+#screen .ent830-drawer{gap:0!important}
+#screen .ent830-drawer>*+*{margin-top:12px}
+#screen .ent830-fcol{gap:0!important}
+#screen .ent830-fcol>*+*{margin-top:8px}
+#screen .ent830-actions,#screen .ent830-histbtns,#screen .ent830-detailsbtns{gap:0!important}
+#screen .ent830-actions>*,#screen .ent830-histbtns>*,#screen .ent830-detailsbtns>*{margin:0 8px 8px 0}
+#screen .ent830-listhead,#screen .ent830-sechead{gap:0!important}
+#screen .ent830-listhead>*+*,#screen .ent830-sechead>*+*{margin-left:10px}
 </style>
 </head>
 <body>

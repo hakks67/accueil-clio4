@@ -11,7 +11,7 @@ if(!extra.includes('v740.js'))extra.push('v740.js');
   window.GpsDock=Object.assign(window.GpsDock||{},{gpsWindowVisible:(pk,v)=>{__log.push('fenêtre '+pk+' '+v);return true;},gpsVisible:()=>true});
   appsCache=[{l:'Radio',p:'com.qf.radio'},{l:'Waze',p:'com.waze'}];store.set('gbLastRect',null);store.set('gpsLast','com.waze');store.set('hideNav746',true);tab='home';`);
  assert.equal(run("launch745('com.qf.radio')"),true,'ouverture acceptée');
- assert.equal(run("JSON.stringify(__log)"),JSON.stringify(['noir','fenêtre com.waze false']),'écran noir puis fenêtre Waze rangée, même sans cadre mémorisé');
+ assert.equal(run("JSON.stringify(__log)"),JSON.stringify(['noir','fenêtre com.suding.speedplay false']),'écran noir puis fenêtre AutoLink rangée, même sans cadre mémorisé');
  assert.equal(t.errors.length,0,t.errors.join('\n'));
  console.log('Tests 8.03 réussis.');
 })().catch(e=>{console.error(e);process.exit(1);});

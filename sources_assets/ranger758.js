@@ -30,7 +30,7 @@
  window.pageTrips = function (p) {
   // 1.0.3 (pareil pour les pleins) : « Conso par plein » et la vue
   // carburant s'affichent même interrupteur coupé / mode secours.
-  if (tripSub === 'conso' && typeof pagePleins === 'function') return String(pagePleins(p)).replace(/(<div style="min-height:0;display:flex;flex-direction:column">)/, '$1<div style="margin-bottom:8px">' + chipBtn(p, 'tsub:pleins', '← Retour aux pleins') + '</div>');
+  if (tripSub === 'conso' && typeof pagePleins === 'function') return String(pagePleins(p)).replace(/(<div style="flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column">)/, '$1<div style="margin-bottom:8px">' + chipBtn(p, 'tsub:pleins', '← Retour aux pleins') + '</div>');
   if (!on()) {
    const s = J();
    if (tripSub === 'fuel') tripSub = subFor(s && s.fuelView);

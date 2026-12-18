@@ -10,14 +10,14 @@ extra.push('lim795.js','speed795.js','settings796.js','maj797.js','ciel799.js','
  const t=make({canvas:true,extraScripts:extra}),{run}=t;
  assert.equal(t.errors.length,0,t.errors.join('\n'));
  run("store.set('onboard760',1);store.set('dockPos_'+profIdx(),'gauche');tab='home';render();");
- const cols=()=>run("(document.querySelector('#screen [style*=\"grid-template-columns\"] > .dockSlot732')||{parentElement:{getAttribute:()=>''}}).parentElement.getAttribute('style')");
- assert(cols().includes('grid-template-columns:0px'),'repliée par défaut : '+cols());
+ const cols=()=>run("((document.querySelector('#screen .dockwrap107')||document.querySelector('#screen [style*=\"grid-template-columns\"] > .dockSlot732')||{parentElement:{getAttribute:()=>''}}).getAttribute?document.querySelector('#screen .dockwrap107'):null)?.getAttribute('style')||''");
+ assert(cols().includes('width:0px'),'repliée par défaut : '+cols());
  assert(run("!!document.querySelector('#screen [data-fold807]')"),'languette présente');
  assert(run("document.querySelector('#screen .dockSlot732').style.visibility")==='hidden','barre cachée');
  run("act('fold807')");
- assert(!cols().includes('grid-template-columns:0px'),'ouverte : la barre reprend sa place');
+ assert(!cols().includes('width:0px'),'ouverte : la barre reprend sa place');
  assert.equal(run("document.querySelector('#screen [data-fold807]').getAttribute('aria-label')"),'Fermer la barre de raccourcis');
- run("act('fold807')");assert(cols().includes('grid-template-columns:0px'),'refermée');
+ run("act('fold807')");assert(cols().includes('width:0px'),'refermée');
  run("tab='trips';render();");assert(run("!!document.querySelector('#screen [data-fold807]')"),'languette aussi dans Trajets');
  const p=JSON.parse(run("JSON.stringify(palette())"));assert.equal(p.r,16);assert.equal(p.rb,10);
  assert(run("document.body.classList.contains('shape807')"),'formes Pro actives');

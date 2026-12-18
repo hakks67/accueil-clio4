@@ -9,9 +9,10 @@
    - ~100 fonds d'écran + photos perso, nombre de raccourcis
    - vérification CAN au démarrage, sauvegarde / restauration, mises à jour */
 'use strict';
-const APP_VERSION = '1.0.6';
+const APP_VERSION = '1.0.7';
 const APP_AUTHOR = 'Hakan';
 const CHANGELOG = [
+['1.0.7', 'Décembre 2026', ['AutoLink (CarPlay) dans le cadre à la place de Waze, avec son vrai nom.', 'Boutons du cadre réparés : Ouvrir ici, Plein écran et Changer d\'appli répondent de nouveau (collision d\'actions corrigée), boutons plus grands, choix d\'appli dans l\'écran.', 'Onglets Route, Voiture, Loisirs et Outils et programmes ouverts (Pleins en premier) optimisés pour l\'écran du poste : plus rien de coupé à droite.']],
 ['1.0.6', 'Décembre 2026', ['Réseau apaisé : le serveur cartographique mort (overpass.nchc.org.tw) est retiré, pauses automatiques après échec (plus de réessais en boucle), cache des limitations et des lieux utilisés en repli silencieux, journal allégé.', 'Vigilance météo réparée : lecture du flux JSON MeteoAlarm (le flux Atom répondait 406 au pont de l’autoradio), repli silencieux sans bruit en cas d’indisponibilité.', 'Aide pas à pas (Réglages › Aide et dépannage) : lanceur officiel (Accueil > Lanceur Hakan > Toujours), démarrage automatique (affichage par-dessus), test du cadre GPS Waze et bouton Infos voiture CAN, en gros texte avec boutons vers les bons réglages Android.', 'Programme « Récupération véhicule » dans Réglages › Véhicule › Données CAN : Infos voiture du poste, photo à envoyer, application OBD et rapport complet.']],
 ['1.0.5', 'Décembre 2026', ['Affichage optimisé pour l’écran réel du poste (854×480) : accueil et onglets entiers, stations lisibles.', 'Bouton « Infos voiture du poste » : écran d’origine de l’autoradio avec les vraies données du boîtier CAN.', 'Test CAN guidé pas à pas dans Réglages › Véhicule › Données CAN : une consigne à la fois, détection en direct, résumé enregistré.']],
 ['1.0.4', 'Décembre 2026', ['Mise à jour automatique depuis l\'autoradio : vérification au démarrage, téléchargement automatique à l\'arrêt quand une version est disponible, proposition d\'installation claire (Android demande toujours « Installer »). Correctif du pont natif qui exigeait l\'URL de l\'ancien dépôt et bloquait le bouton Mise à jour.']],
@@ -675,6 +676,7 @@ function setupLongWidget() {
   st.addEventListener('pointerdown', (e) => {
     if (tab !== 'home' || editing || homePage !== 0 || grpEd != null) return;
     const gi = e.target.closest('[data-gi]');if (!gi || e.target.closest('.mapslot') || e.target.closest('.ffslot')) return;
+    const gbBtn = e.target.closest('[data-act^="gb:"]');if (gbBtn && gbBtn.dataset.act !== 'gb:tap') return; // 1.0.7 : bouton du cadre ≠ modification
     lp = { x: e.clientX, y: e.clientY, t: setTimeout(() => {lp = null;if (press) {clearTimeout(press.timer);press = null;}if (curP && curP.layout !== 'custom') return;grpEd = +gi.dataset.gi;render();}, e.target.closest('[data-act]') ? 950 : 600) };
   }, true);
   const cancel = (e) => {if (lp && (!e || e.type !== 'pointermove' || Math.abs(e.clientX - lp.x) + Math.abs(e.clientY - lp.y) > 20 * (window.__scale830 || 1))) {clearTimeout(lp.t);lp = null;}};
@@ -1156,7 +1158,7 @@ const _paint41 = window.paint;
 window.paint = function () {_paint41();if (curP && tab === 'home') {const d0 = weather && weather.days && weather.days[0];setK('wMinMax', d0 ? `${Math.round(d0.min)}-${Math.round(d0.max)}°C` : '');const g = geoA || {};const ad = [[g.num, g.road].filter(Boolean).join(' '), g.city].filter(Boolean).join(', ');setK('roadAddr', ad || (loc ? place : 'GPS en attente…'));}if (curP && tab === 'home') setH('whereBox', whereHtml(curP, !!document.querySelector('#screen [data-k="whereBox"][data-big]')));};
 
 // ================= Navi / DVR dans le cadre de la carte (fenêtre freeform) =================
-const NAVI_PK = [['com.suding.speedplay', 'CarPlay / AA (SpeedPlay)'], ['com.zjinnova.zlink', 'CarPlay / AA (Zlink)'], ['com.waze', 'Waze'], ['com.google.android.apps.maps', 'Google Maps'], ['com.here.app.maps', 'HERE WeGo'], ['net.osmand', 'OsmAnd'], ['com.sygic.aura', 'Sygic'], ['ru.yandex.yandexnavi', 'Yandex Navi'], ['com.tomtom.gplay.navapp', 'TomTom GO'], ['cz.aponia.bor3', 'Mapy.cz']];
+const NAVI_PK = [['com.suding.speedplay', 'AutoLink (CarPlay)'], ['com.zjinnova.zlink', 'CarPlay / AA (Zlink)'], ['com.waze', 'Waze'], ['com.google.android.apps.maps', 'Google Maps'], ['com.here.app.maps', 'HERE WeGo'], ['net.osmand', 'OsmAnd'], ['com.sygic.aura', 'Sygic'], ['ru.yandex.yandexnavi', 'Yandex Navi'], ['com.tomtom.gplay.navapp', 'TomTom GO'], ['cz.aponia.bor3', 'Mapy.cz']];
 let ffDlg = false;
 function ffApps(kind) {
   const all = allApps();

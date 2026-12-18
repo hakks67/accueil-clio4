@@ -184,7 +184,7 @@
   if (tripSub === 'stats818') tripSub = 'stats';
   if (tripSub === 'stats' && M.mine && on('stats818')) return page(p);
   let h = pt0.apply(this, arguments);
-  if (tripSub === 'stats' && on('stats818') && typeof h === 'string') h = h.replace(/(<div (?:data-page81[68]="1" )*style="min-height:0;display:flex;flex-direction:column">)/, '$1' + switcher(p));
+  if (tripSub === 'stats' && on('stats818') && typeof h === 'string') h = h.replace(/(<div (?:data-page81[68]="1" )*style="flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column">)/, '$1' + switcher(p));
   if (on('souvenir818') && typeof h === 'string' && tripSub === 'hist') { const id = safe(() => Trajets817.S.pick, null);
    if (id) h = h.replace('<button data-act="tj817:close"', `<button data-act="st818:replay:${e(id)}" style="flex:none;height:48px;padding:0 14px;border-radius:14px;background:${p.card2};color:${p.txt};font-size:15px;font-weight:700">▶ Revoir</button><button data-act="st818:card:${e(id)}" style="flex:none;height:48px;padding:0 14px;border-radius:14px;background:${p.card2};color:${p.txt};font-size:15px;font-weight:700">🖼 Souvenir</button><button data-act="tj817:close"`); }
   return h;

@@ -282,14 +282,14 @@
   // ======================= 2. Taille du texte =======================
   const ZOOM = { normal: 1, grand: 1.15, tresgrand: 1.3 };
   const zoom = () => on('texte816') ? ZOOM[store.get('texte816', 'normal')] || 1 : 1;
-  const MARK = '<div style="min-height:0;display:flex;flex-direction:column">';
+  const MARK = '<div style="flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column">'; /* 1.0.7 : cadre flex */
   if (typeof window.chromeFrame === 'function') {
     const cf0 = window.chromeFrame;
     window.chromeFrame = function () {
       const html = cf0.apply(this, arguments);
       if (typeof tab === 'undefined' || tab === 'home' || zoom() === 1 || typeof html !== 'string') return html;
       const i = html.indexOf(MARK);if (i < 0) return html;
-      return html.slice(0, i) + '<div data-page816="1" style="min-height:0;display:flex;flex-direction:column">' + html.slice(i + MARK.length);
+      return html.slice(0, i) + '<div data-page816="1" style="flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column">' + html.slice(i + MARK.length);
     };
   }
   function applyZoom() {document.documentElement.style.setProperty('--z816', String(zoom()));}

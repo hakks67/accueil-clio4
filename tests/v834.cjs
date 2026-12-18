@@ -33,16 +33,16 @@ extra.push('lim795.js', 'speed795.js', 'settings796.js', 'maj797.js', 'ciel799.j
   ['tv', 'radio', 'jeux', 'dashcam', 'livres', 'webcams', 'sorties'], 'Loisirs exact (réintégration 1.0.3)');
  assert.ok(o.includes('nav830-tiles-fun'), 'classe une-ligne Loisirs');
  assert.ok(o.includes('data-nav830-group="fun"'), 'groupe Loisirs marqué');
- assert.ok(o.includes('grid-template-columns:repeat(4,minmax(0,1fr))'), '4 colonnes Loisirs');
+ assert.ok(o.includes('display:flex;flex-wrap:wrap') && o.includes('width:calc(25% - 12.5px)'), '4 colonnes Loisirs en flex (1.0.7)');
  const tiles = JSON.parse(run(`JSON.stringify([...document.querySelectorAll('.nav830-tiles-fun .nav830-tile')]
    .map(b=>b.getAttribute('data-act')))`));
  assert.deepEqual(tiles, ['nav830:open:tv', 'nav830:open:radio', 'nav830:open:jeux', 'nav830:open:dashcam', 'nav830:open:livres', 'nav830:open:webcams', 'nav830:open:sorties'],
   'Loisirs dans cet ordre, tuiles réintégrées en 1.0.3 comprises');
  // Le CSS de l'index force les 4 colonnes même en étroit/grand (sinon Dashcam retombe seule en dessous)
  const index = fs.readFileSync(path.join(__dirname, '..', 'sources_assets', 'index.html'), 'utf8');
- for (const rule of ['#stage .nav830-tiles-fun{grid-template-columns:repeat(4',
-                     '#stage.r830-narrow .nav830-tiles-fun{grid-template-columns:repeat(4',
-                     '#stage.r830-large .nav830-tiles-fun{grid-template-columns:repeat(4',
+ for (const rule of ['#stage .nav830-tiles-fun .nav830-tile{width:calc(25%',
+                     '#stage.r830-narrow .nav830-tiles-fun .nav830-tile{width:calc(25%',
+                     '#stage.r830-large .nav830-tiles-fun .nav830-tile{width:calc(25%',
                      '<script src="barre834.js"></script>'])
   assert.ok(index.includes(rule), 'index : ' + rule);
 

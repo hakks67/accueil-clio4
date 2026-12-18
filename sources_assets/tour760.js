@@ -22,7 +22,7 @@
   ['accueil', '🏠', 'Accueil', [
    [home, '[data-k="hello"]', 'Ton profil', 'Le bonjour change avec l’heure (bonjour, bon après-midi, bonsoir) et montre qui conduit. Touche-le pour changer de conducteur : chacun a son thème, ses trajets et sa note éco.', NO],
    [home, '[data-roadbox]', 'Ta vitesse et la route', 'La vitesse en grand, la météo et un décor qui suit la vraie route : ville, village, forêt, autoroute, panneaux de sortie, de stations et de limitation. Touche-le pour choisir le décor.', 'Réglages › Widgets › Vue voiture et route (décor, panneaux). Pour retirer le widget : appui long sur l’accueil, puis la croix.'],
-   [home, '[data-act="gb:tap"]', 'Le cadre GPS', 'Waze (ou Maps) s’ouvre dans ce cadre, sur l’accueil. Il se cache tout seul quand tu vas dans Trajets, Entretien ou les réglages.', 'Réglages › GPS et navigation › Cadre GPS et alignement, et « Cacher Waze hors de l’accueil ».'],
+   [home, '[data-act="gb:tap"]', 'Le cadre GPS', 'AutoLink (CarPlay) s’ouvre dans ce cadre, sur l’accueil. Il se cache tout seul quand tu vas dans Trajets, Entretien ou les réglages.', 'Réglages › GPS et navigation › Cadre GPS et alignement, et « Cacher Waze hors de l’accueil ».'],
    [home, '[data-act="mPlay"]', 'La musique', 'Titre, pochette et commandes de ta musique (Spotify, YouTube Music, radio…). Pendant la lecture, l’accueil peut prendre les couleurs de la pochette. À l’arrêt, l’écran ne se transforme plus en musique en grand : on reste sur la page en cours.', 'Réglages › Widgets › Pochette en fond (ou Nouveautés à tester).'],
    [home, '[data-arapps]', 'Tes applis préférées', 'Un appui ouvre l’appli. Le ✎ (ou un appui long) permet de changer, retirer ou ajouter une appli, avec leurs vrais logos.', 'Pour retirer la barre : appui long sur l’accueil, puis la croix. Pour retirer le ✎ : Nouveautés à tester.'],
    [home, 'nav.dock730', 'La barre de gauche', 'Les raccourcis toujours visibles : accueil, GPS, musique, radio, téléphone, réglages, toutes les applis. Appui long sur un raccourci pour choisir une autre appli.', 'Réglages › Widgets › Barre des raccourcis (position, taille, verrouillage).'],
@@ -31,9 +31,9 @@
    [home, '[data-act="gear"]', 'Les réglages', 'Tout se règle ici, avec une recherche en haut. Chaque option a un ⓘ qui explique ce qu’elle fait. Tu y retrouves aussi « Aide et visites guidées ».', NO],
   ]],
   ['gps', '🧭', 'GPS et Waze', [
-   [home, '[data-act="gb:open"]', 'Ouvrir ici', 'Ouvre Waze dans le cadre de l’accueil.', 'Rien ne s’ouvre tout seul : c’est toi qui touches.'],
-   [home, '[data-act="gb:full"]', 'Plein écran', 'Ouvre Waze sur tout l’écran. Le bouton Accueil le remet dans le cadre.', NO],
-   [home, '[data-act="gb:menu"]', 'Changer d’appli', 'Choisis l’appli du cadre : Waze, Google Maps, ou une autre.', NO],
+   [home, '[data-act="gb:open"]', 'Ouvrir ici', 'Ouvre AutoLink (CarPlay) dans le cadre de l’accueil.', 'Rien ne s’ouvre tout seul : c’est toi qui touches.'],
+   [home, '[data-act="gb:full"]', 'Plein écran', 'Ouvre AutoLink (CarPlay) sur tout l’écran. Le bouton Accueil le remet dans le cadre.', NO],
+   [home, '[data-act="gb:menu"]', 'Changer d’appli', 'Choisis l’appli du cadre : AutoLink (CarPlay), Waze, Google Maps, ou une autre.', NO],
    [set('GPS et navigation', 'Cacher Waze hors de l’accueil'), '#screen', 'Waze caché hors de l’accueil', 'Quand tu vas dans Trajets ou les réglages, l’appli compagnon cache Waze, puis il revient sur l’accueil.', 'Ici même : « Cacher Waze hors de l’accueil » → Non.'],
   ]],
   ['trajets', '🛣', 'Trajets et Bilan', [

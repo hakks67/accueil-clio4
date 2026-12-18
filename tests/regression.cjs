@@ -95,7 +95,7 @@ if(require.main===module)(async()=>{
  run("store.set('gbOffY',0)");t.setvp({x:0,y:0,width:2560,height:1440});
  ok('écran haute densité',run('gbRect(true)'),[1288,224,2472,1066]);
  t.setvp({x:0,y:0,width:1280,height:720});t.setembed(true);run('Frame710.openEmbedded()');
- ok('intégration native appelée',t.nativeCalls.some(a=>a[0]==='open'&&a[1]==='com.waze'),true);
+ ok('intégration native appelée (AutoLink par défaut)',t.nativeCalls.some(a=>a[0]==='open'&&a[1]==='com.suding.speedplay'),true);
  box.getBoundingClientRect=()=>({left:640,top:140,right:1240,bottom:540,width:600,height:400});
  run('Frame710.sync()');ok('GPS natif suit un déplacement de 40 pixels CSS',t.nativeCalls.filter(a=>a[0]==='bounds').at(-1),['bounds',644,155,592,421]);
  run("tab='settings';Frame710.sync()");ok('GPS natif masqué dans les réglages',t.nativeCalls.at(-1),['visible',false]);

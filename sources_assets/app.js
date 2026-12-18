@@ -346,7 +346,7 @@ const DOCK = [
 { id: 'music', label: 'Musique', bg: '#C2272D', icon: 'music', pk: 'com.spotify.music,com.google.android.apps.youtube.music,com.qf.musicplayer', re: /spotify|music|musique/i },
 { id: 'phone', label: 'Téléphone', bg: '#2E8B3E', icon: 'phone', pk: 'com.qf.bluetooth', re: /bluetooth|t[ée]l[ée]phone|phone/i },
 { id: 'radio', label: 'Radio', bg: '#C46A12', icon: 'radio', pk: 'com.qf.radio,com.android.fmradio', re: /radio|\bfm\b/i },
-{ id: 'carplay', label: 'CarPlay / AA', bg: '#13866A', icon: 'cast', pk: 'com.zjinnova.zlink', re: /zlink|carplay|android auto|carlink/i },
+{ id: 'carplay', label: 'AutoLink', bg: '#13866A', icon: 'cast', pk: 'com.suding.speedplay,com.zjinnova.zlink', re: /autolink|speedplay|zlink|carplay|android auto|carlink/i },
 { id: 'car', label: 'Ma voiture', bg: '#4A3FA8', icon: 'car', pk: 'com.qf.vehicle', re: /carapp|vehicle|voiture|automobile/i },
 { id: 'settings', label: 'Réglages', bg: '#3E3F46', icon: 'gear', pk: 'com.qf.carsettings,com.android.settings', re: /r[ée]glage|setting|param[eè]tre/i },
 { id: 'apps', label: 'Applis', bg: '#2A2B31', icon: 'grid', special: 'drawer' }];
@@ -700,21 +700,26 @@ function chromeFrame(p, body, pos) {
   const dk = (v) => dockC(q, v);
   let inner;
   const dh = dockH830(),g = gap830();
-  if (pos === 'haut') inner = `<div style="display:grid;grid-template-rows:${dh}px minmax(0,1fr);gap:${g}px;min-height:0">${dk(false)}${body}</div>`;else
-  if (pos === 'gauche') inner = `<div style="display:grid;grid-template-columns:84px minmax(0,1fr);gap:${g}px;min-height:0">${dk(true)}${body}</div>`;else
-  if (pos === 'droite') inner = `<div style="display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:${g}px;min-height:0">${body}${dk(true)}</div>`;else
-  if (pos === 'cachee') inner = `<div style="display:grid;min-height:0">${body}</div>`;else
-  inner = `<div style="display:grid;grid-template-rows:minmax(0,1fr) ${dh}px;gap:${g}px;min-height:0">${body}${dk(false)}</div>`;
-  return `<div style="display:grid;grid-template-rows:${headH830()}px minmax(0,1fr);gap:${g}px;height:100%;min-height:0">${editing ? editBar(q) : header(q)}${inner}</div>`;
+  /* 1.0.7 partie B : cadre en flex (grid/gap non fiables WebView 74 ; la
+     colonne implicite de la grille s'élargissait au contenu le plus large,
+     ex. rangée de genres Radios ou chips Vol : page coupée à droite). */
+  const B = `<div style="flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column">${body}</div>`;
+  const DK = (v, st) => `<div class="dockwrap107" style="flex:none;${st}">${dk(v)}</div>`;
+  if (pos === 'haut') inner = `<div style="display:flex;flex-direction:column;flex:1 1 auto;min-width:0;min-height:0">${DK(false, `height:${dh}px;margin-bottom:${g}px`)}${B}</div>`;else
+  if (pos === 'gauche') inner = `<div style="display:flex;flex:1 1 auto;min-width:0;min-height:0">${DK(true, `width:84px;margin-right:${g}px`)}${B}</div>`;else
+  if (pos === 'droite') inner = `<div style="display:flex;flex:1 1 auto;min-width:0;min-height:0">${B}${DK(true, `width:84px;margin-left:${g}px`)}</div>`;else
+  if (pos === 'cachee') inner = `<div style="display:flex;flex-direction:column;flex:1 1 auto;min-width:0;min-height:0">${B}</div>`;else
+  inner = `<div style="display:flex;flex-direction:column;flex:1 1 auto;min-width:0;min-height:0">${B}${DK(false, `height:${dh}px;margin-top:${g}px`)}</div>`;
+  return `<div style="display:flex;flex-direction:column;height:100%;min-height:0;min-width:0">${editing ? `<div style="flex:none;height:${headH830()}px;margin-bottom:${g}px">${editBar(q)}</div>` : header(q)}${inner}</div>`;
 }
 // 8.30 : barre de la mini-appli (‹ onglet, nom, sous-onglets) au-dessus de la page
 function navWrap830(p, body) {
   if (tab === 'home' || !window.Nav830) return body;
   let b = '';try {b = Nav830.bar(p);} catch (e) {b = '';}
-  return b ? `<div style="display:grid;grid-template-rows:auto minmax(0,1fr);gap:${gap830() - 2}px;min-height:0">${b}${body}</div>` : body;
+  return b ? `<div style="display:flex;flex-direction:column;flex:1 1 auto;min-width:0;min-height:0">${b}<div style="flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column">${body}</div></div>` : body;
 }
 const dockPos = () => store.get('dockPos_' + profIdx(), 'auto');
-const pageFrame = (p, content) => chromeFrame(p, `<div style="min-height:0;display:flex;flex-direction:column">${content}</div>`, dockPos() === 'auto' ? 'bas' : dockPos());
+const pageFrame = (p, content) => chromeFrame(p, `<div style="flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column">${content}</div>`, dockPos() === 'auto' ? 'bas' : dockPos());
 const h2 = (p, t, right = '') => `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div style="font-size:16px;font-weight:600">${t}</div>${right}</div>`;
 const smallBtn = (p, act, t, pri) => `<button data-act="${act}" style="height:42px;padding:0 14px;border-radius:10px;font-size:14px;font-weight:600;${pri ? `background:${p.acc};color:${p.onAcc}` : `background:${p.card2};color:${p.txt}`}">${t}</button>`;
 const fld = (p, extra = '') => `background:${p.card2};color:${p.txt};border:1px solid ${p.border || (p.light ? '#D6D3CA' : '#2E3038')};border-radius:10px;height:42px;padding:0 10px;font-size:14px;width:100%;${extra}`;
@@ -1429,11 +1434,11 @@ function setupPress() {
     const t = e.target.closest('[data-act]');if (!t) {unpress();press = null;return;}
     unpress();if (press) clearTimeout(press.timer);
     const a = t.dataset.act;
-    press = { el: t, a, x: e.clientX, y: e.clientY, fired: false, id: e.pointerId };
+    press = { el: t, a, x: e.clientX, y: e.clientY, fired: false, id: e.pointerId, t0: Date.now(), tol: a.indexOf('gb:') === 0 ? 56 : 28 }; // 1.0.7 : cadre = tolérance large
     try {t.classList.add('pr830');} catch (err) {/* rien */}
     press.timer = setTimeout(() => {if (press && press.a === a) {press.fired = true;unpress();act(a, true);}}, 650);
   });
-  st.addEventListener('pointermove', (e) => {if (press && e.pointerId === press.id && Math.abs(e.clientX - press.x) + Math.abs(e.clientY - press.y) > 28 * (window.__scale830 || window.innerWidth / 1280)) {clearTimeout(press.timer);unpress();press = null;}});
+  st.addEventListener('pointermove', (e) => {if (press && e.pointerId === press.id && Math.abs(e.clientX - press.x) + Math.abs(e.clientY - press.y) > press.tol * (window.__scale830 || window.innerWidth / 1280)) {clearTimeout(press.timer);unpress();press = null;}});
   st.addEventListener('pointerup', (e) => {
     if (!press || press.id != null && e.pointerId !== press.id) return;clearTimeout(press.timer);unpress();
     const p0 = press;press = null;if (p0.fired) return;
@@ -1441,7 +1446,11 @@ function setupPress() {
     // même bouton, même action après un rafraîchissement, ou bouton remplacé sous le doigt : on exécute
     if (t === p0.el || t && t.dataset.act === p0.a || !p0.el.isConnected) act(p0.a, false);
   });
-  st.addEventListener('pointercancel', () => {if (press) clearTimeout(press.timer);unpress();press = null;});
+  st.addEventListener('pointercancel', (e) => {const p0 = press;if (press) clearTimeout(press.timer);unpress();press = null;
+    // 1.0.7 : la WebView a repris le geste (pointercancel, pas de pointerup) alors que le doigt
+    // était posé sur un bouton du cadre sans presque bouger : on exécute quand même, sinon
+    // « Ouvrir ici / Plein écran / Changer d'appli » restent sans effet sur l'autoradio.
+    if (p0 && !p0.fired && p0.a.indexOf('gb:') === 0 && p0.a !== 'gb:tap' && Date.now() - p0.t0 < 900 && Math.abs((e.clientX || p0.x) - p0.x) + Math.abs((e.clientY || p0.y) - p0.y) <= p0.tol * (window.__scale830 || window.innerWidth / 1280)) act(p0.a, false);});
   const clr = () => setTimeout(() => document.querySelectorAll('.pr830').forEach((x) => x.classList.remove('pr830')), 90);
   document.addEventListener('pointerup', clr, true);document.addEventListener('pointercancel', clr, true);
   st.addEventListener('contextmenu', (e) => {if (!e.target.closest('input, textarea')) e.preventDefault();});

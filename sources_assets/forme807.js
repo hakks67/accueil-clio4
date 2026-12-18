@@ -14,7 +14,7 @@
   const html = cf0.apply(this, arguments);
   if (!folded() || html.indexOf('verticalSlot732') < 0) return html;
   // La première colonne (la barre) passe à 0 : le contenu prend sa place.
-  return html.replace(/grid-template-columns:\d+px minmax\(0,1fr\);gap:12px/, 'grid-template-columns:0px minmax(0,1fr);gap:0;margin-left:6px');
+  return html.replace(/width:\d+px;margin-right:\d+px/, 'width:0px;margin-right:6px;overflow:hidden'); /* 1.0.7 : cadre flex */
  };
  const chevron = open => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${open ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6'}"/></svg>`;
  // 8.08 : la languette s'atténue après 10 s, mais reste toujours visible et

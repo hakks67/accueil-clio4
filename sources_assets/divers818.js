@@ -176,7 +176,7 @@
 
  // ======================= 125. Animation des pages =======================
  const ANIM = { aucune: null, douce: [[{ opacity: 0 }, { opacity: 1 }], 200], glisse: [[{ opacity: 0, transform: 'translateX(28px)' }, { opacity: 1, transform: 'none' }], 240] };
- const MARK = '<div style="min-height:0;display:flex;flex-direction:column">';
+ const MARK = '<div style="flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column">'; /* 1.0.7 : cadre flex */
  const cf0 = window.chromeFrame;
  if (typeof cf0 === 'function') window.chromeFrame = function () {
   const h = cf0.apply(this, arguments);

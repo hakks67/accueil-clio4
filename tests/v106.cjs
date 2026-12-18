@@ -61,7 +61,7 @@ extra.push('lim795.js', 'speed795.js', 'settings796.js', 'signaux799.js', 'recup
  // 5. Aide pas à pas : 4 guides, boutons vers les bons réglages Android
  run("openSet('Système','Aide pas à pas');render();");
  const txt = run("document.getElementById('screen').textContent");
- for (const s of ['écran d’accueil officiel', 'Toujours', 'Démarrage automatique', 'par-dessus', 'cadre GPS', 'Waze', 'Infos voiture'])
+ for (const s of ['écran d’accueil officiel', 'Toujours', 'Démarrage automatique', 'par-dessus', 'cadre', 'AutoLink (CarPlay)', 'Infos voiture'])
   assert(txt.includes(s), 'aide : ' + s);
  assert(run("!!document.querySelector('[data-act=\"aide106:home\"]')"));
  assert(run("!!document.querySelector('[data-act=\"aide106:overlay\"]')"));
@@ -79,7 +79,7 @@ extra.push('lim795.js', 'speed795.js', 'settings796.js', 'signaux799.js', 'recup
  assert.equal(run("!!document.querySelector('[data-road728] [data-act=\"tsub:stations\"]')"), false, 'raccourci Stations retiré de la tuile route');
  assert(run("musicC(palette()).includes('media730')"), 'musique accueil rendue');
  assert(require('fs').readFileSync(__dirname+'/../sources_assets/v730.js','utf8').includes('.media730 .meta730{flex:1 1 auto;min-width:0;margin-left:14px'), 'musique : texte espacé de la pochette (marge explicite WebView 74)');
- assert.equal(run("gbPk()"), 'com.suding.speedplay', 'point 19 : CarPlay (SpeedPlay) dans le cadre à la place de Waze');
- assert(run("document.querySelector('.gpsbox') ? document.querySelector('.gpsbox').textContent.includes('CarPlay') : true"), 'cadre accueil : CarPlay affiché');
+ assert.equal(run("gbPk()"), 'com.suding.speedplay', 'point 19 : AutoLink (CarPlay) dans le cadre à la place de Waze');
+ assert(run("document.querySelector('.gpsbox') ? document.querySelector('.gpsbox').textContent.includes('AutoLink (CarPlay)') : true"), 'cadre accueil : AutoLink (CarPlay) affiché');
  console.log('OK 1.0.6 : Overpass (miroir mort retiré, cooldown, cache), vigilance JSON, aide pas à pas');
 })().catch(e => { console.error(e); process.exitCode = 1; });
