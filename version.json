@@ -1,6 +1,6 @@
 {
-  "version": "1.0.5",
-  "apk": "https://github.com/hakks67/accueil-clio4/releases/download/v1.0.5/LanceurHakan_v1.0.5.apk",
-  "sha256": "f1467b7abf017ca1c074ccdb2ee4a2a7ba27d1c251a43a4579f0c0cfdc7c96f4",
-  "notes": "Version 1.0.5 : affichage optimise (accueil entier, onglets entiers, stations lisibles), bouton Infos voiture du poste, ecran Test CAN dans Reglages > Vehicule > Donnees CAN (chaque signal en direct ou pas recu, boutons Ca marche / Ca marche pas), bandeau de demarrage corrige."
+  "version": "1.0.6",
+  "apk": "https://github.com/hakks67/accueil-clio4/releases/download/v1.0.6/LanceurHakan_v1.0.6.apk",
+  "sha256": "beddc2c6b0f3bc91d1fe8bebfda1bf168a3f4c29b515940365c1fb0c21bd03be",
+  "notes": "Version 1.0.6 : reseau apaise (serveur cartographique mort overpass.nchc.org.tw retire, pauses automatiques apres echec sans reessai en boucle, cache des limitations et des lieux en repli silencieux, journal allege), vigilance meteo reparee (flux JSON MeteoAlarm, fini le 406), aide pas a pas dans Reglages > Aide et depannage (lanceur officiel Accueil > Lanceur Hakan > Toujours, demarrage automatique par-dessus les autres applis, test du cadre GPS Waze, bouton Infos voiture CAN), programme Recuperation vehicule dans Reglages > Vehicule > Donnees CAN. Point 17 : raccourci Stations retire de l accueil (programme conserve dans Route), ecritures et cadres alignes comme la version test, texte musique espace de la pochette. Point 19 valide : CarPlay (SpeedPlay) dans le cadre a la place de Waze, ecran et widgets inchanges. Point 18 : micro en double retire."
 }
