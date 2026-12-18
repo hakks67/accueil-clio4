@@ -13,9 +13,9 @@ const extra=['traffic730.js','decors726.js','driver728.js','near728.js','v728.js
  // Premier lancement : bienvenue
  t.timers.filter(x=>x.ms===3500).forEach(x=>x.fn());
  assert(run("!!document.getElementById('tour760')"),'bienvenue au premier lancement');
- // Titre 1.0.1 : « Bienvenue dans Lanceur Hakan », sous-titre Clio conservé.
+ // Titre validé par Hakan le 17/12 (1.0.3) : « Bienvenue 👋 », sous-titre Clio IV.
  const welcome760=run("document.getElementById('tour760').textContent");
- assert(welcome760.includes('Bienvenue dans Lanceur Hakan')&&welcome760.includes('Ta Clio 4 1.5 dCi 90'),'« Lanceur Hakan / Clio 4 »');
+ assert(welcome760.includes('Bienvenue')&&welcome760.includes('Renault Clio IV - 1,5 dCi 90 - DB060FK'),'« Bienvenue / Clio IV »');
  // Nouveau conducteur
  run("document.querySelector('#tour760 [data-t=\"new\"]').click();document.getElementById('t760name').value='Léa';document.querySelector('#tour760 [data-t=\"save\"]').click();");
  assert.equal(run('profiles()[profIdx()]'),'Léa','nouveau conducteur créé et choisi');
@@ -30,7 +30,7 @@ const extra=['traffic730.js','decors726.js','driver728.js','near728.js','v728.js
  run("openSet('Système','Aide et visites guidées');render();");
  assert(run("!!document.querySelector('#screen [data-act=\"tour760:tickets\"]')"),'page Aide avec les catégories');
  run("act('tour760:tickets')");assert.equal(run('Tour760.state().steps.length'),2,'visite Tickets seule');
- run("Tour760.close();act('tour760:welcome')");assert(run("document.getElementById('tour760').textContent").includes('Qui conduit'),'revoir la bienvenue');
+ run("Tour760.close();act('tour760:welcome')");assert(run("document.getElementById('tour760').textContent").includes('Choisissez votre profil'),'revoir la bienvenue');
  run("Tour760.close()");
  // En roulant : pas de visite
  run("curSpeed=()=>({v:60,src:'test'});act('tour760:all')");assert(!run("!!document.getElementById('tour760')"),'pas en roulant');

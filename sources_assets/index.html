@@ -238,6 +238,12 @@ img[data-icon]:not([src]){visibility:hidden}
 .st830 .st830-grid{display:flex!important;flex-direction:row}
 .st830 .st830-grid>.st738-mapwrap{flex:7 1 0;min-width:0;margin-right:10px}
 .st830 .st830-grid>.st830-list{flex:3 1 0;min-width:260px}
+/* 1.0.6 point 17 + parité test : marges explicites accueil/barre du bas */
+.hdr830>div:first-child>*+*{margin-left:10px}
+.hdr830>div:last-child>*+*{margin-left:8px}
+.dock830-btn .dock830-ic{margin-bottom:5px}
+[data-arapps]>*+*{margin-left:10px}
+[data-road728] .roadHud728>*+*{margin-left:12px}
 </style>
 </head>
 <body>
@@ -380,7 +386,7 @@ img[data-icon]:not([src]){visibility:hidden}
 <script src="works791.js"></script>
 <script src="season792.js"></script>
 <script src="network792.js"></script>
-<script src="roadside790.js"></script><script src="mbxkey794.js"></script><!-- view3d793.js retiré du chargement en 1.0.1 : voiture 3D masquée, aucune fonction visible supprimée, fichier conservé. --><script src="lim795.js"></script><script src="speed795.js"></script><script src="settings796.js"></script><script src="maj797.js"></script><script src="ciel799.js"></script><script src="resume799.js"></script><script src="musique799.js"></script><script src="signaux799.js"></script><script src="jeux800-data.js"></script><script src="jeux800.js"></script><script src="phares800.js"></script><script src="nouveau805.js"></script><script src="voyage805.js"></script><script src="distant805.js"></script><script src="design806.js"></script><script src="forme807.js"></script>
+<script src="roadside790.js"></script><script src="mbxkey794.js"></script><!-- view3d793.js retiré du chargement en 1.0.1 : voiture 3D masquée, aucune fonction visible supprimée, fichier conservé. --><script src="lim795.js"></script><script src="speed795.js"></script><script src="settings796.js"></script><script src="maj797.js"></script><script src="ciel799.js"></script><script src="resume799.js"></script><script src="musique799.js"></script><script src="signaux799.js"></script><script src="recup806.js"></script><script src="jeux800-data.js"></script><script src="jeux800.js"></script><script src="phares800.js"></script><script src="nouveau805.js"></script><script src="voyage805.js"></script><script src="distant805.js"></script><script src="design806.js"></script><script src="forme807.js"></script>
 <script src="menage809.js"></script><script src="raccourcis811.js"></script><script src="barre813.js"></script>
 <script src="ameliorations816.js"></script><script src="trajets817.js"></script>
 <script src="applis818.js"></script><script src="stats818.js"></script><script src="divers818.js"></script>
@@ -396,6 +402,7 @@ img[data-icon]:not([src]){visibility:hidden}
 <script src="dashcam833.js"></script>
 <script src="barre834.js"></script>
 <script src="utiles103.js"></script>
+<script src="aide106.js"></script>
 <style>
 /* Bouton Retour discret :
    pas sur l'écran principal de l'Accueil ; sur Route, Voiture, Loisirs,

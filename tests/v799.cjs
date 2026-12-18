@@ -36,7 +36,7 @@ extra.push('lim795.js','speed795.js','settings796.js','maj797.js','ciel799.js','
  // Signaux
  run("onCar({ign:1,speed:0,rpm:800,fuel:30,batt:14.1,lo:1});onDoors({lf:1,rf:0,lb:0,rb:0,bonnet:0});openSet('Véhicule','Données CAN');tab='settings';render();");
  const tx=run("document.querySelector('[data-sig799-block]').textContent");
- assert(/État de mes signaux/.test(tx)&&/800 tr\/min/.test(tx)&&/ouverte : av\. G/.test(tx),'signaux reçus affichés');
+ assert(/Test CAN guidé/.test(tx)&&/Tous les signaux en direct/.test(tx)&&/800 tr\/min/.test(tx)&&/ouverte : av\. G/.test(tx),'signaux reçus affichés');
  assert(/pas reçu/.test(tx),'signal absent en gris');
  assert.equal(t.errors.length,0,t.errors.join('\n'));
  console.log('Tests 7.99 réussis.');

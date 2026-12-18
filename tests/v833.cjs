@@ -20,14 +20,13 @@ extra.push('lim795.js', 'speed795.js', 'settings796.js', 'maj797.js', 'ciel799.j
  // « Not implemented: HTMLMediaElement's pause() » compte comme erreur JS.
  run("HTMLMediaElement.prototype.play=function(){this.__p=true;Object.defineProperty(this,'paused',{configurable:true,get(){return !this.__p}});return Promise.resolve();};HTMLMediaElement.prototype.pause=function(){this.__p=false;};HTMLMediaElement.prototype.load=function(){};");
  assertCurrentVersion(assert,run('APP_VERSION'),'version');
- // --- Loisirs : seulement Télé, Radios, Jeux, Dashcam
+ // --- Loisirs : Télé, Radios, Jeux, Dashcam + anciens programmes réintégrés en 1.0.3 (validé Hakan)
  run("act('tab:fun')");
  let o = scr();
- for (const n of ['Télé', 'Radios', 'Jeux', 'Dashcam']) assert.ok(o.includes('>' + n + '<') || o.includes(n), 'tuile ' + n);
- for (const n of ['Livres audio', 'Sorties du week-end', 'Webcams']) assert.ok(!o.includes(n), 'plus de tuile ' + n);
+ for (const n of ['Télé', 'Radios', 'Jeux', 'Dashcam', 'Livres audio', 'Sorties du week-end', 'Webcams']) assert.ok(o.includes('>' + n + '<') || o.includes(n), 'tuile ' + n);
  // JSON : les tableaux jsdom n'ont pas le même prototype que ceux de Node,
  // deepStrictEqual les rejetterait même à valeurs égales (comme v830).
- assert.deepEqual(JSON.parse(run("JSON.stringify(Nav830.appsOf('fun').map(a=>a[0]))")), ['tv', 'radio', 'jeux', 'dashcam'], 'Loisirs exact');
+ assert.deepEqual(JSON.parse(run("JSON.stringify(Nav830.appsOf('fun').map(a=>a[0]))")), ['tv', 'radio', 'jeux', 'dashcam', 'livres', 'webcams', 'sorties'], 'Loisirs exact (réintégration 1.0.3)');
  assert.ok(o.includes('France et Turquie seulement'), 'radios FR/TR sur la tuile');
  // --- Radios : annuaire France + Turquie seulement
  assert.deepEqual(JSON.parse(run("JSON.stringify(Applis818.COUNTRIES.map(c=>c[0]))")), ['FR', 'TR'], 'pays radios');

@@ -43,7 +43,7 @@
  }
  function placesPage(p) {
   const list = places(), st = safe(() => moving(), false);
-  if (!list.length) return `<div style="${box(p)}"><b style="font-size:20px">Mes endroits</b><div style="color:${p.mut};margin-top:8px;font-size:16px;line-height:1.5">Appui long sur l’étoile ⭐ en bas à droite du widget route pour garder l’endroit où tu es (appui court sur le micro ou l’étoile : l’adresse s’affiche 12 secondes) : un parking gratuit, un nid-de-poule, un bon garage… Tu le retrouves ici, avec un bouton pour y aller avec Waze.</div></div>`;
+  if (!list.length) return `<div style="${box(p)}"><b style="font-size:20px">Mes endroits</b><div style="color:${p.mut};margin-top:8px;font-size:16px;line-height:1.5">Appui long sur l’étoile ⭐ en bas à droite du widget route pour garder l’endroit où tu es (appui court sur l’étoile : l’adresse s’affiche 12 secondes) : un parking gratuit, un nid-de-poule, un bon garage… Tu le retrouves ici, avec un bouton pour y aller avec Waze.</div></div>`;
   return `<div style="display:flex;flex-direction:column;gap:10px">${list.map(it => { const c = CATS.find(x => x[0] === it.cat) || CATS[4], d = safe(() => hav(loc.lat, loc.lon, it.lat, it.lon), null);
    return `<div style="${box(p, 'display:flex;gap:14px;align-items:center;flex-wrap:wrap')}"><div style="font-size:30px">${c[1]}</div><div style="flex:1;min-width:220px">${st ? `<b style="font-size:18px">${esc(it.name)}</b>` : inp(p, 'pl:name:' + it.id, it.name, 'Nom', 320)}<div style="font-size:13px;color:${p.mut};margin-top:4px">${esc(c[2])} · ${dateFr(it.at)}${d != null ? ' · à ' + (d < 1 ? Math.round(d * 1000) + ' m' : d.toFixed(1).replace('.', ',') + ' km') : ''}</div>${st ? (it.note ? `<div style="font-size:14px;margin-top:4px">${esc(it.note)}</div>` : '') : `<div style="margin-top:6px">${inp(p, 'pl:note:' + it.id, it.note, 'Petite note (à l’arrêt)', 320)}</div>`}</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap">${st ? '' : CATS.map(x => chipBtn(p, 'pl805:cat:' + it.id + ':' + x[0], x[1], it.cat === x[0])).join('')}${chipBtn(p, 'pl805:go:' + it.id, 'Y aller', true)}${st ? '' : chipBtn(p, 'pl805:del:' + it.id, 'Effacer')}</div></div>`; }).join('')}</div>`;
@@ -61,14 +61,13 @@
   if (op === 'cat') { it.cat = v; store.set('places805', l); render(); return; }
   if (op === 'del') { store.set('places805', l.filter(x => x.id !== id)); render(); }
  };
- after.push(() => {   // micro bas gauche + étoile bas droite + encadré lieu 12 s au-dessus du micro (parité test, 1.0.1)
+ after.push(() => {   // étoile bas droite + encadré lieu 12 s (1.0.6 point 18 : micro en double retiré, celui de l'assistant reste bas gauche)
   if (typeof tab !== 'undefined' && tab !== 'home') return;
   const box2 = document.querySelector('#screen [data-roadbox]'); if (!box2 || box2.querySelector('[data-star805]')) return;
   if (getComputedStyle(box2).position === 'static') box2.style.position = 'relative';
   const btn = 'position:absolute;bottom:10px;z-index:6;width:46px;height:46px;border-radius:50%;background:#0008;color:#FFFFFF;padding:0;border:1px solid #fff3;display:flex;align-items:center;justify-content:center';
   box2.insertAdjacentHTML('beforeend',
    `<div data-place805 style="display:none;position:absolute;left:10px;bottom:66px;z-index:6;max-width:78%;padding:10px 14px;border-radius:14px;background:#0b1d55d9;color:#fff;font-size:15px;font-weight:600;line-height:1.35;pointer-events:none"></div>`
-   + `<button data-mic805 data-act="pl805:show" aria-label="Où suis-je ?" style="${btn};left:10px"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>`
    + `<button data-star805 data-act="pl805:show" aria-label="Lieu actuel (appui long : mémoriser cet endroit)" style="${btn};right:10px"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button>`);
   const star = box2.querySelector('[data-star805]'); let lpT = null, lpDone = false;
   star.addEventListener('pointerdown', () => { lpDone = false; lpT = setTimeout(() => { lpDone = true; savePlace(); }, 650); });

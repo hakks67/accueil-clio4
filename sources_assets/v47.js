@@ -432,7 +432,10 @@ setInterval(() => {
 // + mode fenêtre libre, le tout dans un try/catch côté Java. S'il échoue (firmware qui bloque), repli : appli en plein écran.
 // Remplace l'ancienne carte intégrée et la Fenêtre web.
 delete GBLOCKS.map;delete GBLOCKS.web;['map', 'web'].forEach((k) => {const i = FORDER.indexOf(k);if (i >= 0) FORDER.splice(i, 1);});
-const gbPk = () => store.get('gbApp', store.get('gpsLast', '') || 'com.waze');
+const gbPk = () => store.get('gbApp', store.get('gpsLast', '') || 'com.suding.speedplay');
+// 1.0.6 point 19 (validé par Hakan) : CarPlay (SpeedPlay) dans le cadre à la place de Waze,
+// sans toucher aux widgets ni au reste de l'écran. Migration unique : un choix manuel ultérieur reste respecté.
+if (!store.get('gbCarPlay106', false)) {const cur = store.get('gbApp', '') || store.get('gpsLast', '');if (!cur || cur === 'com.waze') {store.set('gbApp', 'com.suding.speedplay');store.set('gpsLast', 'com.suding.speedplay');}store.set('gbCarPlay106', true);}
 const gbName = (pk) => (NAVI_PK.find((x) => x[0] === pk) || [])[1] || (allApps().find((a) => a.p === pk) || {}).l || pk;
 let gbMenu = false,gbKey = '',gbT = 0,gbFail = false,gbLive = false,gbProbe = 0;
 // Mode du cadre : '' = pas encore essayé, 'cadre' = la fenêtre s'ouvre bien dans le cadre, 'plein' = l'autoradio ouvre en plein écran.
@@ -908,13 +911,45 @@ async function geoUpdate() {
 }
 const norm47 = (x) => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '');
 const VIG_T = [[/thunder|orage/, 'Orages'], [/wind|vent/, 'Vent violent'], [/snow|ice|neige/, 'Neige-verglas'], [/fog|brouillard/, 'Brouillard'], [/high.?temp|heat|canicule/, 'Canicule'], [/low.?temp|cold|froid/, 'Grand froid'], [/coast|wave|submersion/, 'Vagues-submersion'], [/forest|fire|feu/, 'Feux de forêt'], [/avalanch/, 'Avalanches'], [/flood|crue|inond/, 'Crues'], [/rain|pluie/, 'Pluie-inondation']];
+let vigFails = 0;
 async function vigUpdate() {
   if (DEMO || !geo47.dept || Date.now() - vigAt < 900000) return;vigAt = Date.now();
+  // 1.0.6 : le pont natif envoie « Accept: application/json », le flux Atom
+  // répondait 406 à chaque fois (journal rempli, vigilance jamais lue).
+  // On lit donc le flux JSON de MeteoAlarm (format accepté) ; l'Atom n'est
+  // essayé qu'une fois, et le format qui marche est mémorisé. Échec des deux :
+  // repli silencieux, nouvel essai repoussé (1 h, puis 2 h), aucun bruit.
+  const JSON_URL = 'https://feeds.meteoalarm.org/api/v1/warnings/feeds-france';
+  const ATOM_URL = 'https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-france';
   try {
-    const r = await http('https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-france/');if (!r.ok) return;
-    vig = vigParse(r.b, geo47.dept);
-  } catch (e) {/* flux indisponible : on garde l'état précédent */}
+    if (store.get('vigFeed106', '') !== 'json') {
+      const r = await http(ATOM_URL);
+      if (r.ok && r.b && r.b.indexOf('<feed') >= 0) { vig = vigParse(r.b, geo47.dept); vigFails = 0; return; }
+    }
+    const r = await http(JSON_URL);
+    if (r.ok && r.b) { vig = vigParseJSON(r.b, geo47.dept); store.set('vigFeed106', 'json'); vigFails = 0; return; }
+    throw Error('vigilance indisponible');
+  } catch (e) { vigFails++; vigAt = Date.now() + Math.min(7200000, 3600000 * vigFails) - 900000; /* flux indisponible : on garde l'état précédent, sans bruit */ }
 }
+function vigParseJSON(txt, dept) {
+  let data; try { data = JSON.parse(txt); } catch (e) { return null; }
+  const now = Date.now(), dep = norm47(dept); let best = null;
+  const list = data && Array.isArray(data.warnings) ? data.warnings : [];
+  for (const w of list) {
+    const infos = w && w.alert && Array.isArray(w.alert.info) ? w.alert.info : [];
+    const info = infos.find(i => /^fr/i.test(i.language || '')) || infos[0];
+    if (!info) continue;
+    const areas = Array.isArray(info.area) ? info.area : [];
+    if (!areas.some(a => norm47(a.areaDesc) === dep)) continue;
+    const lvl = info.severity === 'Extreme' ? 2 : info.severity === 'Severe' ? 1 : 0; if (!lvl) continue;
+    const on = Date.parse(info.onset || info.effective) || 0, ex = Date.parse(info.expires) || 0;
+    if (on && on > now || ex && ex < now) continue;
+    const ev = String(info.event || '').toLowerCase(), typ = (VIG_T.find(([re]) => re.test(ev)) || [0, 'Météo'])[1];
+    if (!best || lvl > best.lvl) best = { lvl, typ, ex }; else if (lvl === best.lvl && best.typ.indexOf(typ) < 0) best.typ += ', ' + typ;
+  }
+  return best;
+}
+window.vigParseJSON = vigParseJSON;
 function vigParse(txt, dept) {
   const xml = new DOMParser().parseFromString(txt, 'application/xml'),now = Date.now(),dep = norm47(dept);let best = null;
   const T = (e, n) => {const x = e.getElementsByTagNameNS('*', n)[0];return x ? x.textContent.trim() : '';};
@@ -1649,7 +1684,7 @@ window.addEventListener('unhandledrejection', (e) => dlogAdd('erreur', 'promesse
 document.addEventListener('visibilitychange', () => dlogAdd('écran', document.hidden ? 'accueil caché (une autre appli est devant)' : 'accueil visible'));
 {const r0 = window.onResumeHome;window.onResumeHome = function () {dlogAdd('écran', 'retour sur l\'accueil');return r0 ? r0.apply(this, arguments) : undefined;};}
 {const k0 = window.onHomeKey;window.onHomeKey = function () {dlogAdd('écran', 'touche Accueil');return k0 ? k0.apply(this, arguments) : undefined;};}
-{const h1 = window.http;window.http = function (url) {return h1.apply(this, arguments).then((r) => {if (!r || !r.ok) {let host = '?';try {host = new URL(url).host;} catch (e) {/* url bizarre */}dlogAdd('réseau', `${host} : ${String(r && r.b || 'échec').slice(0, 80)}`);}return r;});};}
+{const h1 = window.http,netLogAt = {};window.http = function (url) {return h1.apply(this, arguments).then((r) => {if (!r || !r.ok) {let host = '?';try {host = new URL(url).host;} catch (e) {/* url bizarre */}const now = Date.now();if (now - (netLogAt[host] || 0) > 300000) {netLogAt[host] = now;dlogAdd('réseau', `${host} : ${String(r && r.b || 'échec').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60)} (suite des échecs non journalisée pendant 5 min)`);}}return r;});};} // 1.0.6 : journal allégé, 1 ligne par hôte et par 5 min
 dlogAdd('appli', 'démarrage v' + APP_VERSION);
 
 const DG_HELPERS = { 'com.draco.ladb': 'LADB', 'moe.shizuku.privileged.api': 'Shizuku', 'in.sunilpaulmathew.ashell': 'aShell', 'com.farmerbb.taskbar': 'Taskbar', 'com.topjohnwu.magisk': 'Magisk', 'io.github.huskydg.magisk': 'Magisk Delta', 'com.termux': 'Termux' };

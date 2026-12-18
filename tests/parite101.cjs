@@ -27,7 +27,7 @@ assert(run('verNum("1.0.1") < verNum("1.0.2") && verNum("1.0.2") < verNum("1.1")
 run("tab='home'; render();");
 const doc = w.document;
 console.log('mic', !!doc.querySelector('[data-mic805]'), 'star', !!doc.querySelector('[data-star805]'), 'place', !!doc.querySelector('[data-place805]'));
-assert(doc.querySelector('#screen [data-roadbox] [data-mic805]'), 'micro bas gauche widget route');
+assert.equal(doc.querySelectorAll('#screen [data-mic805]').length, 0, 'point 18 : un seul micro (doublon retiré)');
 assert(doc.querySelector('#screen [data-roadbox] [data-star805]'), 'étoile bas droite');
 assert(doc.querySelector('#screen [data-roadbox] [data-place805]'), 'encadré lieu');
 run("act('pl805:show')");
@@ -48,7 +48,7 @@ assert(/Réglages appli/.test(bar.textContent), 'libellé Réglages appli dans l
 assert.deepEqual(JSON.parse(run('JSON.stringify(arApps())')), ['d:radio', 'x:reglagesappli', 'd:music', 'd:carplay', 'd:car'], '1.0.3 : barre du bas sans d:settings, Réglages appli conservé');
 assert.equal(run("arTile('d:settings', 64, palette())[1]"), 'Réglages voiture', 'd:settings renommé Réglages voiture');
 assert.equal(run("arTile('x:reglagesappli', 64, palette())[1]"), 'Réglages appli', 'x:reglagesappli libellé Réglages appli');
-assert(doc.querySelector('#screen [data-roadbox] [data-mic805]'), 'micro toujours là');
+assert(!doc.querySelector('#screen [data-mic805]'), 'point 18 : micro doublon toujours absent');
 assert(doc.querySelector('#screen [data-roadbox] [data-star805]'), 'étoile toujours là');
 assert(doc.querySelector('#screen [data-roadbox] [data-place805]'), 'encadré lieu toujours là');
 // Points accueil 1.0.3 : pas de batterie en haut, icônes centrées, engrenage plein, pas de case Bonsoir.
