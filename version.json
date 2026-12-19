@@ -1,6 +1,6 @@
 {
-  "version": "1.0.9",
-  "apk": "https://github.com/hakks67/accueil-clio4/releases/download/v1.0.9/LanceurHakan_v1.0.9.apk",
-  "sha256": "f735edc26edba14b86cf5da454795c3006358537de63fb5fb2aa21474d2c78e6",
-  "notes": "Version 1.0.9 Lanceur Hakan : Clio 3D de dos bien droite centree sur la voie de droite a proportion de la route, elle tourne avec les virages, carte GPS pleine case avec barre de recherche clavier loupe et bulles en haut de la case, saisie d'adresse et itineraire, un appui ouvre Waze/AutoLink directement. Mise a jour automatique depuis l'autoradio, Android demande Installer."
+  "version": "1.0.10",
+  "apk": "https://github.com/hakks67/accueil-clio4/releases/download/v1.0.10/LanceurHakan_v1.0.10.apk",
+  "sha256": "0948328b233e6b625c6f67e378cb99408c9a6c15eadac57d67e0da0d358e068e",
+  "notes": "Version 1.0.10 Lanceur Hakan : guide Petite fenetre GPS complete pour le Junsun en gros texte, chemin Reglages du poste > Infos appareil / A propos, 7 appuis sur Numero de build, noms des 2 options en francais et en anglais, avertissement codes usine 8888/8878 a ne pas utiliser pour ca (5678 logo de demarrage seulement), test d'abord avec Waze car AutoLink/CarPlay peut refuser de se redimensionner, risques et retour en arriere. Mise a jour automatique depuis l'autoradio, Android demande Installer."
 }
