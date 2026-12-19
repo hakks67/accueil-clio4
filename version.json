@@ -1,6 +1,6 @@
 {
-  "version": "1.0.11",
-  "apk": "https://github.com/hakks67/accueil-clio4/releases/download/v1.0.11/LanceurHakan_v1.0.11.apk",
-  "sha256": "2a485914518bed78f4414bc0b942f06883dd206ece1e9986338a16ae7f752deb",
-  "notes": "Version 1.0.11 Lanceur Hakan : Voiture > Schema de la voiture avec ta vraie Clio blanche jantes noires, fond retire, 9 cases a toucher (Avant, Moteur, Batterie, Vitres, Habitacle, Freins, Roues, Arriere, CT) comme la maquette validee le 19/12/2026. En haut de l'accueil, a cote du logo Renault : Bonjour le matin, Bon apres-midi l'apres-midi, Bonsoir le soir, avec le prenom de ton profil. Mise a jour automatique depuis l'autoradio, Android demande Installer."
+  "version": "1.0.12",
+  "apk": "https://github.com/hakks67/accueil-clio4/releases/download/v1.0.12/LanceurHakan_v1.0.12.apk",
+  "sha256": "3fcbf7388a491321d91d12f42e8860a12b172b791349f6dd58b0eb85fd388000",
+  "notes": "Version 1.0.12 Lanceur Hakan : Voiture > Schema de la voiture en plein ecran, ta Clio sur tout l'ecran legerement reduite avec des marges propres pour que ce soit plus joli, les 9 cases a toucher toujours dessus, comme la maquette validee le 19/12/2026. Mise a jour automatique depuis l'autoradio, Android demande Installer."
 }
