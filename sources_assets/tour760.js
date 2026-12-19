@@ -31,7 +31,7 @@
    [home, '[data-act="gear"]', 'Les réglages', 'Tout se règle ici, avec une recherche en haut. Chaque option a un ⓘ qui explique ce qu’elle fait. Tu y retrouves aussi « Aide et visites guidées ».', NO],
   ]],
   ['gps', '🧭', 'GPS et Waze', [
-   [home, '[data-act="gb:open"]', 'Ouvrir ici', 'Ouvre AutoLink (CarPlay) dans le cadre de l’accueil.', 'Rien ne s’ouvre tout seul : c’est toi qui touches.'],
+   [home, '[data-act="gb:open"]', 'Ouvrir ici', 'Ouvre AutoLink (CarPlay) directement ; ce poste refuse la petite fenêtre, touche Accueil pour revenir.', 'Rien ne s’ouvre tout seul : c’est toi qui touches.'],
    [home, '[data-act="gb:full"]', 'Plein écran', 'Ouvre AutoLink (CarPlay) sur tout l’écran. Le bouton Accueil le remet dans le cadre.', NO],
    [home, '[data-act="gb:menu"]', 'Changer d’appli', 'Choisis l’appli du cadre : AutoLink (CarPlay), Waze, Google Maps, ou une autre.', NO],
    [set('GPS et navigation', 'Cacher Waze hors de l’accueil'), '#screen', 'Waze caché hors de l’accueil', 'Quand tu vas dans Trajets ou les réglages, l’appli compagnon cache Waze, puis il revient sur l’accueil.', 'Ici même : « Cacher Waze hors de l’accueil » → Non.'],

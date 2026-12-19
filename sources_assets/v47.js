@@ -444,11 +444,12 @@ let gbMenu = false,gbKey = '',gbT = 0,gbFail = false,gbLive = false,gbProbe = 0;
 const gbMode = () => store.get('gbMode', '');
 GBLOCKS.gpsbox = { n: 'Appli du cadre (AutoLink, Waze…)', r: (p) => {
     const pk = gbPk(),nm = gbName(pk),m = gbMode(),b = (act, t, main) => `<button data-act="${act}" style="height:58px;min-width:150px;margin:5px;padding:0 20px;border-radius:${Math.max(8, p.r - 6)}px;background:${main ? p.acc : p.card2};color:${main ? p.onAcc : p.txt};font-size:16px;font-weight:700;border:1px solid ${p.mut}33;touch-action:none">${t}</button>`;
-    const txt = m === 'plein' ? `${esc(nm)} ne tient pas dans la case : ce poste n'a pas la petite fenêtre activée, il ouvre donc en plein écran. <b data-act="gb:help" style="color:${p.acc};text-decoration:underline">Activer la petite fenêtre (guide)</b>` :
+    const txt = m === 'plein' ? `${esc(nm)} ne tient pas dans la case : ce poste n'a pas la petite fenêtre activée, il ouvre donc en plein écran. Pour revenir : touche Accueil du poste. <b data-act="gb:help" style="color:${p.acc};text-decoration:underline">Activer la petite fenêtre (guide)</b>` :
     m === 'cadre' ? `Touche pour ouvrir ${esc(nm)} dans ce cadre · appui long pour déplacer / redimensionner` :
-    `Touche pour ouvrir ${esc(nm)} dans ce cadre. Rien ne s'ouvre tout seul.`;
+    `Un appui ouvre ${esc(nm)} directement. Si ce poste refuse la petite fenêtre, il s'ouvrira en plein écran : touche Accueil du poste pour revenir.`;
     const btns = m === 'plein' ? b('gb:full', '▶ Ouvrir ' + esc(nm), true) + b('gb:retry', 'Réessayer en petit') + b('gb:menu', 'Changer d\'appli') :
-    b('gb:open', '▶ Ouvrir ici', true) + b('gb:full', 'Plein écran') + b('gb:menu', 'Changer d\'appli');
+    m === 'cadre' ? b('gb:open', '▶ Ouvrir ici', true) + b('gb:full', 'Plein écran') + b('gb:menu', 'Changer d\'appli') :
+    b('gb:full', '▶ Ouvrir ' + esc(nm), true) + b('gb:open', 'Essayer dans la case') + b('gb:menu', 'Changer d\'appli');
     return `<div class="gpsbox" data-act="gb:tap" style="position:relative;height:100%;overflow:hidden;${card(p, `background:${p.card2};padding:10px`)};display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;touch-action:none">
     <span class="fic" style="--ics:60px;margin-bottom:10px;background:${hashCol(pk)}">${esc(nm.charAt(0))}<img data-icon="${esc(pk)}" alt=""></span>
     <div style="font-size:19px;font-weight:700;margin-bottom:8px">${esc(nm)}</div>
@@ -501,7 +502,7 @@ document.addEventListener('visibilitychange', () => {
       dlogAdd('cadre', `le GPS est passé en plein écran ${dt} ms après l'ouverture dans le cadre (${gbLastWhy || 'appui'}) : sans doute déjà ouvert en grand`);
       gbFlipAdd(dt, gbLastWhy);gbLive = false;gbHidAt = 0;
       // 1.0.8 : 2 passages en plein écran d'affilée = ce poste refuse la petite fenêtre (ou appli déjà en grand malgré la fermeture préalable) : repli honnête, plus de boucle.
-      if ((gbFlip() || {}).n >= 2) {store.set('gbMode', 'plein');dlogAdd('cadre', '1.0.8 : repli plein écran après 2 échecs, guide petite fenêtre proposé');}
+      if ((gbFlip() || {}).n >= 1) {store.set('gbMode', 'plein');dlogAdd('cadre', '1.0.9 : repli plein écran dès le 1er échec, plus de boucle, guide petite fenêtre proposé');}
       if (now - gbRedockAt < 4000) {gbRedockOff = now;dlogAdd('cadre', 'remise automatique dans le cadre arrêtée jusqu\'à la prochaine ouverture réussie');}
       return;
     }
@@ -530,9 +531,10 @@ let gbMenuNode = null;
 function gbAct(v, long) {
   if (v === 'noop') return;
   if (v === 'tap' && long) return; // appui long sur le cadre lui-même : mode modification (home5)
-  if (v === 'tap' || v === 'open') {gbKey = '';if (gbMode() === 'plein') {gbFull();return;}
-    if (gbRect(true)) {gbLaunch(true, 'appui sur le cadre', true);return;}
-    if (!gbOpenHere('appui sur le cadre')) gbFull();return;} // v7.3 : plus jamais de plein écran « par défaut » quand le cadre est là
+  if (v === 'tap') {gbKey = '';if (gbMode() === 'cadre' && gbRect(true)) {gbLaunch(true, 'appui sur le cadre', true);return;} gbFull();return;} // 1.0.9 : un appui ouvre l'appli, jamais de bouton mort
+  if (v === 'open') {gbKey = '';if (gbMode() === 'plein') {gbFull();return;}
+    if (gbRect(true)) {gbLaunch(true, 'essai dans la case', true);return;}
+    if (!gbOpenHere('essai dans la case')) gbFull();return;}
   if (v === 'kill') {gbKill();return;}
   if (v === 'full') {gbFull();return;}
   if (v === 'retry') {store.set('gbMode', '');store.set('gbFlip', null);gbFail = false;gbKey = '';render();setTimeout(() => gbLaunch(true, 'réessai en petit après fermeture'), 300);return;}
@@ -2335,8 +2337,8 @@ document.addEventListener('visibilitychange', () => {
     return `<div class="gpsbox" data-act="gb:tap" data-gbflip="1" style="position:relative;height:100%;overflow:hidden;${card(p, `background:${p.card2};border:2px solid #F2A23A99;padding:10px`)};display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;touch-action:none">
     <span class="fic" style="--ics:52px;margin-bottom:9px;background:${hashCol(pk)}">${esc(nm.charAt(0))}<img data-icon="${esc(pk)}" alt=""></span>
     <div style="font-size:17px;font-weight:700;max-width:92%;margin-bottom:8px">${esc(nm)} est passé en plein écran</div>
-    <div style="font-size:13px;color:${p.mut};max-width:90%;line-height:1.4;margin-bottom:8px">${f.n > 1 ? f.n + ' fois, la dernière' : 'À'} ${f.n > 1 ? 'à ' : ''}${hm}. Il était sans doute déjà ouvert en grand : <b style="color:${p.txt}">ferme-le</b> (« Fermer ${esc(nm)} » → Forcer l'arrêt), puis « Ouvrir ici ».<br><span data-act="gb:help" style="color:${p.acc};text-decoration:underline">Toujours pareil ? Vérifie la petite fenêtre</span></div>
-    <div style="display:flex;flex-wrap:wrap;justify-content:center;max-width:98%">${b('gb:open', '▶ Ouvrir ici', true)}${b('gb:kill', 'Fermer ' + esc(nm) + '…')}${b('gb:full', 'Plein écran')}${b('gb:menu', 'Changer d\'appli')}</div></div>`;
+    <div style="font-size:13px;color:${p.mut};max-width:90%;line-height:1.4;margin-bottom:8px">Ce poste refuse la petite fenêtre : ${esc(nm)} s'ouvre en plein écran. Un appui ci-dessous l'ouvre directement ; touche Accueil du poste pour revenir.<br><span data-act="gb:help" style="color:${p.acc};text-decoration:underline">Activer la petite fenêtre (guide)</span></div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;max-width:98%">${b('gb:full', '▶ Ouvrir ' + esc(nm), true)}${b('gb:open', 'Essayer dans la case')}${b('gb:menu', 'Changer d\'appli')}</div></div>`;
   };}
 // mode modification : rappel sur le cadre GPS
 {const r1 = window.render;window.render = function () {const out = r1.apply(this, arguments);
@@ -2892,14 +2894,72 @@ function gbMapMount108() {
     else gbMap108._me108 = L.circleMarker([loc.lat, loc.lon], { radius: 11, color: '#fff', weight: 3, fillColor: '#1F6FD1', fillOpacity: 1 }).addTo(gbMap108); }
   setTimeout(() => { try { gbMap108.invalidateSize(); } catch (e) {} }, 60);
 }
+if (gbFlip()) store.set('gbMode', 'plein'); // 1.0.9 : échec déjà vu sur ce poste -> carte intégrée + ouverture directe, sans réessayer en boucle
+/* 1.0.9 (Hakan 19/12) : carte pleine case, petits boutons coin supérieur gauche,
+   saisie d'adresse (Nominatim) + itinéraire OSRM depuis la position GPS, gros clavier tactile. */
+let gbDest109=null,gbRoute109=null,gbKb109=false;
+function gbAddrMsg109(t){const e=document.getElementById('gbaddrmsg109');if(e){e.textContent=t;e.style.display=t?'block':'none';}}
+function gbAddrGo109(lat,lon,name){
+  gbDest109={lat:lat,lon:lon,name:name};
+  if(!gbMap108)return;
+  if(gbMap108._dest109)gbMap108._dest109.setLatLng([lat,lon]);else gbMap108._dest109=L.marker([lat,lon]).addTo(gbMap108);
+  const me=(typeof loc!=='undefined'&&loc)?loc:null;
+  if(!me){gbMap108.setView([lat,lon],15);gbAddrMsg109(name+' — position GPS pas encore reçue, itinéraire dès qu\'elle arrive.');return;}
+  gbAddrMsg109('Itinéraire vers '+name+'…');
+  getJSON('https://router.project-osrm.org/route/v1/driving/'+me.lon.toFixed(5)+','+me.lat.toFixed(5)+';'+lon.toFixed(5)+','+lat.toFixed(5)+'?overview=full&geometries=geojson').then(j=>{
+    const r=j&&j.routes&&j.routes[0];if(!r)throw 0;
+    const pts=r.geometry.coordinates.map(c=>[c[1],c[0]]);
+    if(gbRoute109)gbRoute109.setLatLngs(pts);else gbRoute109=L.polyline(pts,{color:'#e0312b',weight:6,opacity:.9}).addTo(gbMap108);
+    gbMap108.fitBounds(gbRoute109.getBounds(),{padding:[30,30]});
+    gbAddrMsg109(name+' · '+(r.distance/1000).toFixed(1).replace('.',',')+' km · '+Math.round(r.duration/60)+' min');
+  }).catch(()=>{gbMap108.setView([lat,lon],15);gbAddrMsg109(name+' — itinéraire indisponible pour le moment.');});
+}
+window.gbAddrSearch109=function(){
+  const inp=document.getElementById('gbaddr109');const q=inp?inp.value.trim():'';
+  if(!q){gbAddrMsg109('Écris une adresse, par exemple : 1 rue des Forgerons Entzheim');return;}
+  gbKb109=false;const kb=document.getElementById('gbkb109');if(kb)kb.style.display='none';
+  gbAddrMsg109('Recherche de « '+q+' »…');
+  getJSON('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=fr&countrycodes=fr&q='+encodeURIComponent(q)).then(j=>{
+    const list=document.getElementById('gbaddrlist109');if(!list)return;
+    if(!j||!j.length){gbAddrMsg109('Adresse introuvable, essaie avec la ville.');list.innerHTML='';return;}
+    list.innerHTML=j.map((x,i)=>`<button onclick="gbAddrPick109(${i})" style="display:block;width:100%;text-align:left;height:52px;margin-top:6px;padding:0 14px;border-radius:12px;border:0;background:#111c2ee8;color:#fff;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(String(x.display_name||'').split(',').slice(0,3).join(','))}</button>`).join('');
+    window._gbAddrCands109=j;gbAddrMsg109('Touche la bonne adresse :');
+  }).catch(()=>gbAddrMsg109('Recherche impossible, vérifie la connexion.'));
+};
+window.gbAddrPick109=function(i){const x=(window._gbAddrCands109||[])[i];const list=document.getElementById('gbaddrlist109');if(list)list.innerHTML='';if(x)gbAddrGo109(+x.lat,+x.lon,String(x.display_name||'').split(',').slice(0,2).join(','));};
+window.gbKbToggle109=function(){gbKb109=!gbKb109;const kb=document.getElementById('gbkb109');if(kb)kb.style.display=gbKb109?'block':'none';};
+window.gbKbKey109=function(k){const inp=document.getElementById('gbaddr109');if(!inp)return;if(k==='DEL')inp.value=inp.value.slice(0,-1);else if(k==='OK'){window.gbAddrSearch109();return;}else inp.value+=k;};
+function gbKbHtml109(){
+  const rows=['AZERTYUIOP','QSDFGHJKLM','WXCVBN0123456789'];
+  const key=(k,w)=>`<button onclick="gbKbKey109('${k}')" style="flex:${w||1};height:54px;margin:3px;border-radius:10px;border:0;background:#ffffff2a;color:#fff;font-size:20px;font-weight:700">${k==='DEL'?'⌫':k===' '?'Espace':k}</button>`;
+  return `<div id="gbkb109" style="display:none;position:absolute;left:8px;right:8px;bottom:8px;z-index:1200;background:#0d1526f2;border-radius:16px;padding:8px">`+
+    rows.map(r=>`<div style="display:flex">${r.split('').map(c=>key(c)).join('')}</div>`).join('')+
+    `<div style="display:flex">${key('-')}${key("'")}${key(' ',4)}${key('DEL',2)}<button onclick="gbKbKey109('OK')" style="flex:3;height:54px;margin:3px;border-radius:10px;border:0;background:#e0312b;color:#fff;font-size:18px;font-weight:800">🔍 Chercher</button></div></div>`;
+}
 {const r108 = GBLOCKS.gpsbox.r; GBLOCKS.gpsbox.r = function (p) {
+  if (gbFlip() && gbMode() !== 'cadre') store.set('gbMode', 'plein');
   if (gbMode() !== 'plein') return r108.apply(this, arguments);
   const nm = gbName(gbPk());
-  const b = (act, t, main) => `<button data-act="${act}" style="height:54px;margin:4px;padding:0 16px;border-radius:12px;background:${main ? p.acc : p.card2};color:${main ? p.onAcc : p.txt};font-size:15px;font-weight:700;border:1px solid ${p.mut}33;touch-action:none">${t}</button>`;
+  /* 1.0.9 (Hakan 19/12) : tout en haut de la case — barre de recherche + clavier + loupe,
+     un peu d'espace, puis bulles : appli (icône + petites flèches, sans nom écrit),
+     changer d'application (flèches), point d'exclamation (aide petite fenêtre). */
+  const bub = (act, label, inner, main) => `<button data-act="${act}" aria-label="${label}" title="${label}" style="position:relative;flex:none;height:48px;width:48px;margin-left:6px;padding:0;border-radius:50%;background:${main ? p.acc : '#111c2ed9'};color:#fff;font-size:20px;font-weight:800;border:1px solid #ffffff33;touch-action:none">${inner}</button>`;
+  const appBubble = `<span style="position:relative;display:inline-block;width:26px;height:26px;border-radius:7px;background:${hashCol(gbPk())};color:#fff;font-size:15px;font-weight:800;line-height:26px;text-align:center;overflow:hidden">${esc(nm.charAt(0))}<img data-icon="${esc(gbPk())}" alt="" style="position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%"></span><span style="position:absolute;right:3px;bottom:1px;font-size:13px;line-height:1;text-shadow:0 1px 2px #000">↗</span>`;
   setTimeout(gbMapMount108, 0);
-  return `<div class="gpsbox" style="position:relative;height:100%;overflow:hidden;${card(p, `background:${p.card2};padding:8px`)};display:flex;flex-direction:column;touch-action:none">
-    <div id="gbmap108" style="flex:1;min-height:0;border-radius:12px;overflow:hidden"></div>
-    <div style="font-size:12.5px;color:${p.mut};text-align:center;margin:6px 4px 2px">Carte Lanceur Hakan — ce poste ne permet pas ${esc(nm)} dans la case.</div>
-    <div style="display:flex;flex-wrap:wrap;justify-content:center">${b('gb:full', '▶ ' + esc(nm) + ' plein écran', true)}${b('gb:menu', 'Changer d\'appli')}${b('gb:help', 'Petite fenêtre ?')}</div></div>`;
+  return `<div class="gpsbox" style="position:relative;height:100%;overflow:hidden;${card(p, `background:${p.card2};padding:0`)};touch-action:none">
+    <div id="gbmap108" style="position:absolute;top:0;right:0;bottom:0;left:0"></div>
+    <div style="position:absolute;top:8px;left:8px;right:8px;z-index:1100">
+      <div style="display:flex;align-items:center">
+        <input id="gbaddr109" type="text" inputmode="search" autocomplete="off" placeholder="Saisir une adresse…" onkeydown="if(event.key==='Enter')gbAddrSearch109()" style="flex:1;min-width:90px;height:48px;border-radius:24px;border:0;padding:0 16px;font-size:17px;background:#fffffff2;color:#111">
+        <button onclick="gbKbToggle109()" aria-label="Clavier" style="flex:none;height:48px;width:48px;margin-left:6px;border-radius:50%;border:0;background:#111c2ed9;color:#fff;font-size:20px">⌨</button>
+        <button onclick="gbAddrSearch109()" aria-label="Chercher" style="flex:none;height:48px;width:48px;margin-left:6px;border-radius:50%;border:0;background:${p.acc};color:#fff;font-size:20px">🔍</button>
+        <span style="flex:none;width:18px"></span>
+        ${bub('gb:full', 'Ouvrir ' + esc(nm), appBubble, true)}${bub('gb:menu', 'Changer d\'application', '⇄')}${bub('gb:help', 'Petite fenêtre ?', '!')}
+      </div>
+      <div id="gbaddrmsg109" style="display:none;margin-top:6px;padding:8px 14px;border-radius:14px;background:#111c2ee8;color:#fff;font-size:14px;font-weight:600;max-width:520px"></div>
+      <div id="gbaddrlist109" style="max-width:520px"></div>
+    </div>
+    ${gbKbHtml109()}
+  </div>`;
 };}
 setInterval(() => { if (tab === 'home' && gbMode() === 'plein' && document.getElementById('gbmap108')) gbMapMount108(); }, 4000);

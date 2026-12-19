@@ -12,7 +12,7 @@ run("store.set('onboard760',1);tab='home';editing=false;render();");
 run("store.set('gbMode','plein');render();");
 const box=w.document.querySelector('.gpsbox');
 assert(box&&box.querySelector('#gbmap108'),'carte intégrée dans la case');
-assert(box.textContent.includes('Carte Lanceur Hakan'),'texte honnête carte');
+assert(box.querySelector('#gbaddr109'),'saisie adresse carte pleine case');
 assert(box.querySelector('[data-act="gb:full"]'),'bouton plein écran');
 assert(box.querySelector('[data-act="gb:help"]'),'guide petite fenêtre');
 // 2 flips -> repli plein automatique
