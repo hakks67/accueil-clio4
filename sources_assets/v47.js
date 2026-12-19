@@ -1625,6 +1625,9 @@ window.openDrawer = function (forItem) {
 // Android interdit à une appli normale de changer les options pour les développeurs et de redémarrer l'autoradio
 // (permissions réservées au système). L'assistant ouvre donc directement le bon écran à chaque étape,
 // dit exactement quoi toucher, puis teste. Pour tout faire d'un coup : 3 commandes ADB (LADB, Shizuku + aShell ou PC).
+// 1.0.10 : guide complété pour le Junsun de Hakan — chemin Réglages › Infos appareil / À propos, noms FR/EN
+// exacts des 2 options, avertissement codes usine 8888/8878 (5678 = logo seulement), test d'abord avec Waze
+// (AutoLink/CarPlay peut refuser de se redimensionner), risques et retour en arrière, firmware qui bloque.
 const FW_CMDS = 'settings put global enable_freeform_support 1\nsettings put global force_resizable_activities 1\nreboot';
 const fwDone = () => store.get('fwDone', {}) || {};
 function fwOpen(actions, what) {
@@ -1640,26 +1643,30 @@ function fwCopy() {
 }
 function fwStep(p, n, title, txt, btn, done) {
   const on = !!fwDone()[n];
-  return `<div style="${box(p, 'padding:12px 14px;display:flex;gap:14px;align-items:flex-start')}">
-    <button data-act="fw:tick:${n}" aria-label="Étape ${n} faite" style="flex:none;width:44px;height:44px;border-radius:50%;font-size:18px;font-weight:800;${on ? `background:#2E9E4D;color:#fff` : `background:${p.acc};color:${p.onAcc}`}">${on ? '✓' : n}</button>
-    <div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:700">${title}</div><div style="font-size:13.5px;color:${p.mut};line-height:1.45;margin-top:3px">${txt}</div>
+  return `<div style="${box(p, 'padding:14px 16px;display:flex;gap:14px;align-items:flex-start')}">
+    <button data-act="fw:tick:${n}" aria-label="Étape ${n} faite" style="flex:none;width:48px;height:48px;border-radius:50%;font-size:20px;font-weight:800;${on ? `background:#2E9E4D;color:#fff` : `background:${p.acc};color:${p.onAcc}`}">${on ? '✓' : n}</button>
+    <div style="flex:1;min-width:0"><div style="font-size:19px;font-weight:700">${title}</div><div style="font-size:16px;color:${p.mut};line-height:1.5;margin-top:4px">${txt}</div>
     ${btn ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${btn}</div>` : ''}</div></div>`;
 }
 {const nav = SETCATS.find((c) => c[0] === 'Navigation');
   if (nav) {const i = nav[1].findIndex((x) => x[0] === 'Cadre GPS');nav[1].splice(i >= 0 ? i + 1 : 0, 0, ['Petite fenêtre GPS', (p) => {
       const m = gbMode(),st = m === 'cadre' ? ['#2E9E4D', 'Ça marche : ton GPS s\'ouvre dans le cadre.'] : m === 'plein' ? ['#E0312B', 'Pour l\'instant ton autoradio ouvre le GPS en plein écran.'] : ['#9A9BA3', 'Pas encore testé.'];
       return `<div class="colns" style="display:flex;flex-direction:column;gap:10px;max-width:920px">
-    <div style="display:flex;align-items:center;gap:10px;font-size:14px"><span style="width:12px;height:12px;border-radius:50%;background:${st[0]}"></span><b>${st[1]}</b></div>
-    <div style="font-size:13px;color:${p.mut};line-height:1.45">Android ne laisse pas une appli changer seule ces réglages ni redémarrer l'autoradio : chaque bouton t'emmène directement au bon écran. Touche le numéro quand l'étape est faite.</div>
-    ${fwStep(p, 1, 'Activer le mode développeur', 'Dans « À propos », touche <b>7 fois</b> « Numéro de build » jusqu\'au message « Vous êtes développeur » (code de l\'autoradio s\'il le demande). Puis reviens ici avec la touche Retour.', chipBtn(p, 'fw:about', 'Ouvrir « À propos »', true))}
-    ${fwStep(p, 2, 'Activer les fenêtres libres', 'Dans les options pour les développeurs, tout en bas (partie Applications), active :<br>• <b>« Activer les fenêtres en mode libre »</b><br>• <b>« Forcer possibilité de redimensionner les activités »</b> (le nom varie un peu selon la version)<br>Ne touche pas aux autres réglages.', chipBtn(p, 'fw:dev', 'Ouvrir les options développeur', true))}
-    ${fwStep(p, 3, 'Redémarrer l\'autoradio', 'L\'appli n\'a pas le droit de le faire (réservé au système). Fais un vrai redémarrage : appui long sur le bouton marche/arrêt de l\'autoradio, puis « Redémarrer ». Couper le contact ne suffit souvent pas : beaucoup d\'autoradios se mettent seulement en veille.', '')}
-    ${fwStep(p, 4, 'Tester', 'Ferme d\'abord le GPS s\'il est déjà ouvert (sinon Android le ramène en grand tel quel), puis essaie de l\'ouvrir dans le cadre. S\'il s\'ouvre encore en grand alors qu\'il était fermé, ton autoradio ne permet pas la petite fenêtre : le cadre restera en plein écran.', chipBtn(p, 'gb:kill', 'Fermer le GPS') + chipBtn(p, 'fw:test', 'Tester maintenant', true))}
-    <div style="${box(p, 'padding:12px 14px')}"><div style="font-size:15px;font-weight:700">Tout d'un coup (avancé)</div>
-      <div style="font-size:13px;color:${p.mut};line-height:1.45;margin:4px 0 8px">Les étapes 2 et 3 en une fois, avec un terminal ADB : l'appli LADB ou Shizuku + aShell sur l'autoradio (débogage sans fil, Wi-Fi nécessaire), ou un PC avec « adb shell ». Le mode développeur (étape 1) reste à faire à la main.</div>
-      <pre style="margin:0 0 8px;padding:10px 12px;border-radius:10px;background:#00000055;font:600 14px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;user-select:text;-webkit-user-select:text">${esc(FW_CMDS)}</pre>
+    <div style="display:flex;align-items:center;gap:10px;font-size:16px"><span style="width:12px;height:12px;border-radius:50%;background:${st[0]}"></span><b>${st[1]}</b></div>
+    <div style="font-size:15.5px;color:${p.mut};line-height:1.5">Android ne laisse pas une appli changer seule ces réglages ni redémarrer l’autoradio : chaque bouton t’emmène directement au bon écran. Fais les 4 étapes dans l’ordre, à l’arrêt, et touche le numéro quand l’étape est faite.</div>
+    <div style="${box(p, 'padding:14px 16px;border:2px solid #E0312B')}"><div style="font-size:19px;font-weight:800;color:#E0312B">⚠ Ne tape aucun code usine pour ça</div>
+      <div style="font-size:16px;color:${p.mut};line-height:1.5;margin-top:4px">Les codes <b>8888</b> (menu restreint) et <b>8878</b> (menu complet) ouvrent les menus usine du poste : <b>ne les utilise pas pour la petite fenêtre, et ne change rien dedans</b> — un mauvais réglage là-dedans peut casser le boîtier CAN ou d’autres réglages du poste. Le code <b>5678</b>, c’est seulement pour le logo de démarrage, rien à voir non plus. Si tu ne trouves pas un écran : ne tape pas de codes au hasard, prends une photo de l’écran et envoie-la à Perle.</div></div>
+    ${fwStep(p, 1, 'Activer le mode développeur', 'Sur ton Junsun : <b>Réglages du poste › Infos appareil / À propos</b> (en anglais : <b>Car infotainment › About device</b>). Cherche la ligne <b>« Numéro de build »</b> (Build number) et touche-la <b>7 fois</b> jusqu’au message « Vous êtes développeur » (code de l’autoradio s’il le demande). Puis reviens ici avec la touche Retour.<br>Si tu ne trouves pas « Numéro de build » : <b>photo de l’écran à Perle</b>, et surtout aucun code tapé au hasard.', chipBtn(p, 'fw:about', 'Ouvrir « À propos »', true))}
+    ${fwStep(p, 2, 'Activer les fenêtres libres', 'Dans les options pour les développeurs, tout en bas (partie Applications), active ces 2 options (le nom exact dépend de la langue du poste) :<br>• <b>« Activer les fenêtres en mode libre »</b> / <b>« Enable freeform windows »</b><br>• <b>« Forcer possibilité de redimensionner »</b> / <b>« Force activities to be resizable »</b><br>Active aussi <b>« Débogage USB »</b> (USB debugging) <b>seulement si</b> tu utilises la méthode ADB tout en bas. Ne touche pas aux autres réglages.', chipBtn(p, 'fw:dev', 'Ouvrir les options développeur', true))}
+    ${fwStep(p, 3, 'Redémarrer l\'autoradio', 'L\'appli n\'a pas le droit de le faire (réservé au système). Fais un vrai redémarrage : appui long sur le bouton marche/arrêt de l\'autoradio, puis « Redémarrer ». Couper le contact ne suffit souvent pas : beaucoup d\'autoradios se mettent seulement en veille, et les 2 options ne prennent effet qu\'après un vrai redémarrage.', '')}
+    ${fwStep(p, 4, 'Tester — d\'abord avec Waze', 'Ferme d\'abord l\'appli si elle est déjà ouverte (sinon Android la ramène en grand telle quelle). Puis teste <b>d\'abord avec Waze</b> : AutoLink / CarPlay peut refuser de se redimensionner même quand la petite fenêtre est activée, donc lui tout seul ne prouve rien. Si Waze rentre dans la case, c\'est gagné.<br>Si même Waze, fermé avant le test, s\'ouvre encore en plein écran après les 4 étapes : c\'est le firmware du poste qui bloque la petite fenêtre. Dans ce cas on laisse comme ça — <b>pas de root ni de flash</b>, trop risqué pour le poste ; la carte intégrée reste dans la case et Waze/AutoLink s\'ouvrent en plein écran en un appui.', chipBtn(p, 'gb:kill', 'Fermer le GPS') + chipBtn(p, 'fw:test', 'Tester maintenant', true))}
+    <div style="${box(p, 'padding:14px 16px')}"><div style="font-size:19px;font-weight:700">Risques : c’est réversible</div>
+      <div style="font-size:16px;color:${p.mut};line-height:1.5;margin-top:4px">Avec ces 2 options, certaines applis peuvent s’afficher bizarrement (trop petites, déformées). Rien de cassé : pour revenir en arrière, désactive les 2 options de l’étape 2 (ou lance les commandes ci-dessous avec <b>0</b> à la place de 1), puis redémarre vraiment le poste.</div></div>
+    <div style="${box(p, 'padding:14px 16px')}"><div style="font-size:19px;font-weight:700">Tout d’un coup (avancé)</div>
+      <div style="font-size:16px;color:${p.mut};line-height:1.5;margin:4px 0 8px">Les étapes 2 et 3 en une fois, avec un terminal ADB : l’appli LADB ou Shizuku + aShell sur l’autoradio (débogage sans fil, Wi-Fi nécessaire), ou un PC avec « adb shell » (débogage USB activé à l’étape 2). Le mode développeur (étape 1) reste à faire à la main.</div>
+      <pre style="margin:0 0 8px;padding:10px 12px;border-radius:10px;background:#00000055;font:600 15px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;user-select:text;-webkit-user-select:text">${esc(FW_CMDS)}</pre>
       <div style="display:flex;gap:8px;flex-wrap:wrap">${chipBtn(p, 'fw:copy', 'Copier les commandes', true)}</div>
-      <div style="font-size:12px;color:${p.mut};margin-top:8px">Pour revenir en arrière : mêmes commandes avec 0 à la place de 1, ou désactive les deux options à la main.</div></div>
+      <div style="font-size:15px;color:${p.mut};margin-top:8px;line-height:1.5">Pour revenir en arrière : mêmes commandes avec 0 à la place de 1, puis redémarrage — ou désactive les deux options à la main (étape 2).</div></div>
     </div>`;}]);}}
 {const a1 = window.act;window.act = function (a, long) {
     if (a.indexOf('fw:') === 0) {const [, op, x] = a.split(':');
