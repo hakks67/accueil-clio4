@@ -9,9 +9,10 @@
    - ~100 fonds d'écran + photos perso, nombre de raccourcis
    - vérification CAN au démarrage, sauvegarde / restauration, mises à jour */
 'use strict';
-const APP_VERSION = '1.0.11';
+const APP_VERSION = '1.0.12';
 const APP_AUTHOR = 'Hakan';
 const CHANGELOG = [
+['1.0.12', 'Décembre 2026', ['Voiture › Schéma de la voiture en plein écran : ta Clio sur tout l\'écran, légèrement réduite avec des marges propres pour que ce soit plus joli, les 9 cases à toucher toujours dessus, comme la maquette que tu as validée.']],
 ['1.0.11', 'Décembre 2026', ['Voiture › Schéma de la voiture : ta vraie Clio blanche jantes noires, fond retiré, avec les 9 cases à toucher (Avant, Moteur, Batterie, Vitres, Habitacle, Freins, Roues, Arrière, CT) posées dessus comme la maquette que tu as validée.', 'En haut de l\'accueil, à côté du logo Renault : Bonjour le matin, Bon après-midi l\'après-midi, Bonsoir le soir, avec le prénom de ton profil.']],
 ['1.0.10', 'Décembre 2026', ['Guide « Petite fenêtre GPS » complété pour ton Junsun, en gros texte : chemin exact Réglages du poste › Infos appareil / À propos, 7 appuis sur « Numéro de build », noms des 2 options en français et en anglais, avertissement sur les codes usine 8888/8878 à ne pas utiliser pour ça (5678 = logo de démarrage seulement), test d’abord avec Waze car AutoLink/CarPlay peut refuser de se redimensionner, et comment revenir en arrière si une appli s’affiche bizarrement. Si le firmware bloque, on laisse comme ça : pas de root ni de flash.']],
 ['1.0.9', 'Décembre 2026', ['Accueil : ta Clio 3D de dos, bien droite dans l’axe de la route ; quand la route tourne, elle tourne avec (tournable au doigt, puis elle se réaligne).', 'Case GPS : un appui ouvre Waze / AutoLink directement, sans bouton mort ni boucle ; ce poste refuse la petite fenêtre, la carte intégrée reste dans la case et le guide « Petite fenêtre ? » est accessible. Pour revenir : touche Accueil du poste.']],
