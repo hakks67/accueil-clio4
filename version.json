@@ -1,6 +1,6 @@
 {
-  "version": "1.0.10",
-  "apk": "https://github.com/hakks67/accueil-clio4/releases/download/v1.0.10/LanceurHakan_v1.0.10.apk",
-  "sha256": "0948328b233e6b625c6f67e378cb99408c9a6c15eadac57d67e0da0d358e068e",
-  "notes": "Version 1.0.10 Lanceur Hakan : guide Petite fenetre GPS complete pour le Junsun en gros texte, chemin Reglages du poste > Infos appareil / A propos, 7 appuis sur Numero de build, noms des 2 options en francais et en anglais, avertissement codes usine 8888/8878 a ne pas utiliser pour ca (5678 logo de demarrage seulement), test d'abord avec Waze car AutoLink/CarPlay peut refuser de se redimensionner, risques et retour en arriere. Mise a jour automatique depuis l'autoradio, Android demande Installer."
+  "version": "1.0.11",
+  "apk": "https://github.com/hakks67/accueil-clio4/releases/download/v1.0.11/LanceurHakan_v1.0.11.apk",
+  "sha256": "2a485914518bed78f4414bc0b942f06883dd206ece1e9986338a16ae7f752deb",
+  "notes": "Version 1.0.11 Lanceur Hakan : Voiture > Schema de la voiture avec ta vraie Clio blanche jantes noires, fond retire, 9 cases a toucher (Avant, Moteur, Batterie, Vitres, Habitacle, Freins, Roues, Arriere, CT) comme la maquette validee le 19/12/2026. En haut de l'accueil, a cote du logo Renault : Bonjour le matin, Bon apres-midi l'apres-midi, Bonsoir le soir, avec le prenom de ton profil. Mise a jour automatique depuis l'autoradio, Android demande Installer."
 }
