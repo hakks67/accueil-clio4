@@ -1,6 +1,6 @@
 {
-  "version": "1.0.8",
-  "apk": "https://github.com/hakks67/accueil-clio4/releases/download/v1.0.8/LanceurHakan_v1.0.8.apk",
-  "sha256": "d7c18b4dbc2f39af641d05c279e5564d790354a54ed72aa20467e6ff4a19ae90",
-  "notes": "Version 1.0.8 Lanceur Hakan : cadre GPS avec carte integree si petite fenetre refusee, Clio 3D blanche tournable au doigt sur l'accueil (modele Ddiaz Design, CC-BY-NC-SA), raccourci Stations retire de l'accueil. Mise a jour automatique depuis l'autoradio, Android demande Installer."
+  "version": "1.0.9",
+  "apk": "https://github.com/hakks67/accueil-clio4/releases/download/v1.0.9/LanceurHakan_v1.0.9.apk",
+  "sha256": "f735edc26edba14b86cf5da454795c3006358537de63fb5fb2aa21474d2c78e6",
+  "notes": "Version 1.0.9 Lanceur Hakan : Clio 3D de dos bien droite centree sur la voie de droite a proportion de la route, elle tourne avec les virages, carte GPS pleine case avec barre de recherche clavier loupe et bulles en haut de la case, saisie d'adresse et itineraire, un appui ouvre Waze/AutoLink directement. Mise a jour automatique depuis l'autoradio, Android demande Installer."
 }
